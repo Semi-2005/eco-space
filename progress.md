@@ -21,7 +21,7 @@ Bir kapı yalnızca üç kişi zinciri birlikte denedikten sonra "Geçti" olur.
 
 | Saat | Kapı kriteri | Durum |
 |---|---|---|
-| 2 | Herkes kendi servisini çalıştırıyor, sözleşmeler `docs/contracts.md` içinde ve onaylı | Bekliyor |
+| 2 | Herkes kendi servisini çalıştırıyor, sözleşmeler `docs/contracts.md` içinde ve onaylı | Hazır, denenecek |
 | 8 | Telefonun önünden çekilince simüle ışık kapanıyor ve dashboard'da görünüyor | Bekliyor |
 | 20 | Panelden değiştirilen bir eşik yeniden başlatmadan karara yansıyor, karar motoru testleri geçiyor | Bekliyor |
 | 34 | Ön soğutma hava tahminine göre hesaplanıyor; IoT'siz sınıf için Telegram görevi gelip "Yapıldı" ile kapanıyor | Bekliyor |
@@ -60,8 +60,8 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 
 **Kişi 1**
 
-- [ ] K1-02 · `detector.py` ve `main.py`: `POST /frame` sayıyı döndürsün ve backend'e iletsin
-- [ ] K1-03 · Kareler yalnızca bellekte işlensin, diske hiçbir şey yazılmasın
+- [x] K1-02 · `detector.py` ve `main.py`: `POST /frame` sayıyı döndürsün ve backend'e iletsin — bitti 2026-12-19 04:49
+- [x] K1-03 · Kareler yalnızca bellekte işlensin, diske hiçbir şey yazılmasın — bitti 2026-12-19 04:49
 - [ ] K1-04 · Cloudflare Tunnel: telefon kamera sayfasını HTTPS ile açabilsin
 
 **Kişi 2**
@@ -159,6 +159,8 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 1
 
+- 2026-12-19 04:49 · K1-03 · Form okuyucu 1 MB'tan büyük kareleri geçici dosyaya yazıyordu; kapatıldı (`app/privacy.py`), istek 10 MB ile sınırlı. Test, kare işlenirken hiçbir dosyanın yazılmadığını denetliyor
+- 2026-12-19 04:49 · K1-02 · `POST /frame` sayıyı döndürüp `BACKEND_URL` adresine iletiyor; backend kapalıyken de 200 dönüyor. 9 test geçti, gerçek YOLO ve sahte backend ile denendi (gerçek backend K2-03 ile gelecek)
 - 2026-12-19 04:35 · K2-02 · Repodaki `docker-compose.yml` ve `mosquitto.conf` ile Windows'ta `docker compose up -d` çalışıyor: kap sağlıklı, komut/durum mesajları, retained ve yeniden başlatmada koruma geçti
 - 2026-12-19 04:32 · K2-02 · `docker-compose.yml` Windows'ta Docker ile denendi: kap sağlıklı, komut/durum mesajları, retained ve yeniden başlatmada koruma geçti. Repoda `mosquitto.conf` olmadığı için geçici bir conf kullanıldı; asıl dosyayla deneme kaldı
 - 2026-12-19 04:11 · K1-01 · YOLO26n RTX 4060'ta `cuda:0` ile çalışıyor, kare başına yaklaşık 47 ms. Örnek karede 4/4, salon fotoğrafında 3/3 kişi doğru sayıldı

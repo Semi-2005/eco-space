@@ -29,6 +29,10 @@ Proje üç kişiyle, her biri kendi Claude oturumunda geliştiriliyor. Görev da
 │  ├─ app/main.py            # FastAPI :8001, POST /frame
 │  ├─ app/detector.py        # YOLO sarmalayıcı (PersonCounter sınıfı)
 │  ├─ app/smoothing.py       # medyan/yumuşatma
+│  ├─ app/reporter.py        # sayıyı backend'e iletir
+│  ├─ app/privacy.py         # kareleri bellekte tutar, istek boyutunu sınırlar
+│  ├─ app/config.py          # .env okuma
+│  ├─ tests/
 │  ├─ training/              # ince ayar scriptleri, Roboflow export
 │  └─ eval/                  # elle sayım vs model karşılaştırması
 ├─ backend/                  # Kişi 2

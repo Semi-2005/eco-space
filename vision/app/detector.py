@@ -5,6 +5,7 @@ dışarıya yalnızca kişi sayısını verir.
 """
 
 import os
+import threading
 from pathlib import Path
 
 VISION_DIR = Path(__file__).resolve().parent.parent
@@ -40,22 +41,24 @@ class PersonCounter:
         self.imgsz = imgsz
         self.weights = Path(weights)
         self.weights.parent.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.Lock()  # YOLO modeli aynı anda tek iş parçacığında çalışmalı
         self._model = YOLO(str(self.weights))  # dosya yoksa ilk seferde indirilir
         # İlk çıkarım yavaştır; ilk gerçek kare beklemesin diye burada yapılır.
         self.count(np.zeros((imgsz, imgsz, 3), dtype=np.uint8))
 
     def count(self, image: np.ndarray) -> int:
         """BGR görüntüdeki kişi sayısını döndürür."""
-        result = self._model.predict(
-            image,
-            classes=[PERSON_CLASS],
-            conf=self.conf,
-            imgsz=self.imgsz,
-            device=self.device,
-            save=False,
-            verbose=False,
-        )[0]
-        return len(result.boxes)
+        with self._lock:
+            result = self._model.predict(
+                image,
+                classes=[PERSON_CLASS],
+                conf=self.conf,
+                imgsz=self.imgsz,
+                device=self.device,
+                save=False,
+                verbose=False,
+            )[0]
+            return len(result.boxes)
 
 
 def decode_image(data: bytes) -> np.ndarray:

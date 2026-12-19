@@ -5,3 +5,9 @@ torchvision==0.29.1+cu126
 ultralytics==8.4.248
 fastapi==0.168.3
 uvicorn==0.58.0
+python-multipart==0.0.37
+httpx2==2.18.1
+pydantic-settings==2.16.4
+
+# Testler
+pytest==9.2.0
