@@ -23,7 +23,31 @@ if settings["sync"]:
     settings.update({"sync": False})
 
 DEFAULT_WEIGHTS = VISION_DIR / "models" / "yolo26n.pt"
+DEFAULT_CONF = 0.25
+DEFAULT_IMGSZ = 640
 PERSON_CLASS = 0  # COCO sınıf numarası
+
+
+Box = list[float]  # x1, y1, x2, y2
+
+
+def _same_person(a: Box, b: Box) -> bool:
+    """Model, masada oturan birine bazen iki kutu verir: üst gövde ve tüm vücut.
+    Bu kutular yatayda çakışır ve aynı yükseklikten başlar, yalnızca altları farklıdır.
+    Arkada duran başka birinin kutusu ise genelde farklı yükseklikten başlar."""
+    overlap = min(a[2], b[2]) - max(a[0], b[0])
+    span = max(a[2], b[2]) - min(a[0], b[0])
+    shorter = min(a[3] - a[1], b[3] - b[1])
+    return overlap > 0.8 * span and abs(a[1] - b[1]) < 0.15 * shorter
+
+
+def count_distinct(boxes: list[Box]) -> int:
+    """Aynı kişiye ait ikinci kutuları saymadan kutu sayısını döndürür."""
+    kept: list[Box] = []
+    for box in boxes:
+        if not any(_same_person(box, other) for other in kept):
+            kept.append(box)
+    return len(kept)
 
 
 class PersonCounter:
@@ -33,8 +57,8 @@ class PersonCounter:
         self,
         weights: str | Path = DEFAULT_WEIGHTS,
         device: str | None = None,
-        conf: float = 0.25,
-        imgsz: int = 640,
+        conf: float = DEFAULT_CONF,
+        imgsz: int = DEFAULT_IMGSZ,
     ) -> None:
         self.device = device or ("cuda:0" if torch.cuda.is_available() else "cpu")
         self.conf = conf
@@ -58,7 +82,8 @@ class PersonCounter:
                 save=False,
                 verbose=False,
             )[0]
-            return len(result.boxes)
+        # Kutular güvene göre sıralı gelir; aynı kişide en emin olunan kutu kalır.
+        return count_distinct(result.boxes.xyxy.tolist())
 
 
 def decode_image(data: bytes) -> np.ndarray:

@@ -41,6 +41,25 @@ curl.exe -F "room_id=B204" -F "image=@..\data\foto.jpg" http://localhost:8001/fr
 
 Sayı `BACKEND_URL` adresindeki backend'e iletilir (`.env`, varsayılan `http://localhost:8000`). Backend kapalıysa sayım sürer, yalnızca log'a uyarı düşer.
 
+## Doğruluk
+
+Hackathon salonunda telefonla çekilen 54 karede elle sayım ile karşılaştırıldı (2026-12-19, hazır YOLO26n ağırlıkları, kareler tek tek, yumuşatma kapalı):
+
+| | İlk ölçüm | Çift kutu elendikten sonra |
+|---|---|---|
+| Tam doğru | 51/54 (%94) | 53/54 (%98) |
+| Ortalama mutlak hata | 0,06 kişi | 0,02 kişi |
+| Dolu kareyi boş sanma | 0 | 0 |
+
+- İlk ölçümdeki iki hata aynı kişiyi iki kez saymaktı (üst gövde ve tüm vücut). `app/detector.py` artık bunu eliyor. Kalan hata, öndekinin neredeyse tamamen kapattığı bir kişi.
+- **Sınırlar:** Çift kutu düzeltmesi aynı fotoğraflara bakılarak yapıldı, bu yüzden tarafsız sonuç %94'tür. Karelerde aynı salon, en fazla 3 kişi ve yalnızca 3 boş oda var; kalabalık sınıftaki doğruluk ölçülmedi.
+
+Tekrarlamak için fotoğrafları gerçek kişi sayısını adında taşıyan klasörlere koyun (`data/eval/0`, `data/eval/1`, …; commit'lenmez):
+
+```powershell
+.venv\Scripts\python -m eval.evaluate
+```
+
 ## Yumuşatma
 
 Yanıttaki `raw` yalnızca o karedeki sayıdır. `count`, sınıfın son 5 karesinin ortancasıdır; backend'e de bu gider. Tek bir hatalı kare sayıyı değiştirmez, gerçek değişim yaklaşık 3 karede (6 saniye) yansır. 15 saniyeden eski kareler hesaba katılmaz.
