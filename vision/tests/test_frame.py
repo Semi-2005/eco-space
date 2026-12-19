@@ -85,6 +85,15 @@ def test_sayiyi_dondurur_ve_backende_iletir(client, backend):
     assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", payload["ts"])
 
 
+def test_count_yumusatilir_raw_yumusatilmaz(client, backend, monkeypatch):
+    raws = iter([7, 7, 0])
+    monkeypatch.setattr(FakeCounter, "count", lambda self, image: next(raws))
+    last = [send(client, jpeg()).json() for _ in range(3)][-1]
+
+    assert last == {"count": 7, "raw": 0}
+    assert json.loads(backend.requests[-1].content)["count"] == 7  # backend'e yumuşatılmış sayı gider
+
+
 @pytest.mark.parametrize("image", [b"bu bir jpeg degil", b""])
 def test_cozulemeyen_goruntu_400(client, backend, image):
     assert send(client, image).status_code == 400

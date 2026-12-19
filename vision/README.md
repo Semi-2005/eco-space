@@ -41,6 +41,17 @@ curl.exe -F "room_id=B204" -F "image=@..\data\foto.jpg" http://localhost:8001/fr
 
 Sayı `BACKEND_URL` adresindeki backend'e iletilir (`.env`, varsayılan `http://localhost:8000`). Backend kapalıysa sayım sürer, yalnızca log'a uyarı düşer.
 
+## Yumuşatma
+
+Yanıttaki `raw` yalnızca o karedeki sayıdır. `count`, sınıfın son 5 karesinin ortancasıdır; backend'e de bu gider. Tek bir hatalı kare sayıyı değiştirmez, gerçek değişim yaklaşık 3 karede (6 saniye) yansır. 15 saniyeden eski kareler hesaba katılmaz.
+
+Sayı hâlâ çok oynuyorsa `.env` içinde pencereyi büyütün. Pencere 7'den büyükse süreyi de uzatın (kare aralığı 2 saniye):
+
+```
+SMOOTHING_WINDOW=9
+SMOOTHING_MAX_AGE_SEC=20
+```
+
 ## Telefonla kullanım (Cloudflare Tunnel)
 
 Telefon tarayıcısı kamerayı yalnızca HTTPS'te açar. Önce cloudflared'ı bir kez kurun:

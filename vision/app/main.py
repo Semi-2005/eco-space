@@ -7,6 +7,7 @@ Kare yalnızca bellekte işlenir; diske yazılmaz, loglanmaz, iletilmez.
     uvicorn app.main:app --port 8001
 """
 
+import time
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from typing import Annotated
@@ -20,6 +21,7 @@ from .config import get_settings
 from .detector import PersonCounter, decode_image
 from .privacy import InMemoryBodyLimit
 from .reporter import OccupancyReporter
+from .smoothing import CountSmoother
 
 RoomId = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=32)]
 
@@ -31,8 +33,10 @@ class FrameResult(BaseModel):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    settings = get_settings()
     app.state.counter = PersonCounter()
-    app.state.reporter = OccupancyReporter(get_settings().backend_url)
+    app.state.smoother = CountSmoother(settings.smoothing_window, settings.smoothing_max_age_sec)
+    app.state.reporter = OccupancyReporter(settings.backend_url)
     yield
     await app.state.reporter.close()
 
@@ -71,7 +75,7 @@ async def frame(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    count = raw  # K1-05: medyan yumuşatma buraya gelecek
+    count = request.app.state.smoother.update(room_id, raw, time.monotonic())
     # Yanıttan sonra gönderilir; backend yavaş ya da kapalıysa kamera beklemez.
     background.add_task(request.app.state.reporter.report, room_id, count, received_at)
     return FrameResult(count=count, raw=raw)

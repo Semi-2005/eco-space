@@ -79,7 +79,7 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 
 **Kişi 1**
 
-- [ ] K1-05 · `smoothing.py`: medyan penceresiyle yumuşatma
+- [x] K1-05 · `smoothing.py`: medyan penceresiyle yumuşatma — bitti 2026-12-19 06:26
 - [ ] K1-06 · `eval/`: 20–30 karede elle sayım ile model sayımını karşılaştır, hata payını not et
 - [ ] K1-07 · Telegram botu: görevliye görev ve "Yapıldı" butonu
 - [x] K1-13 · Panelde her sınıf için ışık aç/kapat tuşu: `POST /api/rooms/{id}/light` (yeni) — bitti 2026-12-19 06:14
@@ -160,6 +160,7 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 1
 
+- 2026-12-19 06:26 · K1-05 · `count` artık son 5 karenin ortancası, `raw` ham sayı. Pencere `.env` ile değişir (`SMOOTHING_WINDOW`). 16 test geçiyor. Kapı denemesinin kayıtlı sayılarında B204'teki oynama 26'dan 7'ye, B205'teki 10'dan 6'ya indi; değişim yaklaşık 6 sn gecikmeyle yansıyor
 - 2026-12-19 06:14 · K1-13 · Sınıf kartlarına ışık tuşu eklendi (`backend/app/api/rooms.py`, `frontend/src/components/LightSwitch.tsx`; API tipleri yenilendi). Backend'de 41 test geçiyor, tarayıcıda açma, kapama ve cihazın yanıt vermemesi denendi. Aşağıdaki K2-06 notu doğrulandı: uzun süredir boş B205'te elle açılan ışık 7 sn içinde geri kapandı
 - 2026-12-19 05:44 · Kapı 2 ve 8 · Takım geçti dedi. B205'te denendi: biri varken ışık açık kaldı, 30 sn boş kalınca kapandı. Karar: ışığı sınıfa giren kişi açar, otomatik açma kuralı yok. Kişi 2'ye not (K2-06): `empty_since` ışığın açıldığı anı hesaba katmıyor, uzun süredir boş sınıfta açılan ışık birkaç saniyede geri kapanabilir
 - 2026-12-19 05:30 · K1-04 · Gerçek telefonla tünel üzerinden denendi: üç sınıfta 71 kare sayıldı, boş kalan sınıfların simüle ışığı kapandı (bekleme süresi deneme için 6 sn)
