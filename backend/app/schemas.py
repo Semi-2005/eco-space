@@ -185,6 +185,12 @@ class EnergyOut(BaseModel):
     model_config = ConfigDict(populate_by_name=True, serialize_by_alias=True)
 
 
+class ReportOut(BaseModel):
+    """Haftalık Telegram raporu (K1-14)."""
+
+    text: str
+
+
 class PrecoolOut(BaseModel):
     """Bir sınıfın sıradaki dersi için ön soğutma planı (K2-12)."""
 

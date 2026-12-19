@@ -10,6 +10,7 @@ export type RoomInfo = Schemas['RoomInfo']
 export type RoomIn = Schemas['RoomIn']
 export type RoomUpdate = Schemas['RoomUpdate']
 export type Device = Schemas['DeviceOut']
+export type WeeklyReport = Schemas['ReportOut']
 
 /** `ac_tiers` ayarının bir elemanı (backend: app/settings_catalog.py, TierBand). */
 export type TierBand = { min_pct: number; tier: number; target_c: number }
@@ -114,5 +115,7 @@ export const deleteRoom = (id: string) =>
 export const getDevices = () => request<Device[]>('/api/devices')
 export const updateDevice = (id: number, powerW: number) =>
   request<Device>(`/api/devices/${id}`, json('PATCH', { power_w: powerW }))
+
+export const getWeeklyReport = () => request<WeeklyReport>('/api/reports/weekly')
 
 export const errorText = (cause: unknown) => (cause instanceof Error ? cause.message : 'Beklenmeyen bir hata oluştu.')

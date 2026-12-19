@@ -6,9 +6,11 @@ export type SettingField = {
   /** backend'deki app/settings_catalog.py anahtarı */
   key: string
   label: string
-  unit: string
+  unit?: string
   /** Boş bırakılabilir; boşsa sunucuya null gider. */
   optional?: boolean
+  /** Verilirse sayı kutusu yerine seçim listesi gösterilir. */
+  options?: { value: number; label: string }[]
 }
 
 type Props = {
@@ -79,26 +81,40 @@ export default function SettingsForm({ groups, onSaved }: Props) {
           <legend>{legend}</legend>
           {note && <p className="muted-text">{note}</p>}
           <div className="form-grid">
-            {fields.map(({ key, label, unit, optional }) => {
+            {fields.map(({ key, label, unit, optional, options }) => {
               const setting = find(key)
+              const value = edits[key] ?? asText(setting?.value)
+              const change = (text: string) => setEdits((current) => ({ ...current, [key]: text }))
               return (
                 <label key={key} className="field">
                   {label}
-                  <span className="input-unit">
-                    <input
-                      type="number"
-                      inputMode="decimal"
-                      step="any"
-                      required={!optional}
-                      value={edits[key] ?? asText(setting?.value)}
-                      onChange={(event) => setEdits((current) => ({ ...current, [key]: event.target.value }))}
-                      aria-invalid={Boolean(errors[key])}
-                    />
-                    <span>{unit}</span>
-                  </span>
-                  <span className="hint">
-                    {setting?.description}. Varsayılan: {typeof setting?.default === 'number' ? `${formatNumber(setting.default, 4)} ${unit}` : 'boş'}.
-                  </span>
+                  {options ? (
+                    <select value={value} onChange={(event) => change(event.target.value)}>
+                      {options.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <>
+                      <span className="input-unit">
+                        <input
+                          type="number"
+                          inputMode="decimal"
+                          step="any"
+                          required={!optional}
+                          value={value}
+                          onChange={(event) => change(event.target.value)}
+                          aria-invalid={Boolean(errors[key])}
+                        />
+                        <span>{unit}</span>
+                      </span>
+                      <span className="hint">
+                        {setting?.description}. Varsayılan: {typeof setting?.default === 'number' ? `${formatNumber(setting.default, 4)} ${unit}` : 'boş'}.
+                      </span>
+                    </>
+                  )}
                   {errors[key] && <span className="error-text">{errors[key]}</span>}
                 </label>
               )

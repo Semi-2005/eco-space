@@ -85,6 +85,15 @@ SETTINGS_CATALOG: dict[str, SettingSpec] = {
     "alert_task_min": SettingSpec(
         30, "Görevlinin görevi bu kadar dakika yapılmazsa yöneticiye uyarı gider", TypeAdapter(Minutes)
     ),
+    # --- Haftalık Telegram raporu (K1-14, app/services/report.py) ---
+    "report_weekday": SettingSpec(
+        1,
+        "Haftalık raporun gönderildiği gün (1 pazartesi, 7 pazar; 0 ise gönderilmez)",
+        TypeAdapter(Annotated[int, Field(ge=0, le=7)]),
+    ),
+    "report_hour": SettingSpec(
+        9, "Haftalık raporun gönderildiği saat (İstanbul)", TypeAdapter(Annotated[int, Field(ge=0, le=23)])
+    ),
     # --- Ön soğutma / ısıtma (K2-12, app/engine/precool.py) ---
     "precool_base_min": SettingSpec(10, "Ön soğutmanın temel süresi, dakika", TypeAdapter(Minutes)),
     "precool_hot_above_c": SettingSpec(

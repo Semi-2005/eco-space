@@ -105,6 +105,7 @@ Varsayılan `B205=26 A101=0`. Görevliye görev düşürmek için `python -m app
 | `PATCH /api/devices/{id}` 🔒 | Cihaz gücü (`{"power_w": 2500}`) |
 | `GET /api/precool` | IoT'li sınıfların sıradaki dersi için ön soğutma planı: süre ve parçaları, dış sıcaklık ve kaynağı, kademe, klimanın açılacağı an |
 | `GET /api/energy` | Önlenen açık kalma süresi, kWh, TL, CO₂ (sınıf başına ve toplam) ve varsayımların metni; `from`/`to` (varsayılan: bugün, İstanbul) |
+| `GET /api/reports/weekly` | Haftalık raporun metni (yönetici girişi ister) |
 | `POST /api/rooms/{id}/light` | Işığı elle açar/kapatır (`{"on": true}`). `202`; IoT yoksa `409`, MQTT bağlı değilse `503` |
 | `GET /api/settings` | Bütün eşikler: değer, varsayılan, açıklama |
 | `PATCH /api/settings` 🔒 | Ayarları birlikte değiştirir, örn. `{"light_off_after_min": 0.5}`. Biri geçersizse hiçbiri kaydedilmez: `422`, `detail.errors` anahtar → Türkçe hata |
@@ -142,6 +143,7 @@ Ayarlar (`settings` tablosu; tanımlar, varsayılanlar ve doğrulama `app/settin
 | `ac_tiers` | %0 → 1 / 25 °C, %34 → 2 / 24 °C, %67 → 3 / 23 °C | `[{"min_pct", "tier", "target_c"}]`; ilk eleman %0'dan başlar, yüzdeler artan sırada, sıcaklık 10–35 °C |
 
 | `precool_*` | 10 dk, > 24 °C, < 12 °C, 2 °C / 5 dk, 10 dk, en çok 45 dk, sınav ×1,5 | Ön soğutma parametreleri (yukarıdaki 5. kural) |
+| `report_weekday`, `report_hour` | 1, 9 | Haftalık raporun günü (1 pazartesi, 0 kapalı) ve saati (İstanbul) |
 | `weather_override_c` | `null` | Demo için elle dış sıcaklık; boşsa Open-Meteo tahmini |
 | `energy_price_tl_per_kwh` | 3,0 | Elektrik birim fiyatı, TL/kWh (yer tutucu) |
 | `energy_co2_kg_per_kwh` | 0,44 | Şebeke emisyon faktörü, kg CO₂/kWh (yer tutucu) |
@@ -162,6 +164,8 @@ Modele sonradan eklenen boş bırakılabilir sütunlar (örn. `devices.on_since`
 Açık görevler bu sohbete "Yapıldı" butonuyla gider; butona yalnızca bu sohbetten basılabilir. Grup da olur (numara eksiyle başlar). Aynı token'ı aynı anda tek bir backend kullanabilir; diğer bilgisayarlarda boş bırakın.
 
 Yöneticiye giden uyarılar: sayım yapan bir kamera `alert_camera_min` dakika susarsa (geri gelince de haber verilir) ve bir görev `alert_task_min` dakika yapılmazsa. Yalnızca backend çalışırken en az bir sayım göndermiş kameralar izlenir.
+
+Haftalık rapor (`app/services/report.py`) yöneticinin sohbetine gider: önlenen kWh, TL, CO₂, en çok boş kalan sınıflar ve görevliye giden görevler. Günü ve saati paneldeki "Haftalık rapor" sayfasından seçilir; yönetici `/rapor` yazınca da gelir. O saatte backend kapalıysa 24 saat içinde açılınca gönderilir.
 
 Boş sınıf sorgusu herkese açıktır: `/bos`, `/bos 120` (en az 120 dakika) ya da "boş sınıf var mı". Kural paneldeki boş sınıf bulucuyla aynıdır (`app/services/empty_rooms.py` ve `frontend/src/pages/EmptyRooms.tsx`); biri değişirse diğeri de değişmeli.
 

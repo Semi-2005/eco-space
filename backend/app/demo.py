@@ -43,8 +43,8 @@ CLOSING = time(18)
 
 # Sahnede dakikalarca beklenmesin diye kısa süreler; panelden değiştirilebilir.
 DEMO_SETTINGS = {"light_off_after_min": 0.5, "ac_off_after_min": 1, "task_after_min": 1}
-# Takımın panelden girdiği gerçek değerler (birim fiyat, emisyon) ve uyarı süreleri korunur.
-KEPT_SETTINGS = ("energy_", "alert_")
+# Takımın panelden girdiği gerçek değerler (birim fiyat, emisyon), uyarı süreleri ve rapor zamanı korunur.
+KEPT_SETTINGS = ("energy_", "alert_", "report_")
 
 SLOTS = [(time(8, 30), time(10, 20)), (time(10, 30), time(12, 20)), (time(13, 30), time(15, 20)), (time(15, 30), time(17, 20))]
 # Sınıf → (ders saati, ders, beklenen kişi)

@@ -10,6 +10,7 @@ const links = [
   { to: '/yonetim/sinavlar', label: 'Sınav takvimi' },
   { to: '/yonetim/on-sogutma', label: 'Ön soğutma' },
   { to: '/yonetim/enerji', label: 'Enerji varsayımları' },
+  { to: '/yonetim/rapor', label: 'Haftalık rapor' },
 ]
 
 type Auth = 'checking' | 'in' | 'out'

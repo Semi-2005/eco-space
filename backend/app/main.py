@@ -11,7 +11,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import auth, devices, energy, occupancy, precool, rooms, schedule, settings as settings_api, tasks
+from app.api import auth, devices, energy, occupancy, precool, reports, rooms, schedule, settings as settings_api, tasks
 from app.config import get_settings
 from app.db import SessionLocal, check_db, init_db
 from app.seed import ensure_default_settings
@@ -76,6 +76,7 @@ app.include_router(tasks.router)
 app.include_router(devices.router)
 app.include_router(precool.router)
 app.include_router(energy.router)
+app.include_router(reports.router)
 
 
 @app.get("/api/health", tags=["system"])

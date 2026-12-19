@@ -763,3 +763,14 @@ dl.tiles {
 .after-form {
   margin-top: 1.25rem;
 }
+
+/* Haftalık rapor: Telegram'da görüneceği satır düzeniyle. */
+.message-preview {
+  max-width: 32rem;
+  margin: 0.75rem 0 0;
+  padding: 1rem 1.25rem;
+  border-radius: 0.25rem 1rem 1rem;
+  background: var(--accent-soft);
+  color: var(--text);
+  white-space: pre-line;
+}

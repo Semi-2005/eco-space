@@ -25,7 +25,7 @@ Bir kapı yalnızca üç kişi zinciri birlikte denedikten sonra "Geçti" olur.
 | 8 | Telefonun önünden çekilince simüle ışık kapanıyor ve dashboard'da görünüyor | Geçti |
 | 20 | Panelden değiştirilen bir eşik yeniden başlatmadan karara yansıyor, karar motoru testleri geçiyor | Geçti |
 | 34 | Ön soğutma hava tahminine göre hesaplanıyor; IoT'siz sınıf için Telegram görevi gelip "Yapıldı" ile kapanıyor | Geçti |
-| 42 | Kod donar; bundan sonra yalnızca hata düzeltilir | Hazır, denenecek |
+| 42 | Kod donar; bundan sonra yalnızca hata düzeltilir | Bekliyor |
 | 48 | Demo senaryosu üç kez sorunsuz oynatıldı, yedek video hazır | Bekliyor |
 
 ## Engeller
@@ -123,6 +123,13 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 **Kişi 1**
 
 - [x] K1-11 · Demo akışını telefondan, tünel üzerinden baştan sona dene — bitti 2026-12-19 12:28
+- [x] K1-14 · Haftalık Telegram raporu: kWh, TL, en çok boş kalan sınıflar (yeni) — bitti 2026-12-19 13:46
+- [ ] K1-15 · Ana ekranda bugün, bu hafta, bu ay kazanç göstergesi (yeni)
+- [ ] K1-16 · İngilizce arayüz seçeneği (yeni)
+- [ ] K1-17 · Koyu tema seçeneği (yeni)
+- [ ] K1-18 · Genel arayüz iyileştirmeleri (yeni)
+- [ ] K1-19 · Sınıf kartlarında ısıtma, soğutma ve ışık efektleri (yeni)
+- [ ] K1-20 · Köşede hava durumu, tarih ve saat göstergesi (yeni)
 - [x] K1-12 · Sunumun görüntü işleme ve gizlilik bölümü — bitti 2026-12-19 10:02
 
 **Kişi 2**
@@ -160,6 +167,7 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 1
 
+- 2026-12-19 13:46 · K1-14 · Yöneticiye haftalık enerji raporu: `backend/app/services/report.py`, panelde "Haftalık rapor" sayfası (önizleme, gün ve saat), botta `/rapor`. Sayılar enerji paneliyle aynı. "En çok boş kalan", boş sınıfta ışığın ya da klimanın kapalı tutulduğu süreye göre. Backend'de 249 test geçiyor. K1-14 ile K1-20 arası takımın yeni istekleri, `ui-update` dalında yapılıyor (arayüz Kişi 3'ün alanı); bu yüzden kapı 42 yeniden "Bekliyor"
 - 2026-12-19 12:28 · K1-11 · `docs/demo-akisi.md` akışı gerçek telefon, tünel ve Telegram ile baştan sona denendi, hepsi çalıştı. B204 sıfıra indikten 35 sn sonra ışık, 65 sn sonra klima kapandı; C302 görevi 63 sn'de açıldı, "Yapıldı" ile 12 sn'de kapandı. 101 karenin hepsi işlendi. C302 komutu B204 boşaldıktan 27 sn sonra çalıştırıldı, provada aynı ana getirilmeli
 - 2026-12-19 10:02 · K1-12 · `docs/sunum-goruntu-isleme.md`: üç slaytın metni, konuşma notları, jüri soruları ve sayıların kaynağı (K3-12 slaytları için hazır). Slayt görseli `data/sunum/sayim-ornegi.jpg` yüzler kapalı, commit'lenmiyor, elden verilecek. Hız yeniden ölçüldü: kare başına 12 ms (ekran kartı), 24 ms (işlemci); README'deki eski 47 ms güncellendi
 - 2026-12-19 09:04 · Kapı 34 · Denendi ve geçti: yarın 10:00'daki A101 dersi için Open-Meteo tahminiyle (12,7 °C) klima açılışı 09:45 hesaplandı. C302 telefonla boş görününce 30 sn sonra görevliye görev gitti, "Yapıldı" ile 6 sn'de kapandı. Süreler varsayılana döndü
