@@ -54,16 +54,16 @@ def test_change_reaches_decision_without_restart(admin):
     from datetime import timedelta
 
     from app.db import SessionLocal, utcnow
-    from app.models import Device, OccupancyReading
+    from app.models import Device
     from app.seed import seed_demo_rooms
     from app.services.control import Controller
+    from tests.helpers import empty_readings
 
     now = utcnow()
     with SessionLocal() as db:
         seed_demo_rooms(db)
         db.query(Device).filter_by(room_id="B204", kind="light").one().state = {"on": True}
-        db.add(OccupancyReading(room_id="B204", count=0, ts=now - timedelta(seconds=40)))
-        db.add(OccupancyReading(room_id="B204", count=0, ts=now - timedelta(seconds=1)))
+        db.add_all(empty_readings("B204", now - timedelta(seconds=40), now - timedelta(seconds=1)))
         db.commit()
 
     controller = Controller(lambda action: True)

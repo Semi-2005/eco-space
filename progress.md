@@ -103,8 +103,8 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 **Kişi 1**
 
 - [ ] K1-08 · Telegram: yöneticiye uyarı, öğrenciye boş sınıf sorgusu
-- [ ] K1-09 · Kare gelmezse sayı "bilinmiyor" olsun ve buna göre kapatma kararı verilmesin
-- [ ] K1-10 · Gizlilik kontrolü: hiçbir karenin diske yazılmadığını doğrula
+- [x] K1-09 · Kare gelmezse sayı "bilinmiyor" olsun ve buna göre kapatma kararı verilmesin — bitti 2026-12-19 08:09
+- [x] K1-10 · Gizlilik kontrolü: hiçbir karenin diske yazılmadığını doğrula — bitti 2026-12-19 08:09
 
 **Kişi 2**
 
@@ -160,6 +160,8 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 1
 
+- 2026-12-19 08:09 · K1-10 · Çalışan vision servisine 150 kare (367 MB) gönderildi; süreç toplam 9 KB yazdı, proje ve geçici klasörlerde bize ait yeni dosya yok. Veritabanında yalnızca sınıf, sayı ve zaman var, git'te görüntü yok. Not: tünel açıkken kareler Cloudflare üzerinden geçiyor (saklanmıyor ama cihaz dışına çıkıyor), sunumda doğru anlatılmalı
+- 2026-12-19 08:09 · K1-09 · Sayı bayatlayınca "bilinmiyor" oluyor ve kapatma yapılmıyordu; kamera geri dönünce ise kapalı kaldığı süre boş sayılıp ışık hemen kapanıyordu. Düzeltildi (`backend/app/services/state.py`): kesintiden sonra bekleme baştan başlıyor. Çalışan sistemde denendi, backend'de 155 test geçiyor. Test verileri için `backend/tests/helpers.py` eklendi
 - 2026-12-19 08:03 · Kapı 20 · Takım geçti dedi. Tünelden, gerçek telefonla denendi: ışık süresi panelden kısaltıldı, backend yeniden başlamadan boş B204'ün ışığı kapandı. Kişi sayısıyla klima kademesi 1 → 2 → 3 ve geri değişti. Karar motoru testleri geçiyor (152). Klimanın ayrı kapanması ve panelden kısaltılan görev süresi canlı denenmedi
 - 2026-12-19 07:52 · K1-07 · `telegram_bot.py` açık görevleri görevliye butonla gönderiyor, "Yapıldı" görevi kapatıyor (yalnızca `TELEGRAM_CHAT_ID` sohbeti). Panelden kapatılan görevin mesajı da güncelleniyor. Backend'de 152 test geçiyor. Gerçek telefonla denendi: C302 boş kalınca görev geldi, butonla kapandı. Bot `main.py` içinde başlıyor; aynı token'ı aynı anda tek bilgisayar kullanabilir, diğerlerinin `.env` dosyasında boş kalmalı
 - 2026-12-19 06:56 · K1-06 · 54 fotoğrafta (0–3 kişi) 51'i tam doğru (%94), hata en fazla 1 kişi, dolu oda hiç boş sanılmadı. Aynı kişiyi iki kez sayma düzeltildi, aynı karelerde 53/54 oldu. Kalabalık sınıf ölçülmedi. Ayrıntı `vision/README.md` içinde

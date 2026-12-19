@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models import OccupancyReading, Room, Setting, Task
@@ -24,6 +24,29 @@ class Occupancy:
     count: int | None  # bilinmiyorsa None
     count_ts: datetime | None  # son sayının zamanı (bayat olsa da)
     empty_since: datetime | None  # sınıf o andan beri kesintisiz boş; boş değilse None
+
+
+def _unbroken_empty_since(
+    db: Session, room_id: str, last_busy_ts: datetime | None, stale_after: timedelta
+) -> datetime | None:
+    """Son dolu sayımdan beri gelen boş sayımların, arası kopmamış son dizisinin başı.
+
+    İki sayım arası `stale_after` süresini aşıyorsa kamera o arada kapalıydı ve sınıfın boş
+    olduğu bilinmiyor; o süre boş sayılmaz, bekleme yeniden başlar.
+    """
+    empties = select(
+        OccupancyReading.ts, func.lag(OccupancyReading.ts).over(order_by=OccupancyReading.ts).label("previous")
+    ).where(OccupancyReading.room_id == room_id, OccupancyReading.count == 0)
+    if last_busy_ts is not None:
+        empties = empties.where(OccupancyReading.ts > last_busy_ts)
+    reading = empties.subquery()
+    # julianday SQLite'a özgüdür; PostgreSQL'e geçilirse iki zamanın farkı doğrudan alınabilir.
+    gap_sec = (func.julianday(reading.c.ts) - func.julianday(reading.c.previous)) * 86400
+    return db.scalar(
+        select(func.max(reading.c.ts)).where(
+            or_(reading.c.previous.is_(None), gap_sec > stale_after.total_seconds())
+        )
+    )
 
 
 def room_occupancy(db: Session, room_id: str, settings: dict[str, Any], now: datetime) -> Occupancy:
@@ -49,12 +72,7 @@ def room_occupancy(db: Session, room_id: str, settings: dict[str, Any], now: dat
             .order_by(OccupancyReading.ts.desc())
             .limit(1)
         ).first()
-        first_empty = select(OccupancyReading.ts).where(
-            OccupancyReading.room_id == room_id, OccupancyReading.count == 0
-        )
-        if last_busy_ts is not None:
-            first_empty = first_empty.where(OccupancyReading.ts > last_busy_ts)
-        empty_since = db.scalars(first_empty.order_by(OccupancyReading.ts.asc()).limit(1)).first()
+        empty_since = _unbroken_empty_since(db, room_id, last_busy_ts, stale_after)
 
     return Occupancy(count=last.count, count_ts=last.ts, empty_since=empty_since)
 

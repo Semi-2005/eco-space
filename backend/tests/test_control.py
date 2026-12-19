@@ -6,6 +6,7 @@ from app.db import SessionLocal
 from app.models import Device, OccupancyReading
 from app.seed import ensure_default_settings, seed_demo_rooms
 from app.services.control import Controller, record_device_state
+from tests.helpers import empty_readings
 
 NOW = datetime(2026, 12, 19, 10, 0, tzinfo=UTC)
 
@@ -16,8 +17,7 @@ def setup_room(db, light_on=True, empty_for=timedelta(minutes=11)):
     db.query(Device).filter_by(room_id="B204", kind="light").one().state = {"on": light_on}
     # 11 dakika önce boşaldı, o zamandan beri 0 sayılıyor, son sayı 2 saniye önce.
     db.add(OccupancyReading(room_id="B204", count=5, ts=NOW - empty_for - timedelta(seconds=2)))
-    db.add(OccupancyReading(room_id="B204", count=0, ts=NOW - empty_for))
-    db.add(OccupancyReading(room_id="B204", count=0, ts=NOW - timedelta(seconds=2)))
+    db.add_all(empty_readings("B204", NOW - empty_for, NOW - timedelta(seconds=2)))
     db.commit()
 
 
@@ -41,6 +41,16 @@ def test_tick_turns_off_light_of_empty_room(db):
 
 def test_tick_does_nothing_before_wait(db):
     setup_room(db, empty_for=timedelta(minutes=5))
+    assert Controller(FakePublisher()).tick(NOW) == []
+
+
+def test_camera_returning_after_a_gap_does_not_turn_off_at_once(db):
+    """K1-09: kamera 2 saat kapalı kaldı, dönünce boş görüyor. O arada ne olduğu bilinmediği için bekleme baştan başlar."""
+    setup_room(db, empty_for=timedelta(hours=3))
+    db.query(OccupancyReading).filter(
+        OccupancyReading.ts > NOW - timedelta(hours=2), OccupancyReading.ts < NOW - timedelta(seconds=5)
+    ).delete()
+    db.commit()
     assert Controller(FakePublisher()).tick(NOW) == []
 
 

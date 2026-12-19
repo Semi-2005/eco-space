@@ -104,3 +104,5 @@ GPU ve backend gerekmez:
 - Kare bellekte çözülür, sayılır ve bırakılır. Backend'e yalnızca sınıf kodu, sayı ve zaman gider.
 - FastAPI'nin form okuyucusu 1 MB'tan büyük dosyaları varsayılan olarak geçici dosyaya, yani diske yazar. `app/privacy.py` bunu kapatır ve istek boyutunu 10 MB ile sınırlar.
 - `tests/test_frame.py`, büyük bir kare işlenirken hiçbir dosyanın yazılmak üzere açılmadığını denetler.
+- Çalışan serviste de ölçüldü (2026-12-19): 150 kare, toplam 367 MB gönderildi; süreç toplam 9 KB yazdı ve yeni dosya oluşmadı.
+- **Tünel açıkken** kareler telefondan bu bilgisayara Cloudflare üzerinden, HTTPS ile gelir. Saklamıyoruz ama ağdan geçiyorlar. Gerçek kurulumda kamera ve servis aynı yerel ağda olur ya da sayım kamera cihazında yapılır.

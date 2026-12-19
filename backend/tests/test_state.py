@@ -43,6 +43,17 @@ def test_empty_since_without_any_busy_reading(db):
     assert room_occupancy(db, "B204", SETTINGS, NOW).empty_since == NOW - timedelta(seconds=25)
 
 
+def test_gap_without_frames_is_not_counted_as_empty(db):
+    """Kamera kapalıyken ne olduğu bilinmez: boşluk, kareler yeniden gelince baştan sayılır (K1-09)."""
+    add_readings(db, (3610, 0), (3600, 0), (9, 0), (5, 0), (1, 0))
+    assert room_occupancy(db, "B204", SETTINGS, NOW).empty_since == NOW - timedelta(seconds=9)
+
+
+def test_only_the_last_gap_matters(db):
+    add_readings(db, (500, 4), (300, 0), (200, 0), (180, 0), (100, 0), (80, 0), (60, 0), (40, 0), (20, 0), (0, 0))
+    assert room_occupancy(db, "B204", SETTINGS, NOW).empty_since == NOW - timedelta(seconds=100)
+
+
 def test_stale_count_is_unknown(db):
     add_readings(db, (40, 0), (31, 0))
     occ = room_occupancy(db, "B204", SETTINGS, NOW)

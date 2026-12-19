@@ -7,6 +7,7 @@ from app.models import OccupancyReading, Setting, Task
 from app.seed import seed_demo_rooms
 from app.services.control import Controller
 from app.services.tasks import complete_task, open_tasks
+from tests.helpers import empty_readings
 
 
 def empty_c302(minutes):
@@ -14,8 +15,7 @@ def empty_c302(minutes):
     with SessionLocal() as db:
         seed_demo_rooms(db)
         db.add(OccupancyReading(room_id="C302", count=4, ts=now - timedelta(minutes=minutes, seconds=1)))
-        db.add(OccupancyReading(room_id="C302", count=0, ts=now - timedelta(minutes=minutes)))
-        db.add(OccupancyReading(room_id="C302", count=0, ts=now - timedelta(seconds=1)))
+        db.add_all(empty_readings("C302", now - timedelta(minutes=minutes), now - timedelta(seconds=1)))
         db.commit()
     return now
 
