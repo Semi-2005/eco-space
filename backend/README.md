@@ -108,6 +108,16 @@ Yeni bir eşik eklemek için `SETTINGS_CATALOG` içine bir satır eklemek yeter;
 
 Modele sonradan eklenen boş bırakılabilir sütunlar (örn. `devices.on_since`) açılışta var olan veritabanına kendiliğinden eklenir; `data/ecospace.db` dosyasını silmek gerekmez.
 
+## Telegram botu
+
+`.env` içinde `TELEGRAM_BOT_TOKEN` doluysa bot backend ile birlikte başlar (`app/services/telegram_bot.py`).
+
+1. BotFather'dan alınan token'ı `.env`'ye yazıp backend'i başlatın.
+2. Görevli, bota `/start` yazsın; bot sohbet numarasını söyler.
+3. Numarayı `TELEGRAM_CHAT_ID` satırına yazıp backend'i yeniden başlatın.
+
+Açık görevler bu sohbete "Yapıldı" butonuyla gider; butona yalnızca bu sohbetten basılabilir. Grup da olur (numara eksiyle başlar). Aynı token'ı aynı anda tek bir backend kullanabilir; diğer bilgisayarlarda boş bırakın.
+
 ## Testler
 
 `backend/` klasöründen:

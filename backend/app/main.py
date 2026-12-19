@@ -17,6 +17,7 @@ from app.db import SessionLocal, check_db, init_db
 from app.seed import ensure_default_settings
 from app.services.control import Controller, record_device_state
 from app.services.mqtt_client import MqttBridge
+from app.services.telegram_bot import TelegramBot
 
 
 @asynccontextmanager
@@ -28,6 +29,7 @@ async def lifespan(app: FastAPI):
 
     bridge = None
     loop_task = None
+    bot_task = None
     if settings.background_services:
         bridge = MqttBridge(settings.mqtt_host, settings.mqtt_port, on_state=record_device_state)
         bridge.start()
@@ -35,12 +37,16 @@ async def lifespan(app: FastAPI):
             publish=lambda action: bridge.publish_command(action.room_id, action.device, action.payload)
         )
         loop_task = asyncio.create_task(controller.run(settings.decision_interval_sec))
+        if settings.telegram_bot_token:
+            bot = TelegramBot(settings.telegram_bot_token, settings.telegram_chat_id)
+            bot_task = asyncio.create_task(bot.run())
     app.state.mqtt = bridge
     yield
-    if loop_task is not None:
-        loop_task.cancel()
-        with contextlib.suppress(asyncio.CancelledError):
-            await loop_task
+    for task in (loop_task, bot_task):
+        if task is not None:
+            task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
     if bridge is not None:
         bridge.stop()
 

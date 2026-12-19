@@ -23,7 +23,7 @@ Bir kapı yalnızca üç kişi zinciri birlikte denedikten sonra "Geçti" olur.
 |---|---|---|
 | 2 | Herkes kendi servisini çalıştırıyor, sözleşmeler `docs/contracts.md` içinde ve onaylı | Geçti |
 | 8 | Telefonun önünden çekilince simüle ışık kapanıyor ve dashboard'da görünüyor | Geçti |
-| 20 | Panelden değiştirilen bir eşik yeniden başlatmadan karara yansıyor, karar motoru testleri geçiyor | Bekliyor |
+| 20 | Panelden değiştirilen bir eşik yeniden başlatmadan karara yansıyor, karar motoru testleri geçiyor | Hazır, denenecek |
 | 34 | Ön soğutma hava tahminine göre hesaplanıyor; IoT'siz sınıf için Telegram görevi gelip "Yapıldı" ile kapanıyor | Bekliyor |
 | 42 | Kod donar; bundan sonra yalnızca hata düzeltilir | Bekliyor |
 | 48 | Demo senaryosu üç kez sorunsuz oynatıldı, yedek video hazır | Bekliyor |
@@ -81,7 +81,7 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 
 - [x] K1-05 · `smoothing.py`: medyan penceresiyle yumuşatma — bitti 2026-12-19 06:26
 - [x] K1-06 · `eval/`: 20–30 karede elle sayım ile model sayımını karşılaştır, hata payını not et — bitti 2026-12-19 06:56
-- [ ] K1-07 · Telegram botu: görevliye görev ve "Yapıldı" butonu
+- [x] K1-07 · Telegram botu: görevliye görev ve "Yapıldı" butonu — bitti 2026-12-19 07:52
 - [x] K1-13 · Panelde her sınıf için ışık aç/kapat tuşu: `POST /api/rooms/{id}/light` (yeni) — bitti 2026-12-19 06:14
 
 **Kişi 2**
@@ -160,6 +160,7 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 1
 
+- 2026-12-19 07:52 · K1-07 · `telegram_bot.py` açık görevleri görevliye butonla gönderiyor, "Yapıldı" görevi kapatıyor (yalnızca `TELEGRAM_CHAT_ID` sohbeti). Panelden kapatılan görevin mesajı da güncelleniyor. Backend'de 152 test geçiyor. Gerçek telefonla denendi: C302 boş kalınca görev geldi, butonla kapandı. Bot `main.py` içinde başlıyor; aynı token'ı aynı anda tek bilgisayar kullanabilir, diğerlerinin `.env` dosyasında boş kalmalı
 - 2026-12-19 06:56 · K1-06 · 54 fotoğrafta (0–3 kişi) 51'i tam doğru (%94), hata en fazla 1 kişi, dolu oda hiç boş sanılmadı. Aynı kişiyi iki kez sayma düzeltildi, aynı karelerde 53/54 oldu. Kalabalık sınıf ölçülmedi. Ayrıntı `vision/README.md` içinde
 - 2026-12-19 06:26 · K1-05 · `count` artık son 5 karenin ortancası, `raw` ham sayı. Pencere `.env` ile değişir (`SMOOTHING_WINDOW`). 16 test geçiyor. Kapı denemesinin kayıtlı sayılarında B204'teki oynama 26'dan 7'ye, B205'teki 10'dan 6'ya indi; değişim yaklaşık 6 sn gecikmeyle yansıyor
 - 2026-12-19 06:14 · K1-13 · Sınıf kartlarına ışık tuşu eklendi (`backend/app/api/rooms.py`, `frontend/src/components/LightSwitch.tsx`; API tipleri yenilendi). Backend'de 41 test geçiyor, tarayıcıda açma, kapama ve cihazın yanıt vermemesi denendi. Aşağıdaki K2-06 notu doğrulandı: uzun süredir boş B205'te elle açılan ışık 7 sn içinde geri kapandı
