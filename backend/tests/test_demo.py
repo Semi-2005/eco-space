@@ -76,10 +76,12 @@ def test_reset_restores_the_demo_but_keeps_what_the_team_and_devices_reported(db
 
 
 def test_energy_panel_says_when_records_are_generated(client, db):
-    assert "demo için üretilmiş" not in client.get("/api/energy").json()["assumptions"]["text"]
+    before = client.get("/api/energy").json()
+    assert "demo için üretilmiş" not in before["assumptions"]["text"] and before["has_demo_data"] is False
     demo.reset_demo(db, utcnow())
     since = (utcnow() - timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    assert "demo için üretilmiş" in client.get("/api/energy", params={"from": since}).json()["assumptions"]["text"]
+    after = client.get("/api/energy", params={"from": since}).json()
+    assert "demo için üretilmiş" in after["assumptions"]["text"] and after["has_demo_data"] is True
 
 
 def test_live_counts_show_on_the_panel(client, db):

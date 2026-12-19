@@ -98,7 +98,7 @@ Karar, kademe ve ön soğutma kuralları için 84 otomatik test var, hepsi geçi
 
 ## Söylemeyin
 
-- "Bir haftada 256 kWh tasarruf ettik": Enerji sayfasındaki 7 günlük geçmiş demo için üretildi
+- "Bir haftada 256 kWh tasarruf ettik": Enerji sayfasındaki ve ana ekrandaki geçmiş demo için üretildi
 - "Yapay zekâ karar veriyor": yapay zekâ sayıyor, kararı kurallar veriyor
 - "Tasarrufu ölçtük": hesapladık
 - "Sınavda klima her zaman bir kademe güçlü çalışır": kalabalık sınıf zaten en üst kademedeyse değişmez

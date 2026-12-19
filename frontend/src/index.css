@@ -1,11 +1,16 @@
 :root {
-  --bg: #f6f8f7;
+  --bg: #f3f8f5;
   --surface: #ffffff;
   --text: #17211d;
   --muted: #55645d;
   --border: #d9e0dc;
-  --accent: #0b6b4b;
-  --accent-soft: #e2f1ea;
+  /* Marka renkleri: koyu yeşil zemin, lamba sarısı vurgu. */
+  --brand: #0a4f39;
+  --on-brand: #ffffff;
+  --on-brand-muted: #c6e6d8;
+  --lamp: #ffc93c;
+  --accent: var(--brand);
+  --accent-soft: #dcefe6;
 
   color-scheme: light;
   font-family: 'Lexend Variable', system-ui, sans-serif;
@@ -46,15 +51,15 @@ a {
   align-items: center;
   gap: 0.5rem 1.5rem;
   padding: 0.75rem 1.25rem;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: var(--text);
+  color: inherit;
   font-size: 1.125rem;
   font-weight: 700;
   text-decoration: none;
@@ -81,6 +86,25 @@ a {
   color: var(--accent);
   background: var(--accent-soft);
   font-weight: 600;
+}
+
+/* Üst menü koyu zeminde: seçili sayfa sarı yazılır. */
+.topbar .nav a {
+  color: var(--on-brand-muted);
+}
+
+.topbar .nav a:hover {
+  color: var(--on-brand);
+}
+
+.topbar .nav a.active {
+  background: rgb(255 255 255 / 0.1);
+  color: var(--lamp);
+}
+
+.topbar a:focus-visible,
+.savings a:focus-visible {
+  outline-color: var(--lamp);
 }
 
 .subnav {
@@ -123,6 +147,44 @@ a {
   color: #8a2f12;
 }
 
+/* Kazanç şeridi: rakam, sınıf kartlarındaki lambanın sarısıyla yanar. */
+.savings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 0.5rem;
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.savings p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  margin: 0;
+}
+
+.savings strong {
+  color: var(--lamp);
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.savings .savings-more {
+  gap: 0 1.25rem;
+  color: var(--on-brand-muted);
+  font-size: 0.8125rem;
+}
+
+.savings a {
+  color: inherit;
+}
+
 /*
  * Sınıf kartı sınıfın kendisi gibi: ışık açıkken aydınlık ve tavan lambası (::before) yanık,
  * kapalıyken karanlık. Işık bilgisi yoksa lambasız, nötr.
@@ -147,16 +209,10 @@ a {
     color 0.6s;
 }
 
-.room.lit,
-.room.dark {
-  --lamp: #ffc93c;
-}
-
 .room.lit {
   --surface: #fff4c9;
   --border: #e5cd7c;
   --muted: #5d5636;
-  --accent: #0b6b4b;
   box-shadow: 0 0 1.5rem rgb(255 201 60 / 0.35);
 }
 
@@ -436,7 +492,7 @@ a {
   border: 1px solid var(--accent);
   border-radius: 0.5rem;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-brand);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -706,17 +762,18 @@ dl.tiles {
   margin-bottom: 1.25rem;
 }
 
-.tile dt {
-  color: var(--muted);
+.tile {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-brand-muted);
 }
 
 .tile dd {
   margin: 0;
-  color: var(--muted);
 }
 
 .tile strong {
-  color: var(--text);
+  color: var(--lamp);
   font-size: 2rem;
 }
 

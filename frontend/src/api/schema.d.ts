@@ -436,6 +436,11 @@ export interface components {
             total: components["schemas"]["EnergyTotals"];
             /** Rooms */
             rooms: components["schemas"]["RoomEnergy"][];
+            /**
+             * Has Demo Data
+             * @description Aralıkta demo için üretilmiş örnek kayıt var mı
+             */
+            has_demo_data: boolean;
         };
         /** EnergyTotals */
         EnergyTotals: {

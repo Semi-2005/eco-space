@@ -14,7 +14,7 @@ günün hangi saatinde olursa olsun aynı durumla başlar:
 - A101: yarın 09:30'da sınav (ön soğutma planı).
 - C302: IoT yok; dersi yeni bitti, 1 saat sonraki dersi iptal.
 
-Son 7 günün enerji kayıtları ders programından üretilir (örnek veri, ölçüm değil)
+Son 30 günün enerji kayıtları ders programından üretilir (örnek veri, ölçüm değil)
 ve `DEMO_REASON` ile işaretlenir; enerji paneli bunu yazar.
 """
 
@@ -38,7 +38,7 @@ from app.services.energy import DEMO_REASON, ISTANBUL
 from app.services.mqtt_client import command_topic
 from app.settings_catalog import SETTINGS_CATALOG
 
-HISTORY_DAYS = 7
+HISTORY_DAYS = 30  # ana ekrandaki "bu ay" ve "bu hafta" rakamları birbirinden farklı olsun
 CLOSING = time(18)
 
 # Sahnede dakikalarca beklenmesin diye kısa süreler; panelden değiştirilebilir.
@@ -98,7 +98,7 @@ def _today_special(now: datetime) -> dict[str, list[DemoLesson]]:
 
 
 def build_lessons(now: datetime) -> list[DemoLesson]:
-    """Son 7 günün hafta içi dersleri, bugün ve yarın (yarın A101'de sınav)."""
+    """Son 30 günün hafta içi dersleri, bugün ve yarın (yarın A101'de sınav)."""
     now = now.astimezone(ISTANBUL)
     today, tomorrow = now.date(), now.date() + timedelta(days=1)
     special = _today_special(now)

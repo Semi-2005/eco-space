@@ -124,7 +124,7 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 
 - [x] K1-11 · Demo akışını telefondan, tünel üzerinden baştan sona dene — bitti 2026-12-19 12:28
 - [x] K1-14 · Haftalık Telegram raporu: kWh, TL, en çok boş kalan sınıflar (yeni) — bitti 2026-12-19 13:46
-- [ ] K1-15 · Ana ekranda bugün, bu hafta, bu ay kazanç göstergesi (yeni)
+- [x] K1-15 · Ana ekranda aylık kazanç göstergesi ve arayüzün ortak renk şablonu (yeni) — bitti 2026-12-19 14:01
 - [ ] K1-16 · İngilizce arayüz seçeneği (yeni)
 - [ ] K1-17 · Koyu tema seçeneği (yeni)
 - [ ] K1-18 · Genel arayüz iyileştirmeleri (yeni)
@@ -167,6 +167,7 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 1
 
+- 2026-12-19 14:01 · K1-15 · Ana ekranın üstünde tek satırlık kazanç şeridi (`frontend/src/components/SavingsBanner.tsx`): yalnızca bu ayın TL karşılığı (ilk hâli bugün ve haftayı da gösteriyordu, takım sadeleştirdi), kapalı cihaz varken canlı artıyor. Şeridin koyu yeşil ve sarı renkleri bütün arayüze yayıldı (`index.css` başındaki `--brand`, `--lamp`). Demo kaydı varsa "Örnek veri içerir" yazıyor (`GET /api/energy` yanıtına `has_demo_data` eklendi). Hafta ile ay aynı çıkmasın diye `app.demo` geçmişi 7 günden 30 güne çıktı; herkes bir kez `python -m app.demo` çalıştırmalı
 - 2026-12-19 13:46 · K1-14 · Yöneticiye haftalık enerji raporu: `backend/app/services/report.py`, panelde "Haftalık rapor" sayfası (önizleme, gün ve saat), botta `/rapor`. Sayılar enerji paneliyle aynı. "En çok boş kalan", boş sınıfta ışığın ya da klimanın kapalı tutulduğu süreye göre. Backend'de 249 test geçiyor. K1-14 ile K1-20 arası takımın yeni istekleri, `ui-update` dalında yapılıyor (arayüz Kişi 3'ün alanı); bu yüzden kapı 42 yeniden "Bekliyor"
 - 2026-12-19 12:28 · K1-11 · `docs/demo-akisi.md` akışı gerçek telefon, tünel ve Telegram ile baştan sona denendi, hepsi çalıştı. B204 sıfıra indikten 35 sn sonra ışık, 65 sn sonra klima kapandı; C302 görevi 63 sn'de açıldı, "Yapıldı" ile 12 sn'de kapandı. 101 karenin hepsi işlendi. C302 komutu B204 boşaldıktan 27 sn sonra çalıştırıldı, provada aynı ana getirilmeli
 - 2026-12-19 10:02 · K1-12 · `docs/sunum-goruntu-isleme.md`: üç slaytın metni, konuşma notları, jüri soruları ve sayıların kaynağı (K3-12 slaytları için hazır). Slayt görseli `data/sunum/sayim-ornegi.jpg` yüzler kapalı, commit'lenmiyor, elden verilecek. Hız yeniden ölçüldü: kare başına 12 ms (ekran kartı), 24 ms (işlemci); README'deki eski 47 ms güncellendi

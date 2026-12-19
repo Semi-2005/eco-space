@@ -181,6 +181,7 @@ class EnergyOut(BaseModel):
     assumptions: EnergyAssumptions
     total: EnergyTotals
     rooms: list[RoomEnergy]
+    has_demo_data: bool = Field(description="Aralıkta demo için üretilmiş örnek kayıt var mı")
 
     model_config = ConfigDict(populate_by_name=True, serialize_by_alias=True)
 

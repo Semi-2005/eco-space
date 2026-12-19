@@ -76,7 +76,7 @@ Sınıfları, ders programını, sayımları, görevleri ve enerji kayıtların�
 
 Işık ve klimalar açılır; bekleme süreleri sahneye göre kısalır (ışık 30 sn, klima ve görev 1 dk). Diğer ayarlar varsayılana döner; birim fiyat, emisyon faktörü, kapanış saati ve uyarı süreleri korunur.
 
-Son 7 günün enerji kayıtları ders programından üretilmiş **örnek veridir, ölçüm değildir**. Enerji panelindeki varsayım metni bunu kendiliğinden yazar; sunumda da söylenmeli.
+Son 30 günün enerji kayıtları ders programından üretilmiş **örnek veridir, ölçüm değildir**. Enerji panelindeki varsayım metni bunu kendiliğinden yazar; sunumda da söylenmeli.
 
 Kamerası olmayan sınıflar "bilinmiyor" görünmesin diye ayrı bir terminalde örnek sayım gönderilebilir (Ctrl+C ile durur, sıfırlama yapmaz):
 

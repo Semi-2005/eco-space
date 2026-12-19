@@ -62,7 +62,8 @@ def energy(
         f"TL = kWh × {_decimal(price)} TL/kWh; CO₂ = kWh × {_decimal(co2)} kg/kWh. "
         "Elle kapatmalar ve IoT'siz sınıflar dahil değil."
     )
-    if has_demo_records(db, since, until):
+    demo = has_demo_records(db, since, until)
+    if demo:
         text += " Bu aralıktaki kayıtların bir kısmı demo için üretilmiş örnek veridir, gerçek ölçüm değildir."
     return EnergyOut(
         from_=since,
@@ -70,4 +71,5 @@ def energy(
         assumptions=EnergyAssumptions(price_tl_per_kwh=price, co2_kg_per_kwh=co2, baseline_off_hour=hour, text=text),
         total=total,
         rooms=rooms,
+        has_demo_data=demo,
     )
