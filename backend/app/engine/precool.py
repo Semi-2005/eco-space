@@ -51,6 +51,20 @@ def temperature_extra(outside_c: float | None, settings: dict[str, Any]) -> tupl
     return steps * float(settings["precool_temp_step_min"]), mode
 
 
+def ac_direction(outside_c: float | None, target_c: float | None, settings: dict[str, Any]) -> Mode:
+    """Çalışan klima ısıtıyor mu, soğutuyor mu (panelde gösterilir; karar vermez).
+
+    Ön soğutma eşiklerinin dışında yön oradaki gibidir; aradaki ılık havada dış
+    sıcaklık hedefle karşılaştırılır. Sıcaklık ya da hedef bilinmiyorsa "yok".
+    """
+    if outside_c is None or target_c is None:
+        return "yok"
+    mode = temperature_extra(outside_c, settings)[1]
+    if mode != "yok" or outside_c == target_c:
+        return mode
+    return "soğutma" if outside_c > target_c else "ısıtma"
+
+
 def plan_precool(
     outside_c: float | None,
     expected_count: int,

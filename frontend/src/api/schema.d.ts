@@ -677,6 +677,11 @@ export interface components {
             light: components["schemas"]["LightState"] | null;
             /** @description Cihazın bildirdiği son durum; IoT yoksa ya da henüz bildirmediyse null */
             ac: components["schemas"]["AcState"] | null;
+            /**
+             * Ac Mode
+             * @description Açık klimanın yönü, dış sıcaklıkla hedeften hesaplanır; klima kapalıysa ya da sıcaklık bilinmiyorsa null
+             */
+            ac_mode: ("ısıtma" | "soğutma") | null;
         };
         /** RoomUpdate */
         RoomUpdate: {

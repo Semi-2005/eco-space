@@ -6,23 +6,28 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.api.auth import require_admin
 from app.db import get_db, utcnow
+from app.engine.precool import ac_direction
 from app.models import Device, Room
 from app.schemas import LightState, RoomIn, RoomInfo, RoomOut, RoomUpdate
-from app.services.state import device_states, load_settings, room_occupancy
+from app.services.state import device_states, load_settings, outside_temperature, room_occupancy
 
 router = APIRouter(prefix="/api/rooms", tags=["rooms"])
 
 
 @router.get("", response_model=list[RoomOut])
-def list_rooms(db: Session = Depends(get_db)) -> list[RoomOut]:
+def list_rooms(request: Request, db: Session = Depends(get_db)) -> list[RoomOut]:
     """Sınıflar, anlık kişi sayısı ve cihazların bildirdiği son durum (docs/contracts.md, 4)."""
     settings = load_settings(db)
     now = utcnow()
+    weather = getattr(request.app.state, "weather", None)
+    outside_c, _ = outside_temperature(settings, weather.temperature_at if weather else None, now)
     rooms = db.scalars(select(Room).options(selectinload(Room.devices)).order_by(Room.id))
     result = []
     for room in rooms:
         occupancy = room_occupancy(db, room.id, settings, now)
         devices = device_states(room)
+        ac = devices["ac"]
+        mode = ac_direction(outside_c, ac.get("target_c"), settings) if ac and ac.get("on") else "yok"
         result.append(
             RoomOut(
                 id=room.id,
@@ -32,7 +37,8 @@ def list_rooms(db: Session = Depends(get_db)) -> list[RoomOut]:
                 count=occupancy.count,
                 count_ts=occupancy.count_ts,
                 light=devices["light"],
-                ac=devices["ac"],
+                ac=ac,
+                ac_mode=None if mode == "yok" else mode,
             )
         )
     return result

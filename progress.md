@@ -128,7 +128,7 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 - [ ] K1-16 · İngilizce arayüz seçeneği (yeni)
 - [x] K1-17 · Koyu tema seçeneği (yeni) — bitti 2026-12-19 14:17
 - [ ] K1-18 · Genel arayüz iyileştirmeleri (yeni)
-- [ ] K1-19 · Sınıf kartlarında ısıtma, soğutma ve ışık efektleri (yeni)
+- [x] K1-19 · Sınıf kartlarında ısıtma, soğutma ve ışık efektleri (yeni) — bitti 2026-12-19 14:22
 - [ ] K1-20 · Köşede hava durumu, tarih ve saat göstergesi (yeni)
 - [x] K1-12 · Sunumun görüntü işleme ve gizlilik bölümü — bitti 2026-12-19 10:02
 
@@ -167,6 +167,7 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 1
 
+- 2026-12-19 14:22 · K1-19 · Işık kartın içini, klima çevresini boyuyor: ısıtırken alttan yükselen turuncu, soğuturken üstten inen mavi hava dalgası (parçacıklı hâli denendi, takım sadesini seçti); kartın köşesinde simgeli "Isıtıyor" ya da "Soğutuyor" etiketi var. `GET /api/rooms` yanıtına `ac_mode` eklendi (`engine/precool.py`, `ac_direction`; sözleşmeye yazıldı): ön soğutma eşiklerine, arada hedef sıcaklığa bakıyor. Elle dış sıcaklık 35 yazınca kartlar maviye dönüyor. Backend'de 258 test geçiyor
 - 2026-12-19 14:17 · K1-17 · Üst menüde koyu/açık tema düğmesi (`ThemeToggle.tsx`, `src/theme.ts`). Seçim yapılmadıysa cihazın temasına uyuyor, seçim tarayıcıda hatırlanıyor. Renkler `index.css` başında iki temaya ayrıldı; yeni renk eklerken ikisine de yazılmalı. Işığı açık sınıf koyu temada parlıyor. Bütün sayfalara iki temada, masaüstü ve telefon genişliğinde bakıldı
 - 2026-12-19 14:01 · K1-15 · Ana ekranın üstünde tek satırlık kazanç şeridi (`frontend/src/components/SavingsBanner.tsx`): yalnızca bu ayın TL karşılığı (ilk hâli bugün ve haftayı da gösteriyordu, takım sadeleştirdi), kapalı cihaz varken canlı artıyor. Şeridin koyu yeşil ve sarı renkleri bütün arayüze yayıldı (`index.css` başındaki `--brand`, `--lamp`). Demo kaydı varsa "Örnek veri içerir" yazıyor (`GET /api/energy` yanıtına `has_demo_data` eklendi). Hafta ile ay aynı çıkmasın diye `app.demo` geçmişi 7 günden 30 güne çıktı; herkes bir kez `python -m app.demo` çalıştırmalı
 - 2026-12-19 13:46 · K1-14 · Yöneticiye haftalık enerji raporu: `backend/app/services/report.py`, panelde "Haftalık rapor" sayfası (önizleme, gün ve saat), botta `/rapor`. Sayılar enerji paneliyle aynı. "En çok boş kalan", boş sınıfta ışığın ya da klimanın kapalı tutulduğu süreye göre. Backend'de 249 test geçiyor. K1-14 ile K1-20 arası takımın yeni istekleri, `ui-update` dalında yapılıyor (arayüz Kişi 3'ün alanı); bu yüzden kapı 42 yeniden "Bekliyor"

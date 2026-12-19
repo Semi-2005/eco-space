@@ -1,7 +1,7 @@
 """API şemaları (Pydantic). Biçimler docs/contracts.md ile aynıdır."""
 
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -35,6 +35,9 @@ class RoomOut(BaseModel):
     count_ts: datetime | None = Field(description="Son sayının zamanı, UTC")
     light: LightState | None = Field(description="Cihazın bildirdiği son durum; IoT yoksa ya da henüz bildirmediyse null")
     ac: AcState | None = Field(description="Cihazın bildirdiği son durum; IoT yoksa ya da henüz bildirmediyse null")
+    ac_mode: Literal["ısıtma", "soğutma"] | None = Field(
+        description="Açık klimanın yönü, dış sıcaklıkla hedeften hesaplanır; klima kapalıysa ya da sıcaklık bilinmiyorsa null"
+    )
 
 
 class SettingOut(BaseModel):

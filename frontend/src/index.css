@@ -262,7 +262,6 @@ a {
   --text: #17211d;
   --muted: #5d5636;
   --accent: #0a4f39;
-  box-shadow: 0 0 1.5rem rgb(255 201 60 / 0.35);
 }
 
 .room.dark {
@@ -279,7 +278,6 @@ a {
   --surface: #f6e3a0;
   --border: #d9bd66;
   --muted: #5a5230;
-  box-shadow: 0 0 1.75rem rgb(255 201 60 / 0.28);
 }
 
 [data-theme='dark'] .room.dark {
@@ -303,7 +301,115 @@ a {
   transition: background-color 0.6s;
 }
 
+/* Çalışan klima: kartın çevresinde ince renk, içinde yavaşça yükselen sıcak ya da inen soğuk hava dalgası. */
+.room.heating {
+  --air: 255 130 30;
+  --air-solid: #c24e00;
+}
+
+.room.cooling {
+  --air: 50 160 255;
+  --air-solid: #0b69b0;
+}
+
+.room.heating,
+.room.cooling {
+  isolation: isolate;
+  border-color: rgb(var(--air));
+  box-shadow:
+    0 0 0 1px rgb(var(--air)),
+    0 0 1.1rem rgb(var(--air) / 0.45);
+}
+
+.air {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  /* Havanın çıktığı kenar hep renkli kalır. */
+  background: linear-gradient(to top, rgb(var(--air) / 0.35), transparent 45%);
+}
+
+.room.cooling .air {
+  background: linear-gradient(to bottom, rgb(var(--air) / 0.35), transparent 45%);
+}
+
+/* İki dalga art arda: biri sönerken diğeri başlar. */
+.air::before,
+.air::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent, rgb(var(--air) / 0.5), transparent);
+  opacity: 0;
+  animation: air-rise 5s linear infinite;
+}
+
+.air::after {
+  animation-delay: -2.5s;
+}
+
+.room.cooling .air::before,
+.room.cooling .air::after {
+  animation-name: air-fall;
+}
+
+.air-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.65rem 0.2rem 0.5rem;
+  border-radius: 1rem;
+  background: var(--air-solid);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+@keyframes air-rise {
+  from {
+    transform: translateY(85%);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-60%);
+    opacity: 0;
+  }
+}
+
+@keyframes air-fall {
+  from {
+    transform: translateY(-85%);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(60%);
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .air::before {
+    animation: none;
+    opacity: 1;
+    transform: translateY(45%);
+  }
+
+  .room.cooling .air::before {
+    transform: translateY(-45%);
+  }
+
+  .air::after {
+    content: none;
+  }
+
   .room,
   .room::before,
   .bar span {
