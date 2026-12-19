@@ -128,7 +128,7 @@ class RoomInfo(BaseModel):
 
 class RoomIn(BaseModel):
     id: str = Field(pattern=ROOM_ID_PATTERN, examples=["B206"], description="Harf, rakam, - ve _; en fazla 16 karakter")
-    name: str | None = Field(default=None, min_length=1, max_length=64, description="Boşsa sınıf kodu kullanılır")
+    name: str | None = Field(default=None, min_length=1, max_length=64, description="Boşsa sınıf kodu kullanılır (ofiste \"Oda <kod>\")")
     capacity: int = Field(ge=1, le=10000)
     has_iot: bool = True
     light_w: float = Field(default=0, ge=0, le=100000, description="Işıkların toplam gücü, W")
@@ -190,7 +190,7 @@ class EnergyOut(BaseModel):
 
 
 class VenueOut(BaseModel):
-    """Kullanım yeri (K1-21): yalnızca metinleri belirler."""
+    """Kullanım yeri (K1-21): metinleri, oda ve ders adlarını belirler."""
 
     venue: Literal["school", "office"]
 
@@ -216,6 +216,7 @@ class PrecoolOut(BaseModel):
     """Bir sınıfın sıradaki dersi için ön soğutma planı (K2-12)."""
 
     room_id: str
+    room_name: str
     lesson_id: int
     title: str
     starts_at: datetime

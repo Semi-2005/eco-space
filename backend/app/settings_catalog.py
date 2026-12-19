@@ -57,7 +57,7 @@ class SettingSpec:
 SETTINGS_CATALOG: dict[str, SettingSpec] = {
     "venue_type": SettingSpec(
         "school",
-        "Sistemin kullanıldığı yer: okul (sınıf, ders) ya da ofis (oda, toplantı); yalnızca metinleri değiştirir",
+        "Sistemin kullanıldığı yer: okul (sınıf, ders) ya da ofis (oda, toplantı); metinleri, oda ve ders adlarını değiştirir",
         TypeAdapter(Literal["school", "office"]),
     ),
     "light_off_after_min": SettingSpec(

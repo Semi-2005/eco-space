@@ -2,7 +2,7 @@
 
 Kullanım (backend/ klasöründen; backend çalışırken de güvenli):
     python -m app.demo                     # demoyu başlangıç hâline getirir (okul)
-    python -m app.demo --ofis              # aynı gün, ofis diliyle ve toplantılarla
+    python -m app.demo --ofis              # aynı gün, oda ve toplantı adlarıyla
     python -m app.demo --canli             # kamerasız sınıflara örnek sayım gönderir (Ctrl+C)
     python -m app.demo --canli C302=0      # istenen sınıf ve sayıyla
 
@@ -24,7 +24,7 @@ import logging
 import random
 import time as clock
 from collections.abc import Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
 import paho.mqtt.publish as mqtt_publish
@@ -37,6 +37,7 @@ from app.models import AutoOff, Device, OccupancyReading, Room, Schedule, Settin
 from app.seed import DEMO_ROOMS, ensure_default_settings, seed_demo_rooms
 from app.services.energy import DEMO_REASON, ISTANBUL
 from app.services.mqtt_client import command_topic
+from app.services.venue_names import apply_venue_names
 from app.services.wording import VENUE_KEY, Venue
 from app.settings_catalog import SETTINGS_CATALOG
 
@@ -55,20 +56,6 @@ TIMETABLE = {
     "B204": [(0, "Veri Yapıları", 32), (2, "Algoritmalar", 27)],
     "B205": [(1, "Lineer Cebir", 24), (3, "İstatistik", 19)],
     "C302": [(1, "İngilizce", 22), (3, "Teknik Çizim", 16)],
-}
-
-# `--ofis`: aynı saatler ve kişi sayıları, ders adları yerine toplantılar. Kodlar aynı kalır ki
-# telefondaki QR, simülatör ve demo akışı değişmesin.
-OFFICE_TITLES = {
-    "Fizik I": "Genel Değerlendirme",
-    "Fizik I Final": "Yönetim Kurulu Toplantısı",
-    "Genel Kimya": "Ekip Eğitimi",
-    "Veri Yapıları": "Proje Toplantısı",
-    "Algoritmalar": "Sprint Planlama",
-    "Lineer Cebir": "Müşteri Sunumu",
-    "İstatistik": "Bütçe Görüşmesi",
-    "İngilizce": "Oryantasyon",
-    "Teknik Çizim": "Tasarım Değerlendirme",
 }
 
 DEFAULT_LIVE = {"B205": 26, "A101": 0}
@@ -216,12 +203,12 @@ def reset_demo(db: Session, now: datetime, venue: Venue = "school") -> dict[str,
     db.get_one(Setting, VENUE_KEY).value = venue
 
     lessons = build_lessons(now)
-    if venue == "office":
-        lessons = [replace(lesson, title=OFFICE_TITLES[lesson.title]) for lesson in lessons]
     auto_offs = build_auto_offs(lessons, now)
     tasks = build_tasks(lessons, now, next_task_id)
     db.add_all([Schedule(**vars(lesson)) for lesson in lessons])
     db.add_all([*auto_offs, *tasks])
+    db.flush()
+    apply_venue_names(db, venue)
     db.commit()
     return {"ders": len(lessons), "enerji kaydı": len(auto_offs), "görev": len(tasks)}
 

@@ -43,7 +43,7 @@ Proje üç kişiyle, her biri kendi Claude oturumunda geliştiriliyor. Görev da
 │  ├─ app/settings_catalog.py # karar motoru ayarları: varsayılan, açıklama, doğrulama
 │  ├─ app/api/               # rooms.py, occupancy.py, schedule.py, settings.py, tasks.py, devices.py, precool.py, energy.py, auth.py, public.py
 │  ├─ app/engine/            # decision.py, precool.py, tiers.py
-│  ├─ app/services/          # weather.py, mqtt_client.py, telegram_bot.py, energy.py, state.py (sınıf durumu), empty_rooms.py (boş sınıflar), control.py (karar döngüsü), tasks.py (görevli görevleri), wording.py (okul/ofis metinleri)
+│  ├─ app/services/          # weather.py, mqtt_client.py, telegram_bot.py, energy.py, state.py (sınıf durumu), empty_rooms.py (boş sınıflar), control.py (karar döngüsü), tasks.py (görevli görevleri), wording.py (okul/ofis metinleri), venue_names.py (okul/ofis oda ve ders adları)
 │  ├─ app/seed.py            # demo sınıfları, varsayılan ayarlar
 │  ├─ app/demo.py            # demo gününü tek komutla sıfırlar; --canli örnek sayım gönderir
 │  └─ tests/

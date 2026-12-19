@@ -57,7 +57,7 @@ function PlanCard({ plan, now }: { plan: PrecoolPlan; now: number }) {
     <li className="panel plan">
       <header>
         <h3>
-          {plan.room_id} <span>{plan.title}</span>
+          {plan.room_name} <span>{plan.title}</span>
         </h3>
         {plan.is_exam && <span className="badge">{t('Sınav', 'Exam', 'Önemli', 'Key')}</span>}
         <span className={plan.active ? 'badge strong' : 'badge'}>{statusText(plan, now)}</span>

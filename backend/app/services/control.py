@@ -112,6 +112,7 @@ class Controller:
                 outside_c = outside_temperature(settings, self._forecast, lesson.starts_at)[0] if lesson else None
                 state = RoomState(
                     room_id=room.id,
+                    name=room.name,
                     capacity=room.capacity,
                     has_iot=room.has_iot,
                     count=occupancy.count,

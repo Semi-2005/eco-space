@@ -1,7 +1,7 @@
 """Kullanım yerine göre metin: aynı sistem okulda "sınıf, ders", ofiste "oda, toplantı" der.
 
-Yer, yönetim panelinden seçilir (`venue_type` ayarı) ve yalnızca metinleri değiştirir; karar
-motoru, API alanları ve veriler aynıdır. Türkçe ekler kelimeye göre değiştiği için kelime
+Yer, yönetim panelinden seçilir (`venue_type` ayarı) ve yalnızca görünen metinleri değiştirir; karar
+motoru, API alanları ve sınıf kodları aynıdır. Oda ve toplantı adları: venue_names.py. Türkçe ekler kelimeye göre değiştiği için kelime
 değiştirilmez, her cümlenin iki hâli yan yana yazılır: `say("Boş sınıflar", "Boş odalar")`.
 Panelin kendi metinleri frontend/src/i18n.ts ile aynı mantığı kullanır.
 """

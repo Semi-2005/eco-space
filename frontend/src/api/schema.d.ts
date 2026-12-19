@@ -556,6 +556,8 @@ export interface components {
         PrecoolOut: {
             /** Room Id */
             room_id: string;
+            /** Room Name */
+            room_name: string;
             /** Lesson Id */
             lesson_id: number;
             /** Title */
@@ -653,7 +655,7 @@ export interface components {
             id: string;
             /**
              * Name
-             * @description Boşsa sınıf kodu kullanılır
+             * @description Boşsa sınıf kodu kullanılır (ofiste "Oda <kod>")
              */
             name?: string | null;
             /** Capacity */

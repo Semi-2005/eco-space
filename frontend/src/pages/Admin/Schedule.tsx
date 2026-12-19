@@ -77,6 +77,8 @@ export default function AdminSchedule({ examsOnly = false }: { examsOnly?: boole
       .catch((cause) => setError(errorText(cause)))
   }, [])
 
+  const roomName = (id: string) => rooms.find((room) => room.id === id)?.name ?? id
+
   const visible = useMemo(
     () =>
       (lessons ?? []).filter(
@@ -107,7 +109,7 @@ export default function AdminSchedule({ examsOnly = false }: { examsOnly?: boole
     void run(lesson.id, () => updateLesson(lesson.id, changes), success)
 
   function remove(lesson: Lesson) {
-    if (window.confirm(t(`"${lesson.title}" (${lesson.room_id}, ${formatDate(lesson.starts_at)}) silinsin mi? Bu geri alınamaz.`, `Delete "${lesson.title}" (${lesson.room_id}, ${formatDate(lesson.starts_at)})? This cannot be undone.`))) {
+    if (window.confirm(t(`"${lesson.title}" (${roomName(lesson.room_id)}, ${formatDate(lesson.starts_at)}) silinsin mi? Bu geri alınamaz.`, `Delete "${lesson.title}" (${roomName(lesson.room_id)}, ${formatDate(lesson.starts_at)})? This cannot be undone.`))) {
       void run(lesson.id, () => deleteLesson(lesson.id), t(`${noun} silindi.`, `${noun} deleted.`))
     }
   }
@@ -299,7 +301,7 @@ export default function AdminSchedule({ examsOnly = false }: { examsOnly?: boole
                     <span className="lesson-title">{lesson.title}</span>
                     {lesson.is_exam && <span className="badge strong">{t('Sınav', 'Exam', 'Önemli', 'Key')}</span>}
                   </span>
-                  <span>{lesson.room_id}</span>
+                  <span>{roomName(lesson.room_id)}</span>
                   <span>{t(`${lesson.expected_count} kişi`, `${lesson.expected_count} people`)}</span>
                   <span className="muted-text">{lesson.cancelled ? t('İptal', 'Cancelled') : t('Planlı', 'Planned')}</span>
                   <RowMenu

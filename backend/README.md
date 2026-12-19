@@ -76,7 +76,7 @@ Sınıfları, ders programını, sayımları, görevleri ve enerji kayıtların�
 
 Işık ve klimalar açılır; bekleme süreleri sahneye göre kısalır (ışık 30 sn, klima ve görev 1 dk). Diğer ayarlar varsayılana döner; birim fiyat, emisyon faktörü, kapanış saati ve uyarı süreleri korunur.
 
-`python -m app.demo --ofis` aynı günü ofis olarak kurar: saatler, kişi sayıları ve kodlar aynı, dersler yerine toplantılar var. Düz komut okula döndürür.
+`python -m app.demo --ofis` aynı günü ofis olarak kurar: saatler, kişi sayıları ve kodlar aynı, dersler yerine toplantılar ve oda adları var. Panelden Ofis seçmek de adları çevirir, demoyu sıfırlamaz. Düz komut okula döndürür.
 
 Son 30 günün enerji kayıtları ders programından üretilmiş **örnek veridir, ölçüm değildir**. Enerji panelindeki varsayım metni bunu kendiliğinden yazar; sunumda da söylenmeli.
 
@@ -147,7 +147,7 @@ Ayarlar (`settings` tablosu; tanımlar, varsayılanlar ve doğrulama `app/settin
 | `ac_tiers` | %0 → 1 / 25 °C, %34 → 2 / 24 °C, %67 → 3 / 23 °C | `[{"min_pct", "tier", "target_c"}]`; ilk eleman %0'dan başlar, yüzdeler artan sırada, sıcaklık 10–35 °C |
 
 | `precool_*` | 10 dk, > 24 °C, < 12 °C, 2 °C / 5 dk, 10 dk, en çok 45 dk, sınav ×1,5 | Ön soğutma parametreleri (yukarıdaki 5. kural) |
-| `venue_type` | `school` | Kullanım yeri: `school` (sınıf, ders) ya da `office` (oda, toplantı); yalnızca metinleri değiştirir (`app/services/wording.py`) |
+| `venue_type` | `school` | Kullanım yeri: `school` (sınıf, ders) ya da `office` (oda, toplantı); metinleri (`app/services/wording.py`), oda ve ders adlarını (`app/services/venue_names.py`) değiştirir |
 | `report_weekday`, `report_hour` | 1, 9 | Haftalık raporun günü (1 pazartesi, 0 kapalı) ve saati (İstanbul) |
 | `weather_override_c` | `null` | Demo için elle dış sıcaklık; boşsa Open-Meteo tahmini |
 | `energy_price_tl_per_kwh` | 3,0 | Elektrik birim fiyatı, TL/kWh (yer tutucu) |

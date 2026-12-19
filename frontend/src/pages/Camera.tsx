@@ -12,8 +12,8 @@ export default function Camera() {
 
   // Adresteki ?sinif=B204 seçimi korur: telefonda sayfa yenilenince yeniden seçmek gerekmez.
   const fromUrl = params.get('sinif')
-  const ids = rooms?.map((room) => room.id) ?? (fromUrl ? [fromUrl] : [])
-  const roomId = fromUrl && ids.includes(fromUrl) ? fromUrl : (ids[0] ?? '')
+  const options = rooms ?? (fromUrl ? [{ id: fromUrl, name: fromUrl }] : [])
+  const roomId = (options.find((room) => room.id === fromUrl) ?? options[0])?.id ?? ''
   const active = status !== 'idle'
 
   useEffect(() => {
@@ -33,8 +33,10 @@ export default function Camera() {
           onChange={(event) => setParams({ sinif: event.target.value }, { replace: true })}
         >
           {!roomId && <option value="">{failed ? t('Sınıflar yüklenemedi', 'Rooms could not be loaded', 'Odalar yüklenemedi') : t('Yükleniyor…', 'Loading…')}</option>}
-          {ids.map((id) => (
-            <option key={id}>{id}</option>
+          {options.map(({ id, name }) => (
+            <option key={id} value={id}>
+              {name}
+            </option>
           ))}
         </select>
       </label>

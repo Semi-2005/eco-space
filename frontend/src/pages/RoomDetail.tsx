@@ -85,10 +85,11 @@ export default function RoomDetail() {
   }
 
   const [lessons, plans, tasks] = data ?? [[], [], []]
+  const name = room?.name ?? roomId
   const ofRoom = (item: { room_id: string }) => item.room_id === roomId
 
   return (
-    <PageShell title={t(`Sınıf ${room?.name ?? roomId}`, `Room ${room?.name ?? roomId}`, `Oda ${room?.name ?? roomId}`)} description={t('Anlık durum ve önümüzdeki 24 saat.', 'Current status and the next 24 hours.')}>
+    <PageShell title={t(`Sınıf ${name}`, `Room ${name}`, name, name)} description={t('Anlık durum ve önümüzdeki 24 saat.', 'Current status and the next 24 hours.')}>
       {(failed || detailsFailed) && (
         <p className="alert" role="alert">
           {t('Sunucuya ulaşılamıyor, yeniden deneniyor.', 'The server cannot be reached, retrying.')}{room && t(' Aşağıdaki bilgiler güncel olmayabilir.', ' The information below may be out of date.')}

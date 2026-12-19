@@ -65,7 +65,7 @@ Yeni kurulumda fiyat ve emisyon için 3 ve 0,44 yer tutucuları durur; ilk iş o
 | Sınav modu | Sınavdan önce daha erken ve bir kademe güçlü hazırlık |
 | Telegram botu | Görevliye "Yapıldı" butonlu görev, yöneticiye uyarı, öğrenciye `/bos` ile boş sınıf sorgusu |
 | Boş sınıf bulucu | Şu an boş olan ve seçilen süre boyunca dersi başlamayacak sınıflar |
-| Okul ve ofis | Tek ayarla panelin ve Telegram botunun dili değişir: sınıf ve ders yerine oda ve toplantı. Kurallar ve veriler aynı kalır |
+| Okul ve ofis | Tek ayarla panelin ve Telegram botunun dili değişir: sınıf ve ders yerine oda ve toplantı, B204 yerine Toplantı Salonu. Kurallar ve ölçümler aynı kalır |
 | Yönetim paneli | Bütün eşikler, sınıflar, dersler ve sınavlar; değişiklik yeniden başlatmadan uygulanır |
 
 ![Ön soğutma planı: klimanın kaçta ve neden açılacağı](docs/images/on-sogutma.jpg)

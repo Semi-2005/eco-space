@@ -37,6 +37,7 @@ def precool_plans(request: Request, db: Session = Depends(get_db)) -> list[Preco
         result.append(
             PrecoolOut(
                 room_id=room.id,
+                room_name=room.name,
                 lesson_id=lesson.id,
                 title=lesson.title,
                 starts_at=lesson.starts_at,

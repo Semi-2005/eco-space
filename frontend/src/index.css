@@ -649,11 +649,14 @@ a {
   position: absolute;
   top: 0.9rem;
   left: 1rem;
+  /* Çizimdeki klima kartın sağ çeyreğinde: uzun oda adı üstüne binmesin, alt satıra geçsin. */
+  max-width: calc(75% - 1.4rem);
 }
 
 .room h2 {
   margin: 0;
   font-size: 1.125rem;
+  line-height: 1.2;
 }
 
 .ac-line {
@@ -1631,7 +1634,7 @@ fieldset legend + .setting {
 }
 
 .lesson-row {
-  grid-template-columns: 6.75rem minmax(0, 1fr) 3.5rem 4.5rem 3.5rem auto;
+  grid-template-columns: 6.75rem minmax(0, 1fr) 8rem 4.5rem 3.5rem auto;
 }
 
 .list-edit {
@@ -1752,12 +1755,12 @@ fieldset legend + .setting {
 }
 
 .plan h3 {
-  flex: 1;
+  flex: 1 1 100%;
   margin: 0;
   font-size: 1.0625rem;
 }
 
-/* Ders adı alt satırda: uzun ad rozetleri sıkıştırmasın, kartlar hizalı kalsın. */
+/* Sınıf, ders ve rozetler ayrı satırda: uzun adlar bölünmesin, kartlar hizalı kalsın. */
 .plan h3 span {
   display: block;
   color: var(--muted);

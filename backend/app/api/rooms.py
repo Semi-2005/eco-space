@@ -10,6 +10,8 @@ from app.engine.precool import ac_direction
 from app.models import Device, Room
 from app.schemas import LightState, RoomIn, RoomInfo, RoomOut, RoomUpdate
 from app.services.state import device_states, load_settings, outside_temperature, room_occupancy
+from app.services.venue_names import default_room_name
+from app.services.wording import venue_of
 
 router = APIRouter(prefix="/api/rooms", tags=["rooms"])
 
@@ -68,7 +70,8 @@ def create_room(body: RoomIn, db: Session = Depends(get_db)) -> Room:
     """
     if db.get(Room, body.id) is not None:
         raise HTTPException(409, f"Bu kodla bir sınıf zaten var: {body.id}")
-    room = Room(id=body.id, name=body.name or body.id, capacity=body.capacity, has_iot=body.has_iot)
+    name = body.name or default_room_name(body.id, venue_of(load_settings(db)))
+    room = Room(id=body.id, name=name, capacity=body.capacity, has_iot=body.has_iot)
     room.devices = [Device(kind="light", power_w=body.light_w), Device(kind="ac", power_w=body.ac_w)]
     db.add(room)
     db.commit()

@@ -16,7 +16,8 @@ from app.api.auth import require_admin
 from app.db import get_db
 from app.models import Setting
 from app.schemas import SettingOut
-from app.services.wording import venue_of
+from app.services.venue_names import apply_venue_names
+from app.services.wording import VENUE_KEY, venue_of
 from app.settings_catalog import SETTINGS_CATALOG
 
 router = APIRouter(prefix="/api/settings", tags=["settings"])
@@ -110,5 +111,7 @@ def update_settings(
             setting = Setting(key=key, description=SETTINGS_CATALOG[key].description)
             db.add(setting)
         setting.value = value
+    if VENUE_KEY in validated:
+        apply_venue_names(db, validated[VENUE_KEY])
     db.commit()
     return _all(db)

@@ -166,20 +166,20 @@ export default function AdminRooms() {
         if (light && Number(form.light_w) !== light.power_w) await updateDevice(light.id, Number(form.light_w))
         if (ac && Number(form.ac_w) !== ac.power_w) await updateDevice(ac.id, Number(form.ac_w))
       },
-      t(`${room.id} kaydedildi.`, `${room.id} saved.`),
+      t(`${form.name} kaydedildi.`, `${form.name} saved.`),
     )
   }
 
   function remove({ room }: Row) {
     const ok = window.confirm(
       t(
-        `${room.id} silinsin mi? Sınıfın cihazları, sayımları, dersleri ve görevleri de silinir. Bu geri alınamaz.`,
-        `Delete ${room.id}? Its devices, counts, lessons and tasks are deleted too. This cannot be undone.`,
-        `${room.id} silinsin mi? Odanın cihazları, sayımları, toplantıları ve görevleri de silinir. Bu geri alınamaz.`,
-        `Delete ${room.id}? Its devices, counts, meetings and tasks are deleted too. This cannot be undone.`,
+        `${room.name} silinsin mi? Sınıfın cihazları, sayımları, dersleri ve görevleri de silinir. Bu geri alınamaz.`,
+        `Delete ${room.name}? Its devices, counts, lessons and tasks are deleted too. This cannot be undone.`,
+        `${room.name} silinsin mi? Odanın cihazları, sayımları, toplantıları ve görevleri de silinir. Bu geri alınamaz.`,
+        `Delete ${room.name}? Its devices, counts, meetings and tasks are deleted too. This cannot be undone.`,
       ),
     )
-    if (ok) void run(() => deleteRoom(room.id), t(`${room.id} silindi.`, `${room.id} deleted.`))
+    if (ok) void run(() => deleteRoom(room.id), t(`${room.name} silindi.`, `${room.name} deleted.`))
   }
 
   function add(form: Form) {
@@ -248,8 +248,8 @@ export default function AdminRooms() {
               <li key={room.id}>
                 <div className="list-row room-row">
                   <div>
-                    <strong>{room.id}</strong>
-                    {room.name !== room.id && <span className="hint">{room.name}</span>}
+                    <strong>{room.name}</strong>
+                    {room.name !== room.id && <span className="hint">{room.id}</span>}
                   </div>
                   <span>{t(`${room.capacity} kişilik`, `${room.capacity} seats`)}</span>
                   <span>
@@ -265,7 +265,7 @@ export default function AdminRooms() {
                     type="button"
                     className="button secondary inline"
                     aria-expanded={open === room.id}
-                    aria-label={t(`${room.id} sınıfını düzenle`, `Edit room ${room.id}`, `${room.id} odasını düzenle`)}
+                    aria-label={t(`${room.name} sınıfını düzenle`, `Edit room ${room.name}`, `Düzenle: ${room.name}`)}
                     onClick={() => toggle(open === room.id ? null : room.id)}
                   >
                     {open === room.id ? t('Kapat', 'Close') : t('Düzenle', 'Edit')}

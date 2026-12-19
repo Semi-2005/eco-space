@@ -10,7 +10,7 @@ const VENUES: { venue: Venue; label: string; words: string; icon: typeof SCHOOL 
   { venue: 'office', label: t('Ofis', 'Office'), words: t('oda, toplantı', 'room, meeting'), icon: BUILDING },
 ]
 
-/** Sistemin kullanıldığı yer. Yalnızca metinleri değiştirir; seçince hemen kaydedilir ve panel yenilenir. */
+/** Sistemin kullanıldığı yer. Metinleri, oda ve ders adlarını değiştirir; seçince hemen kaydedilir ve panel yenilenir. */
 export default function VenueSwitch() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -33,8 +33,8 @@ export default function VenueSwitch() {
       <h2>{t('Kullanım yeri', 'Where it is used')}</h2>
       <p className="muted-text">
         {t(
-          'Panelin ve Telegram botunun dili buna göre değişir. Kurallar, hesaplar ve kayıtlı veriler aynı kalır.',
-          'The wording of the panel and the Telegram bot changes. Rules, calculations and saved data stay the same.',
+          'Panelin ve Telegram botunun dili, oda adları ve program buna göre değişir. Kurallar, hesaplar ve ölçümler aynı kalır.',
+          'The wording of the panel and the Telegram bot, the room names and the timetable change. Rules, calculations and measurements stay the same.',
         )}
       </p>
       <div className="venues" role="group" aria-label={t('Kullanım yeri', 'Where it is used')}>
