@@ -103,6 +103,7 @@ Varsayılan `B205=26 A101=0`. Görevliye görev düşürmek için `python -m app
 | `PATCH/DELETE /api/rooms/{id}` 🔒 | Ad, kapasite, IoT; silme sayımları, dersleri ve görevleri de siler |
 | `GET /api/devices` | Cihazlar, güçleri ve son durumları; `room_id` ile süzülür |
 | `PATCH /api/devices/{id}` 🔒 | Cihaz gücü (`{"power_w": 2500}`) |
+| `GET /api/weather` | Şu anki dış sıcaklık, kaynağı ve gökyüzü (üst menüdeki gösterge) |
 | `GET /api/precool` | IoT'li sınıfların sıradaki dersi için ön soğutma planı: süre ve parçaları, dış sıcaklık ve kaynağı, kademe, klimanın açılacağı an |
 | `GET /api/energy` | Önlenen açık kalma süresi, kWh, TL, CO₂ (sınıf başına ve toplam) ve varsayımların metni; `from`/`to` (varsayılan: bugün, İstanbul) |
 | `GET /api/reports/weekly` | Haftalık raporun metni (yönetici girişi ister) |

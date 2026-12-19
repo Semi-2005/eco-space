@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet } from 'react-router'
+import StatusInfo from './StatusInfo'
 import ThemeToggle from './ThemeToggle'
 
 const links = [
@@ -24,6 +25,7 @@ export default function AppLayout() {
             </NavLink>
           ))}
         </nav>
+        <StatusInfo />
         <ThemeToggle />
       </header>
       <main className="content">

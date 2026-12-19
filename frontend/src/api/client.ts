@@ -6,6 +6,7 @@ export type Device = components['schemas']['DeviceOut']
 export type Energy = components['schemas']['EnergyOut']
 export type PrecoolPlan = components['schemas']['PrecoolOut']
 export type Task = components['schemas']['TaskOut']
+export type Weather = components['schemas']['WeatherOut']
 
 /** Vision yanıtı (docs/contracts.md, 1). */
 export type FrameResult = { count: number; raw: number }
@@ -36,6 +37,8 @@ export const getDevices = (signal: AbortSignal) => getJson<Device[]>('/api/devic
 export const getPrecoolPlans = (signal: AbortSignal) => getJson<PrecoolPlan[]>('/api/precool', signal)
 
 export const getOpenTasks = (signal: AbortSignal) => getJson<Task[]>('/api/tasks?status=open', signal)
+
+export const getWeather = (signal: AbortSignal) => getJson<Weather>('/api/weather', signal)
 
 /** `mqtt`: backend cihazların bağlı olduğu broker'a ulaşabiliyor mu. */
 export const getHealth = (signal: AbortSignal) => getJson<{ mqtt: boolean | null }>('/api/health', signal)

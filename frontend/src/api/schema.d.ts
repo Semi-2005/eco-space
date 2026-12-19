@@ -339,6 +339,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/weather": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Current Weather
+         * @description Şu anki dış sıcaklık (klimanın kullandığı değerin aynısı) ve gökyüzü.
+         */
+        get: operations["current_weather_api_weather_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -851,6 +871,29 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /**
+         * WeatherOut
+         * @description Panelin köşesindeki hava durumu (K1-20).
+         */
+        WeatherOut: {
+            /**
+             * Outside C
+             * @description Bilinmiyorsa null
+             */
+            outside_c: number | null;
+            /**
+             * Outside Source
+             * @description "tahmin" (Open-Meteo), "elle" (weather_override_c) ya da "yok"
+             */
+            outside_source: string;
+            /**
+             * Condition
+             * @description Gökyüzü; sıcaklık elle girildiyse ya da bilinmiyorsa null
+             */
+            condition: ("clear" | "partly" | "cloudy" | "fog" | "rain" | "snow" | "storm") | null;
+            /** Is Day */
+            is_day: boolean | null;
         };
     };
     responses: never;
@@ -1519,6 +1562,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+        };
+    };
+    current_weather_api_weather_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeatherOut"];
                 };
             };
         };

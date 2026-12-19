@@ -189,6 +189,17 @@ class EnergyOut(BaseModel):
     model_config = ConfigDict(populate_by_name=True, serialize_by_alias=True)
 
 
+class WeatherOut(BaseModel):
+    """Panelin köşesindeki hava durumu (K1-20)."""
+
+    outside_c: float | None = Field(description="Bilinmiyorsa null")
+    outside_source: str = Field(description='"tahmin" (Open-Meteo), "elle" (weather_override_c) ya da "yok"')
+    condition: Literal["clear", "partly", "cloudy", "fog", "rain", "snow", "storm"] | None = Field(
+        description="Gökyüzü; sıcaklık elle girildiyse ya da bilinmiyorsa null"
+    )
+    is_day: bool | None
+
+
 class ReportOut(BaseModel):
     """Haftalık Telegram raporu (K1-14)."""
 

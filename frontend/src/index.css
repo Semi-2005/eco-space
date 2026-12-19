@@ -122,10 +122,63 @@ a {
   color: var(--lamp);
 }
 
-@media (max-width: 48rem) {
+.topbar-info {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin-left: auto;
+  color: var(--on-brand);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.info-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.info-item svg {
+  color: var(--on-brand-muted);
+}
+
+.info-item .weather-icon {
+  color: var(--lamp);
+}
+
+.info-short {
+  display: none;
+}
+
+@media (max-width: 64rem) {
   .topbar .nav {
     order: 1;
     width: 100%;
+  }
+}
+
+@media (max-width: 30rem) {
+  .topbar {
+    column-gap: 0.25rem;
+    padding-inline: 0.875rem;
+  }
+
+  .topbar .icon-button {
+    width: 2.25rem;
+  }
+
+  .topbar-info {
+    gap: 0.6rem;
+    font-size: 0.8125rem;
+  }
+
+  .info-extra {
+    display: none;
+  }
+
+  .info-short {
+    display: inline;
   }
 }
 
@@ -134,7 +187,6 @@ a {
   place-items: center;
   width: 2.5rem;
   height: 2.5rem;
-  margin-left: auto;
   padding: 0;
   border: 0;
   border-radius: 0.5rem;
