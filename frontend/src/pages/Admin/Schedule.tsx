@@ -13,22 +13,25 @@ import {
 import PageShell from '../../components/PageShell'
 import { formatClock, formatDate, istanbulToday, istanbulToUtc } from '../../format'
 
-const emptyForm = () => ({
+const emptyForm = (isExam: boolean) => ({
   room_id: '',
   title: '',
   date: istanbulToday(),
   start: '09:30',
   end: '11:20',
   expected_count: '',
-  is_exam: false,
+  is_exam: isExam,
 })
 
-export default function AdminSchedule() {
+/** `examsOnly`: sınav takvimi; yalnızca sınavları listeler ve ekler. */
+export default function AdminSchedule({ examsOnly = false }: { examsOnly?: boolean }) {
+  const noun = examsOnly ? 'Sınav' : 'Ders'
+
   const [lessons, setLessons] = useState<Lesson[] | null>(null)
   const [rooms, setRooms] = useState<RoomInfo[]>([])
   const [roomFilter, setRoomFilter] = useState('')
   const [showPast, setShowPast] = useState(false)
-  const [form, setForm] = useState(emptyForm)
+  const [form, setForm] = useState(() => emptyForm(examsOnly))
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [busy, setBusy] = useState<number | 'new' | null>(null)
@@ -54,10 +57,11 @@ export default function AdminSchedule() {
     () =>
       (lessons ?? []).filter(
         (lesson) =>
+          (!examsOnly || lesson.is_exam) &&
           (!roomFilter || lesson.room_id === roomFilter) &&
           (showPast || new Date(lesson.ends_at).getTime() >= loadedAt),
       ),
-    [lessons, roomFilter, showPast, loadedAt],
+    [lessons, examsOnly, roomFilter, showPast, loadedAt],
   )
 
   async function run(key: number | 'new', action: () => Promise<unknown>, success: string) {
@@ -80,7 +84,7 @@ export default function AdminSchedule() {
 
   function remove(lesson: Lesson) {
     if (window.confirm(`"${lesson.title}" (${lesson.room_id}, ${formatDate(lesson.starts_at)}) silinsin mi? Bu geri alınamaz.`)) {
-      void run(lesson.id, () => deleteLesson(lesson.id), 'Ders silindi.')
+      void run(lesson.id, () => deleteLesson(lesson.id), `${noun} silindi.`)
     }
   }
 
@@ -102,14 +106,21 @@ export default function AdminSchedule() {
           is_exam: form.is_exam,
           cancelled: false,
         })
-        setForm({ ...emptyForm(), room_id: form.room_id, date: form.date })
+        setForm({ ...emptyForm(examsOnly), room_id: form.room_id, date: form.date })
       },
       `"${form.title.trim()}" eklendi.`,
     )
   }
 
   return (
-    <PageShell title="Ders programı" description="Dersler ve sınav takvimi. Saatler İstanbul saatiyle.">
+    <PageShell
+      title={examsOnly ? 'Sınav takvimi' : 'Ders programı'}
+      description={
+        examsOnly
+          ? 'Sınavlarda sınıf daha erken ve bir kademe güçlü hazırlanır. Saatler İstanbul saatiyle.'
+          : 'Dersler ve sınavlar. Saatler İstanbul saatiyle.'
+      }
+    >
       {error && (
         <p className="alert" role="alert">
           {error}
@@ -135,7 +146,7 @@ export default function AdminSchedule() {
         </label>
         <label className="field checkbox">
           <input type="checkbox" checked={showPast} onChange={(event) => setShowPast(event.target.checked)} />
-          Geçmiş dersleri de göster
+          {examsOnly ? 'Geçmiş sınavları da göster' : 'Geçmiş dersleri de göster'}
         </label>
       </div>
 
@@ -160,7 +171,11 @@ export default function AdminSchedule() {
               {visible.length === 0 && (
                 <tr>
                   <td colSpan={7} className="muted-text">
-                    {lessons.length === 0 ? 'Henüz ders eklenmemiş.' : 'Bu süzgece uyan ders yok.'}
+                    {examsOnly
+                      ? 'Gösterilecek sınav yok.'
+                      : lessons.length === 0
+                        ? 'Henüz ders eklenmemiş.'
+                        : 'Bu süzgece uyan ders yok.'}
                   </td>
                 </tr>
               )}
@@ -185,7 +200,7 @@ export default function AdminSchedule() {
                         change(
                           lesson,
                           { cancelled: !lesson.cancelled },
-                          lesson.cancelled ? 'Ders yeniden planlandı.' : 'Ders iptal edildi; sınıf hazırlanmayacak.',
+                          lesson.cancelled ? `${noun} yeniden planlandı.` : `${noun} iptal edildi; sınıf hazırlanmayacak.`,
                         )
                       }
                     >
@@ -218,7 +233,7 @@ export default function AdminSchedule() {
       )}
 
       <form className="panel" onSubmit={add}>
-        <h2>Ders ekle</h2>
+        <h2>{noun} ekle</h2>
         <div className="form-grid">
           <label className="field">
             Sınıf
@@ -265,13 +280,15 @@ export default function AdminSchedule() {
               onChange={(event) => setForm({ ...form, expected_count: event.target.value })}
             />
           </label>
-          <label className="field checkbox">
-            <input type="checkbox" checked={form.is_exam} onChange={(event) => setForm({ ...form, is_exam: event.target.checked })} />
-            Sınav (daha erken ön soğutma)
-          </label>
+          {!examsOnly && (
+            <label className="field checkbox">
+              <input type="checkbox" checked={form.is_exam} onChange={(event) => setForm({ ...form, is_exam: event.target.checked })} />
+              Sınav (daha erken ön soğutma)
+            </label>
+          )}
         </div>
         <button className="button inline" type="submit" disabled={busy !== null}>
-          {busy === 'new' ? 'Ekleniyor…' : 'Ders ekle'}
+          {busy === 'new' ? 'Ekleniyor…' : `${noun} ekle`}
         </button>
       </form>
     </PageShell>

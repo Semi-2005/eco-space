@@ -7,6 +7,7 @@ const links = [
   { to: '/yonetim', label: 'Kurallar' },
   { to: '/yonetim/siniflar', label: 'Sınıflar ve cihazlar' },
   { to: '/yonetim/program', label: 'Ders programı' },
+  { to: '/yonetim/sinavlar', label: 'Sınav takvimi' },
   { to: '/yonetim/on-sogutma', label: 'Ön soğutma' },
   { to: '/yonetim/enerji', label: 'Enerji varsayımları' },
 ]

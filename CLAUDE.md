@@ -52,7 +52,7 @@ Proje üç kişiyle, her biri kendi Claude oturumunda geliştiriliyor. Görev da
 ├─ frontend/                 # Kişi 3
 │  ├─ src/pages/             # Dashboard, RoomDetail, Admin/*, EmptyRooms, Camera, Devices
 │  ├─ src/api/               # client.ts, schema.d.ts (OpenAPI'den üretilir, elle değiştirilmez)
-│  ├─ src/hooks/             # useRooms.ts, useCameraCounter.ts
+│  ├─ src/hooks/             # usePolling.ts, useRooms.ts, useCameraCounter.ts
 │  └─ vite.config.ts         # /api → :8000, /frame → :8001 yönlendirmesi
 ├─ site/                     # Kişi 3 — tanıtım sitesi
 ├─ docs/                     # mimari diyagram, sunum notları, global veri kaynakları

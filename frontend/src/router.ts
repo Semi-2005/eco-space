@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router'
 import AppLayout from './components/AppLayout'
 import AdminLayout from './pages/Admin/AdminLayout'
 import AdminEnergy from './pages/Admin/Energy'
+import AdminExams from './pages/Admin/Exams'
 import AdminPrecool from './pages/Admin/Precool'
 import AdminRooms from './pages/Admin/Rooms'
 import AdminRules from './pages/Admin/Rules'
@@ -31,6 +32,7 @@ export const router = createBrowserRouter([
           { index: true, Component: AdminRules },
           { path: 'siniflar', Component: AdminRooms },
           { path: 'program', Component: AdminSchedule },
+          { path: 'sinavlar', Component: AdminExams },
           { path: 'on-sogutma', Component: AdminPrecool },
           { path: 'enerji', Component: AdminEnergy },
         ],

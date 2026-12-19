@@ -114,9 +114,9 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 
 **Kişi 3**
 
-- [ ] K3-07 · Boş sınıf bulucu: şu an boş ve yakında dersi olmayan sınıflar
-- [ ] K3-08 · Enerji paneli: kWh, TL, CO₂ ve kullanılan varsayımlar açıkça
-- [ ] K3-09 · Yönetici paneli: ön soğutma parametreleri, sınav takvimi, enerji varsayımları
+- [x] K3-07 · Boş sınıf bulucu: şu an boş ve yakında dersi olmayan sınıflar — bitti 2026-12-19 08:38
+- [x] K3-08 · Enerji paneli: kWh, TL, CO₂ ve kullanılan varsayımlar açıkça — bitti 2026-12-19 08:38
+- [x] K3-09 · Yönetici paneli: ön soğutma parametreleri, sınav takvimi, enerji varsayımları — bitti 2026-12-19 08:38
 
 ### Saat 34–42 · Sağlamlaştırma
 
@@ -198,6 +198,9 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 3
 
+- 2026-12-19 08:38 · K3-09 · "Ön soğutma" sayfası: sıradaki derslerin planı (açılış saati, sürenin dökümü, dış sıcaklık) ve bütün parametreler; kaydedince plan hemen yenileniyor. "Sınav takvimi" ve "Enerji varsayımları" sayfaları eklendi. Tarayıcıda gerçek backend ve Open-Meteo tahminiyle denendi: elle 35 °C girince plan soğutmaya döndü, geçersiz değer reddedildi, sınav eklendi. Kurallar sayfasının telefonda yana taşması da düzeltildi
+- 2026-12-19 08:38 · K3-08 · Enerji paneli `GET /api/energy` verisini bugün, son 7 ve 30 gün için gösteriyor: toplam ve sınıf başına kWh, TL, CO₂, önlenen süreler; varsayımlar ve cihaz güçleri sayfada açık. Bilinen kayıtla denendi (6 sa × 2 kW + 3 sa × 0,3 kW = 12,9 kWh). Birim fiyat ve emisyon faktörü hâlâ yer tutucu, sunumdan önce kaynağıyla girilmeli
+- 2026-12-19 08:38 · K3-07 · Boş sınıf bulucu: sayısı 0 olan ve seçilen süre boyunca (varsayılan 1 saat) dersi başlamayacak sınıflar. İptal edilen ders yok sayılıyor; kişi sayısı bilinmeyen sınıflar ayrı bölümde. Hesap arayüzde (`/api/rooms` + `/api/schedule`), Telegram sorgusu (K1-08) aynı kuralı kullanmalı
 - 2026-12-19 05:11 · K3-03 · Dashboard `GET /api/rooms` verisini 2 sn'de bir gösteriyor: kişi sayısı, doluluk, ışık ve klima durumu. Sayı bilinmiyorsa ve backend kapalıysa bunu yazıyor, bağlantı gelince kendiliğinden düzeliyor. Tipler OpenAPI şemasından üretildi (`npm run api:types`)
 - 2026-12-19 05:11 · K3-02 · `/kamera?sinif=B204` sayfası 2 sn'de bir kareyi `POST /frame` ile gönderip sayıyı gösteriyor. Gerçek backend, MQTT ve simülatörle uçtan uca denendi: sayı 0'a inince ışık kapandı. Kamera görüntüsü ve YOLO sahteydi; gerçek telefonla deneme K1-04 (tünel) sonrasına kaldı. Vite `/api` ve `/frame` isteklerini servislere ilettiği için tünel yalnızca `5173` portuna açılmalı
 - 2026-12-19 04:24 · K3-01 · `frontend/` iskeleti kuruldu (Vite, React, TypeScript, react-router). Panel, yönetim ve kamera sayfalarının kabukları hazır; derleme ve lint temiz, tüm adresler tarayıcıda açılıyor

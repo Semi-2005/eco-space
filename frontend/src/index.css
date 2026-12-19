@@ -472,7 +472,11 @@ fieldset.panel legend + * {
   border: 0;
 }
 
-.table-wrap {
+/* relative: tablodaki gizli başlıklar kaydırma alanının dışına taşıp sayfayı genişletmesin. */
+.table-wrap,
+fieldset.panel {
+  position: relative;
+  min-width: 0;
   overflow-x: auto;
 }
 
@@ -516,4 +520,92 @@ fieldset.panel legend + * {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Boş sınıflar ve enerji */
+ul.cards,
+dl.cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.card h3 + p {
+  margin: 0.5rem 0 0.25rem;
+}
+
+.section {
+  margin-top: 2rem;
+}
+
+.section h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+dl.tiles {
+  margin-bottom: 1.25rem;
+}
+
+.tile dt {
+  color: var(--muted);
+}
+
+.tile dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+.tile strong {
+  color: var(--text);
+  font-size: 2rem;
+}
+
+.table.numbers {
+  font-variant-numeric: tabular-nums;
+}
+
+.table.numbers th:not(:first-child),
+.table.numbers td {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table .bar-cell {
+  width: 30%;
+  min-width: 6rem;
+}
+
+.bar-cell span {
+  display: block;
+  height: 0.75rem;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 0.75rem 1.5rem;
+  margin: 1rem 0;
+}
+
+.facts dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.after-form {
+  margin-top: 1.25rem;
 }

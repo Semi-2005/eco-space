@@ -5,12 +5,21 @@ const timeFormat = new Intl.DateTimeFormat('tr-TR', {
   second: '2-digit',
 })
 
-const numberFormat = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 })
-
 /** UTC zamanı İstanbul saatiyle gösterir. */
 export const formatTime = (value: string | Date) => timeFormat.format(new Date(value))
 
-export const formatNumber = (value: number) => numberFormat.format(value)
+export const formatNumber = (value: number, maximumFractionDigits = 1) =>
+  value.toLocaleString('tr-TR', { maximumFractionDigits })
+
+/** "2 sa 10 dk" gibi. */
+export function formatDuration(minutes: number) {
+  if (minutes > 0 && minutes < 1) return '1 dk altı'
+  const total = Math.floor(minutes)
+  const hours = Math.floor(total / 60)
+  const rest = total % 60
+  if (hours === 0) return `${rest} dk`
+  return rest === 0 ? `${hours} sa` : `${hours} sa ${rest} dk`
+}
 
 const dateFormat = new Intl.DateTimeFormat('tr-TR', {
   timeZone: 'Europe/Istanbul',

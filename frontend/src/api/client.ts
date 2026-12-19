@@ -1,15 +1,38 @@
 import type { components } from './schema'
 
 export type Room = components['schemas']['RoomOut']
+export type Lesson = components['schemas']['ScheduleOut']
+export type Device = components['schemas']['DeviceOut']
+export type Energy = components['schemas']['EnergyOut']
+export type PrecoolPlan = components['schemas']['PrecoolOut']
 
 /** Vision yanıtı (docs/contracts.md, 1). */
 export type FrameResult = { count: number; raw: number }
 
-export async function getRooms(signal: AbortSignal): Promise<Room[]> {
-  const response = await fetch('/api/rooms', { signal })
+async function getJson<T>(path: string, signal: AbortSignal): Promise<T> {
+  const response = await fetch(path, { signal })
   if (!response.ok) throw new Error(`Sunucu yanıt vermedi (HTTP ${response.status}).`)
   return response.json()
 }
+
+export const getRooms = (signal: AbortSignal) => getJson<Room[]>('/api/rooms', signal)
+
+/** Şu an süren ve önümüzdeki 24 saatte başlayacak dersler, başlangıç saatine göre sıralı. */
+export function getUpcomingLessons(signal: AbortSignal): Promise<Lesson[]> {
+  const now = Date.now()
+  const query = new URLSearchParams({
+    from: new Date(now).toISOString(),
+    to: new Date(now + 24 * 60 * 60 * 1000).toISOString(),
+  })
+  return getJson(`/api/schedule?${query}`, signal)
+}
+
+export const getEnergy = (from: string, signal: AbortSignal) =>
+  getJson<Energy>(`/api/energy?${new URLSearchParams({ from })}`, signal)
+
+export const getDevicePowers = (signal: AbortSignal) => getJson<Device[]>('/api/devices', signal)
+
+export const getPrecoolPlans = (signal: AbortSignal) => getJson<PrecoolPlan[]>('/api/precool', signal)
 
 export async function setLight(roomId: string, on: boolean): Promise<void> {
   const body: components['schemas']['LightState'] = { on }

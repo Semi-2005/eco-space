@@ -279,6 +279,46 @@ export interface paths {
         patch: operations["update_device_api_devices__device_id__patch"];
         trace?: never;
     };
+    "/api/precool": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Precool Plans
+         * @description IoT'li sınıfların şu anki ya da sıradaki (iptal edilmemiş) dersi için plan, derse göre sıralı.
+         */
+        get: operations["precool_plans_api_precool_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/energy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Energy
+         * @description Aralıkta sistemin önlediği açık kalma süresi ve karşılığı, sınıf başına ve toplam.
+         */
+        get: operations["energy_api_energy_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -340,6 +380,62 @@ export interface components {
              */
             power_w: number;
         };
+        /** EnergyAssumptions */
+        EnergyAssumptions: {
+            /** Price Tl Per Kwh */
+            price_tl_per_kwh: number;
+            /** Co2 Kg Per Kwh */
+            co2_kg_per_kwh: number;
+            /**
+             * Baseline Off Hour
+             * @description Sistem olmasaydı cihazın en geç kapanacağı saat (İstanbul)
+             */
+            baseline_off_hour: number;
+            /**
+             * Text
+             * @description Panelde gösterilecek açıklama
+             */
+            text: string;
+        };
+        /**
+         * EnergyOut
+         * @description Enerji paneli (K2-13, K3-08).
+         */
+        EnergyOut: {
+            /**
+             * From
+             * Format: date-time
+             */
+            from: string;
+            /**
+             * To
+             * Format: date-time
+             */
+            to: string;
+            assumptions: components["schemas"]["EnergyAssumptions"];
+            total: components["schemas"]["EnergyTotals"];
+            /** Rooms */
+            rooms: components["schemas"]["RoomEnergy"][];
+        };
+        /** EnergyTotals */
+        EnergyTotals: {
+            /**
+             * Light Hours
+             * @description Işığın önlenen açık kalma süresi, saat
+             */
+            light_hours: number;
+            /**
+             * Ac Hours
+             * @description Klimanın önlenen açık kalma süresi, saat
+             */
+            ac_hours: number;
+            /** Kwh */
+            kwh: number;
+            /** Tl */
+            tl: number;
+            /** Co2 Kg */
+            co2_kg: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -387,6 +483,92 @@ export interface components {
              * @example 2026-12-19T09:30:00Z
              */
             ts: string;
+        };
+        /**
+         * PrecoolOut
+         * @description Bir sınıfın sıradaki dersi için ön soğutma planı (K2-12).
+         */
+        PrecoolOut: {
+            /** Room Id */
+            room_id: string;
+            /** Lesson Id */
+            lesson_id: number;
+            /** Title */
+            title: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Is Exam */
+            is_exam: boolean;
+            /** Expected Count */
+            expected_count: number;
+            /**
+             * Precool Starts At
+             * Format: date-time
+             * @description Klimanın açılacağı an
+             */
+            precool_starts_at: string;
+            /** Minutes */
+            minutes: number;
+            /** Base Min */
+            base_min: number;
+            /** Temp Extra Min */
+            temp_extra_min: number;
+            /** Occupancy Extra Min */
+            occupancy_extra_min: number;
+            /**
+             * Capped
+             * @description Üst sınıra takıldı mı (sınav çarpanından önce)
+             */
+            capped: boolean;
+            /** Exam Multiplier */
+            exam_multiplier: number;
+            /**
+             * Mode
+             * @description "soğutma", "ısıtma" ya da "yok" (sıcaklık eki yok)
+             */
+            mode: string;
+            /** Outside C */
+            outside_c: number | null;
+            /**
+             * Outside Source
+             * @description "tahmin" (Open-Meteo), "elle" (weather_override_c) ya da "yok"
+             */
+            outside_source: string;
+            /** Tier */
+            tier: number;
+            /** Target C */
+            target_c: number;
+            /**
+             * Active
+             * @description Şu an ön soğutma penceresinde mi
+             */
+            active: boolean;
+        };
+        /** RoomEnergy */
+        RoomEnergy: {
+            /**
+             * Light Hours
+             * @description Işığın önlenen açık kalma süresi, saat
+             */
+            light_hours: number;
+            /**
+             * Ac Hours
+             * @description Klimanın önlenen açık kalma süresi, saat
+             */
+            ac_hours: number;
+            /** Kwh */
+            kwh: number;
+            /** Tl */
+            tl: number;
+            /** Co2 Kg */
+            co2_kg: number;
+            /** Room Id */
+            room_id: string;
+            /** Name */
+            name: string;
         };
         /** RoomIn */
         RoomIn: {
@@ -1216,6 +1398,60 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeviceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    precool_plans_api_precool_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrecoolOut"][];
+                };
+            };
+        };
+    };
+    energy_api_energy_get: {
+        parameters: {
+            query?: {
+                /** @description Varsayılan: bugün 00:00 (İstanbul) */
+                from?: string | null;
+                /** @description Varsayılan: şimdi */
+                to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnergyOut"];
                 };
             };
             /** @description Validation Error */
