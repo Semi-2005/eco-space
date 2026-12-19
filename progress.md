@@ -172,6 +172,7 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 1
 
+- 2026-12-19 19:40 · K1-25 · Bilgisayar yeniden başlatıldıktan sonra başlatıcı çalıştı, `b` ile demo başa alındı. Windows disk belleği devrede, boş pay 18,7 GB (önce 2,4–6,7). Son açılışın kaydında telefondan kare yok
 - 2026-12-19 19:19 · K1-25 · `demo-baslat.cmd` (`demo_baslat.py`): Docker'ı, bütün servisleri ve tüneli açar, demoyu başa alır, çökeni yeniden başlatır, pencere kapanınca hepsini kapatır; `b` başa al, `y` telefonsuz yedek. Denendi: Docker kapalıyken açılış, sayım ve backend'i öldürme, telefonsuz yedek (ışık 17, klima 32, görev 36 sn), pencereyi kapatma. Panel 50 sn'de hazır; Cloudflare adresi 1–3 dakikada açılıyor, QR o zaman gösteriliyor. Bilgisayar yeniden başlatıldıktan sonra ve gerçek telefonla denenmedi
 - 2026-12-19 18:42 · K1-24 · Yeni sürelerle gerçek telefon, tünel ve Telegram'la ikinci deneme: B204 sıfıra indikten sonra ışık 16, klima 30, görev Telegram'da 37 sn; "Yapıldı" 3 sn sonra. Sayım başından görevin kapanmasına 52 sn, kare hatası yok
 - 2026-12-19 18:29 · K1-24 · Görevli görevi klimadan 5–6 sn sonra geliyor (önce 15 sn'ydi): demo beklemeleri 15/30/35 sn, demo bilgisayarının `.env` dosyasında `DECISION_INTERVAL_SEC=1`. Ayrı kopyada dört kez ölçüldü
