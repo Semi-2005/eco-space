@@ -135,7 +135,7 @@ export default function AdminRules() {
                     <span>{unit}</span>
                   </span>
                   <span className="hint">
-                    {find(key)?.description} · Varsayılan: {String(find(key)?.default ?? '–')} {unit}
+                    {find(key)?.description}. Varsayılan: {formatNumber(Number(find(key)?.default), 4)} {unit}.
                   </span>
                   {errors[key] && <span className="error-text">{errors[key]}</span>}
                 </label>

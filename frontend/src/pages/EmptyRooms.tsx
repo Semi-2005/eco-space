@@ -6,7 +6,12 @@ import { usePolling } from '../hooks/usePolling'
 import { useRooms } from '../hooks/useRooms'
 
 const SCHEDULE_POLL_MS = 30_000
-const DURATIONS = [30, 60, 120, 180]
+const DURATIONS = [
+  { minutes: 30, label: '30 dakika' },
+  { minutes: 60, label: '1 saat' },
+  { minutes: 120, label: '2 saat' },
+  { minutes: 180, label: '3 saat' },
+]
 
 type FreeRoom = { room: Room; next: Lesson | undefined; freeMin: number }
 
@@ -26,7 +31,7 @@ function withoutLesson(rooms: Room[], lessons: Lesson[], now: number, needMin: n
 
 function untilText({ next, freeMin }: FreeRoom, now: number) {
   if (!next || formatDate(next.starts_at) !== formatDate(new Date(now))) return 'Bugün başka dersi yok'
-  return `Sıradaki ders ${formatClock(next.starts_at)} · ${formatDuration(freeMin)} var`
+  return `Sıradaki ders ${formatClock(next.starts_at)}, ${formatDuration(freeMin)} var`
 }
 
 function RoomList({ items, now }: { items: FreeRoom[]; now: number }) {
@@ -65,9 +70,9 @@ export default function EmptyRooms() {
         <label className="field inline-field">
           En az boş süre
           <select value={needMin} onChange={(event) => setNeedMin(Number(event.target.value))}>
-            {DURATIONS.map((minutes) => (
+            {DURATIONS.map(({ minutes, label }) => (
               <option key={minutes} value={minutes}>
-                {formatDuration(minutes)}
+                {label}
               </option>
             ))}
           </select>
@@ -76,7 +81,7 @@ export default function EmptyRooms() {
 
       {!ready && !failed && <div className="placeholder">Yükleniyor…</div>}
       {ready && empty.length === 0 && (
-        <div className="placeholder">Şu an bu süre boyunca boş kalacak sınıf yok.</div>
+        <div className="placeholder">Şu an bu kadar boş kalacak sınıf yok. Daha kısa bir süre seçin.</div>
       )}
       {empty.length > 0 && <RoomList items={empty} now={now} />}
 

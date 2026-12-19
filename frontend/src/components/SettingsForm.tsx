@@ -97,7 +97,7 @@ export default function SettingsForm({ groups, onSaved }: Props) {
                     <span>{unit}</span>
                   </span>
                   <span className="hint">
-                    {setting?.description} · Varsayılan: {typeof setting?.default === 'number' ? `${formatNumber(setting.default, 4)} ${unit}` : 'boş'}
+                    {setting?.description}. Varsayılan: {typeof setting?.default === 'number' ? `${formatNumber(setting.default, 4)} ${unit}` : 'boş'}.
                   </span>
                   {errors[key] && <span className="error-text">{errors[key]}</span>}
                 </label>

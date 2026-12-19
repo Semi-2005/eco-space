@@ -24,6 +24,11 @@ def _totals(light_hours: float, ac_hours: float, kwh: float, price: float, co2: 
     }
 
 
+def _decimal(value: float) -> str:
+    """Panelde gösterilen metin için Türkçe ondalık: 0.44 → "0,44"."""
+    return f"{value:g}".replace(".", ",")
+
+
 @router.get("", response_model=EnergyOut)
 def energy(
     from_: AwareDatetime | None = Query(default=None, alias="from", description="Varsayılan: bugün 00:00 (İstanbul)"),
@@ -52,9 +57,10 @@ def energy(
         )
     )
     text = (
-        "Sistem boş sınıfta bir cihazı kapattığında, cihaz biri yeniden açana kadar ya da en geç "
-        f"{hour:02d}:00'e (İstanbul) kadar açık kalacaktı sayılır. kWh = önlenen süre × cihaz gücü; "
-        f"TL = kWh × {price:g} TL/kWh; CO₂ = kWh × {co2:g} kg/kWh. Elle kapatmalar ve IoT'siz sınıflar dahil değil."
+        "Sistem boş sınıfta bir cihazı kapattığında, o cihazın biri yeniden açana kadar, en geç de saat "
+        f"{hour:02d}:00 (İstanbul) olana kadar açık kalacağı varsayılır. kWh = önlenen süre × cihaz gücü; "
+        f"TL = kWh × {_decimal(price)} TL/kWh; CO₂ = kWh × {_decimal(co2)} kg/kWh. "
+        "Elle kapatmalar ve IoT'siz sınıflar dahil değil."
     )
     if has_demo_records(db, since, until):
         text += " Bu aralıktaki kayıtların bir kısmı demo için üretilmiş örnek veridir, gerçek ölçüm değildir."

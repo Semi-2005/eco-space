@@ -1,18 +1,22 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 
 type Props = {
   title: string
   description: string
-  children?: ReactNode
+  children: ReactNode
 }
 
-/** Sayfa başlığı ve içeriği. İçerik yoksa "hazırlanıyor" kutusu gösterir. */
+/** Sayfa başlığı (sekme başlığıyla birlikte) ve içeriği. */
 export default function PageShell({ title, description, children }: Props) {
+  useEffect(() => {
+    document.title = `${title} | EcoSpace`
+  }, [title])
+
   return (
     <section>
       <h1>{title}</h1>
       <p className="muted">{description}</p>
-      {children ?? <div className="placeholder">Bu sayfa hazırlanıyor.</div>}
+      {children}
     </section>
   )
 }

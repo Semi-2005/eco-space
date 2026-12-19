@@ -33,6 +33,10 @@ const clockFormat = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbu
 /** "20 Aralık Paz" gibi, İstanbul saatiyle. */
 export const formatDate = (value: string | Date) => dateFormat.format(new Date(value))
 
+/** Bugünse "09:30:05", değilse "20 Aralık Paz 09:30". */
+export const formatMoment = (value: string | Date) =>
+  formatDate(value) === formatDate(new Date()) ? formatTime(value) : `${formatDate(value)} ${formatClock(value)}`
+
 /** "09:30" gibi, İstanbul saatiyle (saniyesiz). */
 export const formatClock = (value: string | Date) => clockFormat.format(new Date(value))
 

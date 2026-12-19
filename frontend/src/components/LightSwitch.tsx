@@ -4,7 +4,7 @@ import { setLight, type Room } from '../api/client'
 const CONFIRM_MS = 8000
 
 /**
- * Sınıfın ışığını elle açıp kapatır. Gösterilen durum her zaman cihazın bildirdiğidir:
+ * Işık satırı: durumu gösterir, elle açıp kapatır. Gösterilen durum her zaman cihazın bildirdiğidir:
  * komut gönderilince cihaz yeni durumunu bildirene kadar beklenir.
  */
 export default function LightSwitch({ room, on }: { room: Room; on: boolean }) {
@@ -34,21 +34,25 @@ export default function LightSwitch({ room, on }: { room: Room; on: boolean }) {
   }
 
   return (
-    <>
-      <button
-        type="button"
-        className="button secondary light-switch"
-        aria-label={`${room.name} ışığını ${on ? 'kapat' : 'aç'}`}
-        disabled={waiting}
-        onClick={() => void toggle()}
-      >
-        {waiting ? 'Bekleniyor…' : on ? 'Işığı kapat' : 'Işığı aç'}
-      </button>
+    <div className="device">
+      <dt>Işık</dt>
+      <dd className={on ? 'on' : undefined}>{on ? 'Açık' : 'Kapalı'}</dd>
+      <dd>
+        <button
+          type="button"
+          className="button secondary inline"
+          aria-label={`${room.name} ışığını ${on ? 'kapat' : 'aç'}`}
+          disabled={waiting}
+          onClick={() => void toggle()}
+        >
+          {waiting ? 'Bekleniyor…' : on ? 'Kapat' : 'Aç'}
+        </button>
+      </dd>
       {error && (
-        <p className="muted-text" role="alert">
+        <dd className="device-error" role="alert">
           {error}
-        </p>
+        </dd>
       )}
-    </>
+    </div>
   )
 }

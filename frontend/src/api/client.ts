@@ -5,6 +5,7 @@ export type Lesson = components['schemas']['ScheduleOut']
 export type Device = components['schemas']['DeviceOut']
 export type Energy = components['schemas']['EnergyOut']
 export type PrecoolPlan = components['schemas']['PrecoolOut']
+export type Task = components['schemas']['TaskOut']
 
 /** Vision yanıtı (docs/contracts.md, 1). */
 export type FrameResult = { count: number; raw: number }
@@ -30,9 +31,14 @@ export function getUpcomingLessons(signal: AbortSignal): Promise<Lesson[]> {
 export const getEnergy = (from: string, signal: AbortSignal) =>
   getJson<Energy>(`/api/energy?${new URLSearchParams({ from })}`, signal)
 
-export const getDevicePowers = (signal: AbortSignal) => getJson<Device[]>('/api/devices', signal)
+export const getDevices = (signal: AbortSignal) => getJson<Device[]>('/api/devices', signal)
 
 export const getPrecoolPlans = (signal: AbortSignal) => getJson<PrecoolPlan[]>('/api/precool', signal)
+
+export const getOpenTasks = (signal: AbortSignal) => getJson<Task[]>('/api/tasks?status=open', signal)
+
+/** `mqtt`: backend cihazların bağlı olduğu broker'a ulaşabiliyor mu. */
+export const getHealth = (signal: AbortSignal) => getJson<{ mqtt: boolean | null }>('/api/health', signal)
 
 export async function setLight(roomId: string, on: boolean): Promise<void> {
   const body: components['schemas']['LightState'] = { on }
@@ -41,7 +47,13 @@ export async function setLight(roomId: string, on: boolean): Promise<void> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
-  if (!response.ok) throw new Error(`Işık komutu gönderilemedi (HTTP ${response.status}).`)
+  if (!response.ok) {
+    // Sunucu nedenini Türkçe yazar (örn. cihazlara ulaşılamıyor).
+    const reason = (await response.json().catch(() => null)) as { detail?: unknown } | null
+    throw new Error(
+      typeof reason?.detail === 'string' ? `${reason.detail}.` : `Işık komutu gönderilemedi (HTTP ${response.status}).`,
+    )
+  }
 }
 
 export async function sendFrame(roomId: string, image: Blob, signal: AbortSignal): Promise<FrameResult> {

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
-import { getDevicePowers, getEnergy, type Device, type Energy as EnergyData } from '../api/client'
+import { getDevices, getEnergy, type Device, type Energy as EnergyData } from '../api/client'
 import PageShell from '../components/PageShell'
 import { formatDuration, formatNumber, istanbulToday, istanbulToUtc } from '../format'
 import { usePolling } from '../hooks/usePolling'
@@ -59,7 +59,7 @@ function Assumptions({ energy, devices }: { energy: EnergyData; devices: Device[
           <div key={room.room_id}>
             <dt>{room.name} cihaz gücü</dt>
             <dd>
-              Işık {power(room.room_id, 'light')} · klima {power(room.room_id, 'ac')}
+              Işık {power(room.room_id, 'light')}, klima {power(room.room_id, 'ac')}
             </dd>
           </div>
         ))}
@@ -75,7 +75,7 @@ function Report({ back }: { back: number }) {
   const load = useCallback(
     (signal: AbortSignal) => {
       const from = new Date(Date.parse(istanbulToUtc(istanbulToday(), '00:00')) - back * DAY_MS).toISOString()
-      return Promise.all([getEnergy(from, signal), getDevicePowers(signal)])
+      return Promise.all([getEnergy(from, signal), getDevices(signal)])
     },
     [back],
   )
@@ -96,7 +96,7 @@ function Report({ back }: { back: number }) {
           <dl className="cards tiles">
             <Tile label="Önlenen tüketim" value={amount(energy.total.kwh)} unit="kWh" />
             <Tile label="Tasarruf" value={money(energy.total.tl)} unit="TL" />
-            <Tile label="Önlenen salım" value={amount(energy.total.co2_kg)} unit="kg CO₂" />
+            <Tile label="Önlenen CO₂ salımı" value={amount(energy.total.co2_kg)} unit="kg" />
           </dl>
 
           <section className="panel table-wrap">

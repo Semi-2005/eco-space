@@ -7,7 +7,8 @@
   --accent: #0b6b4b;
   --accent-soft: #e2f1ea;
 
-  font-family: system-ui, sans-serif;
+  color-scheme: light;
+  font-family: 'Lexend Variable', system-ui, sans-serif;
   line-height: 1.5;
   color: var(--text);
   background: var(--bg);
@@ -23,7 +24,16 @@ body {
 
 h1 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+a:focus-visible,
+button:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
 }
 
 a {
@@ -41,8 +51,13 @@ a {
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text);
+  font-size: 1.125rem;
   font-weight: 700;
-  color: var(--accent);
+  text-decoration: none;
 }
 
 .nav {
@@ -108,7 +123,127 @@ a {
   color: #8a2f12;
 }
 
-/* Sınıf kartları */
+/*
+ * Sınıf kartı sınıfın kendisi gibi: ışık açıkken aydınlık ve tavan lambası (::before) yanık,
+ * kapalıyken karanlık. Işık bilgisi yoksa lambasız, nötr.
+ */
+.rooms {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+  gap: 1.25rem;
+}
+
+.room {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1.75rem 1.25rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  transition:
+    background-color 0.6s,
+    color 0.6s;
+}
+
+.room.lit,
+.room.dark {
+  --lamp: #ffc93c;
+}
+
+.room.lit {
+  --surface: #fff4c9;
+  --border: #e5cd7c;
+  --muted: #5d5636;
+  --accent: #0b6b4b;
+  box-shadow: 0 0 1.5rem rgb(255 201 60 / 0.35);
+}
+
+.room.dark {
+  --surface: #27323b;
+  --border: #43515c;
+  --text: #eef2f5;
+  --muted: #b3bfc9;
+  --accent: #8fd6b6;
+  --lamp: #55636e;
+}
+
+.room.lit::before,
+.room.dark::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 45%;
+  height: 0.375rem;
+  border-radius: 0 0 0.25rem 0.25rem;
+  background: var(--lamp);
+  transform: translateX(-50%);
+  transition: background-color 0.6s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room,
+  .room::before,
+  .bar span {
+    transition: none;
+  }
+}
+
+.room-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 48rem) {
+  .room-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.lessons {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lessons li {
+  display: grid;
+  grid-template-columns: 7rem 1fr auto;
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.lessons li:first-child {
+  border-top: 0;
+}
+
+.lessons .hint,
+.panel p .hint {
+  display: block;
+}
+
+.lesson-time {
+  font-weight: 600;
+}
+
+.lessons .cancelled .lesson-title,
+.lessons .cancelled .lesson-time {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.lessons .cancelled .hint {
+  display: inline-block;
+  width: 100%;
+  text-decoration: none;
+}
+
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
@@ -131,17 +266,17 @@ a {
   gap: 0.5rem;
 }
 
-.card h2 {
+.room h2 {
   margin: 0;
   font-size: 1.125rem;
 }
 
-.card h2 a {
+.room h2 a {
   color: inherit;
   text-decoration: none;
 }
 
-.card h2 a:hover {
+.room h2 a:hover {
   text-decoration: underline;
 }
 
@@ -153,19 +288,26 @@ a {
   font-size: 0.8125rem;
 }
 
+.badge.strong {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
 .count {
   display: flex;
   align-items: baseline;
   gap: 0.35rem;
-  min-height: 3rem;
-  margin: 0.5rem 0;
+  min-height: 3.5rem;
+  margin: 0.25rem 0 0.5rem;
   color: var(--muted);
 }
 
 .count strong {
   color: var(--text);
-  font-size: 2rem;
-  line-height: 1.5;
+  font-size: 3rem;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 
@@ -198,12 +340,14 @@ a {
 
 .device {
   display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.15rem 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+  min-height: 2.5rem;
 }
 
 .device dt {
+  flex: 1;
   color: var(--muted);
 }
 
@@ -213,13 +357,19 @@ a {
 }
 
 .device dd.on {
-  color: var(--accent);
+  color: var(--text);
   font-weight: 600;
 }
 
-.light-switch {
-  margin-top: 0.75rem;
-  padding: 0.5rem 0.75rem;
+.device .device-error {
+  flex-basis: 100%;
+  color: inherit;
+  font-size: 0.875rem;
+}
+
+.device .button.inline {
+  min-width: 5.25rem;
+  padding: 0.3rem 0.75rem;
 }
 
 /* Kamera */
@@ -501,6 +651,10 @@ fieldset.panel {
 
 .table tbody tr:last-child > * {
   border-bottom: 0;
+}
+
+.table td.on {
+  font-weight: 600;
 }
 
 .table tr.cancelled td {

@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useSearchParams } from 'react-router'
 import { formatTime } from '../format'
 import { useCameraCounter } from '../hooks/useCameraCounter'
@@ -13,6 +14,10 @@ export default function Camera() {
   const ids = rooms?.map((room) => room.id) ?? (fromUrl ? [fromUrl] : [])
   const roomId = fromUrl && ids.includes(fromUrl) ? fromUrl : (ids[0] ?? '')
   const active = status !== 'idle'
+
+  useEffect(() => {
+    document.title = 'Kamera | EcoSpace'
+  }, [])
 
   return (
     <main className="content camera">

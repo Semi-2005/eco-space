@@ -133,8 +133,8 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 
 **Kişi 3**
 
-- [ ] K3-10 · Arayüz cilası ve Türkçe metinlerin gözden geçirilmesi
-- [ ] K3-11 · README: kurulum, mimari, gizlilik, ölçeklenebilirlik
+- [x] K3-10 · Arayüz cilası ve Türkçe metinlerin gözden geçirilmesi — bitti 2026-12-19 09:57
+- [x] K3-11 · README: kurulum, mimari, gizlilik, ölçeklenebilirlik — bitti 2026-12-19 09:57
 - [ ] K3-12 · Sunum slaytları ve demo akışı
 
 ### Saat 42–48 · Demo hazırlığı
@@ -200,6 +200,8 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 3
 
+- 2026-12-19 09:57 · K3-11 · README yazıldı: sorun, özellikler, mimari şema, kurulum ve çalıştırma, testler, gizlilik, enerji hesabı, ölçeklenebilirlik, bilinen sınırlar. Kurulum komutları projenin temiz bir kopyasında denendi (vision yalnızca paket çözümlemesine kadar, Mac'te). Ekran görüntüleri `docs/images/` içinde, demo verisiyle. Ekip tablosundaki adları herkes kontrol etsin
+- 2026-12-19 09:57 · K3-10 · Sınıf kartı artık ışığa göre aydınlanıyor ya da kararıyor, böylece kapanma uzaktan da görülüyor. Boş duran "Cihazlar" ve sınıf detayı sayfaları dolduruldu (MQTT kopukluğu uyarısı, dersler, hazırlık planı, açık görev). Yazı tipi Lexend, projeye gömülü (internetsiz çalışır). Türkçe metinler gözden geçirildi, enerji metni backend'de düzeltildi (`0,44`). 14 adres telefon genişliğinde taşmıyor, kart kontrastları WCAG AA'yı geçiyor
 - 2026-12-19 09:45 · K2-15 · Kullanıcı istedi, Kişi 3 yaptı. Broker kapanıp açılınca bağlanma zaten çalışıyordu (3 sn). Sessiz kopma (uyku, Wi-Fi geçişi) ise 90 sn'de fark ediliyordu ve o sırada verilen eski komut ağ dönünce uygulanıyordu; keepalive 10 sn ve komutlarda QoS 0 ile artık 15 sn'de fark ediliyor, eski komut uygulanmıyor (iki durum da gerçek broker'la ölçüldü). Hava durumu zaten yeniden deniyordu; gerçek HTTP kesintisiyle test eklendi
 - 2026-12-19 09:45 · K2-14 · Kullanıcı istedi, Kişi 3 yaptı. `python -m app.demo` demoyu tek komutla başlangıca alıyor (dersler çalıştığı ana göre, 7 günlük enerji geçmişi, kısa bekleme süreleri, cihazlar açık); sistem çalışırken de güvenli. `--canli` kamerasız sınıflara örnek sayım gönderiyor. Üretilen enerji kayıtları örnek veri: panel bunu yazıyor, sunumda da söylenmeli. Uçtan uca denendi, backend'de 240 test geçiyor. Ayrıntı `backend/README.md` içinde
 - 2026-12-19 08:38 · K3-09 · "Ön soğutma" sayfası: sıradaki derslerin planı (açılış saati, sürenin dökümü, dış sıcaklık) ve bütün parametreler; kaydedince plan hemen yenileniyor. "Sınav takvimi" ve "Enerji varsayımları" sayfaları eklendi. Tarayıcıda gerçek backend ve Open-Meteo tahminiyle denendi: elle 35 °C girince plan soğutmaya döndü, geçersiz değer reddedildi, sınav eklendi. Kurallar sayfasının telefonda yana taşması da düzeltildi

@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet } from 'react-router'
 
 const links = [
   { to: '/', label: 'Sınıflar' },
@@ -12,7 +12,10 @@ export default function AppLayout() {
   return (
     <>
       <header className="topbar">
-        <span className="brand">EcoSpace</span>
+        <Link to="/" className="brand">
+          <img src="/favicon.svg" alt="" width="28" height="28" />
+          EcoSpace
+        </Link>
         <nav className="nav" aria-label="Ana menü">
           {links.map(({ to, label }) => (
             <NavLink key={to} to={to} end={to === '/'}>

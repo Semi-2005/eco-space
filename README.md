@@ -1,12 +1,206 @@
 # EcoSpace
 
-> Jüri için kapsamlı README — hazırlanıyor.
+**Sınıfların ışığını ve klimasını içerideki kişi sayısına, ders programına ve hava durumuna göre yöneten sistem.**
 
-## Bileşenler
+Outliers takımı, CampusHack 2026
 
-- `vision/` — kamera karesinden kişi sayımı (FastAPI, :8001)
-- `backend/` — API, karar motoru, servisler
-- `simulator/` — sanal ışık/klima cihazları (MQTT)
-- `frontend/` — panel arayüzü
-- `site/` — tanıtım sitesi
-- `docs/` — mimari ve sunum notları
+![Sınıflar ekranı: ışığı kapanan sınıfın kartı kararır](docs/images/siniflar.jpg)
+
+## Sorun
+
+- Boş sınıfta ışık ve klima açık kalıyor; görevli bunu ancak sınıf sınıf dolaşarak fark ediyor.
+- Ders ya da sınav başladığında sınıf hâlâ sıcak (ya da soğuk) oluyor.
+- Klima, içeride 3 kişi de olsa 80 kişi de olsa aynı ayarda çalışıyor.
+- Öğrenci boş sınıf ararken zaman kaybediyor.
+
+## Nasıl çalışıyor
+
+1. Sınıftaki kamera (prototipte bir telefon) 2 saniyede bir kare gönderir. Kare bellekte sayılır ve hemen bırakılır; geriye yalnızca **kişi sayısı** kalır.
+2. Karar motoru bu sayıyı ders programı ve hava tahminiyle birlikte değerlendirir.
+3. Sınıfta **IoT varsa** cihaza doğrudan komut gider. **Yoksa** görevliye Telegram'dan görev gider: "C302 15 dakikadır boş. Işık ve klima açıksa kapatın."
+
+| Özellik | Ne yapar |
+|---|---|
+| Boş sınıfı kapatma | Işık ve klima için ayrı bekleme süreleri. Kamera susarsa sayı "bilinmiyor" olur ve hiçbir şey kapatılmaz |
+| Kademeli klima | Kademe ve hedef sıcaklık, sınıfın doluluk yüzdesine göre ayarlanır |
+| Ön soğutma ve ısıtma | Klima dersten önce açılır; süre dış sıcaklığa ve beklenen kişi sayısına göre hesaplanır. İptal edilen ders için açılmaz |
+| Sınav modu | Sınavdan önce daha erken ve bir kademe güçlü hazırlık |
+| Telegram botu | Görevliye "Yapıldı" butonlu görev, yöneticiye uyarı, öğrenciye `/bos` ile boş sınıf sorgusu |
+| Boş sınıf bulucu | Şu an boş olan ve seçilen süre boyunca dersi başlamayacak sınıflar |
+| Enerji paneli | Önlenen kWh, TL ve CO₂; hesapta kullanılan bütün varsayımlar aynı sayfada |
+| Yönetim paneli | Bütün eşikler, sınıflar, dersler ve sınavlar; değişiklik yeniden başlatmadan uygulanır |
+
+| Ön soğutma planı | Enerji paneli |
+|---|---|
+| ![Ön soğutma planı](docs/images/on-sogutma.jpg) | ![Enerji paneli (örnek veriyle)](docs/images/enerji.jpg) |
+
+Görüntülerdeki veriler demo için üretilmiş örnek verilerdir.
+
+## Mimari
+
+```mermaid
+flowchart LR
+    phone["Kamera<br/>(telefon tarayıcısı)"] -- "kare, HTTPS" --> vision["vision<br/>YOLO, :8001"]
+    vision -- "yalnızca sayı ve zaman" --> backend["backend<br/>FastAPI, :8000"]
+    meteo["Open-Meteo"] -- "saatlik tahmin" --> backend
+    backend <--> db[("SQLite")]
+    backend -- "komut (set)" --> mqtt{{"MQTT<br/>Mosquitto"}}
+    mqtt -- "durum (state)" --> backend
+    mqtt <--> devices["Işık ve klima<br/>(simülatör)"]
+    backend <--> telegram["Telegram botu"]
+    panel["Panel<br/>React, :5173"] <--> backend
+```
+
+| Klasör | İçerik |
+|---|---|
+| [`vision/`](vision/README.md) | Kareden kişi sayımı: Ultralytics YOLO (nano model), FastAPI |
+| [`backend/`](backend/README.md) | API, karar motoru, ön soğutma, enerji hesabı, Telegram botu |
+| `simulator/` | MQTT üzerinden çalışan sanal ışık ve klimalar |
+| [`frontend/`](frontend/README.md) | Panel ve telefonun kamera sayfası: React, Vite, TypeScript |
+| [`docs/contracts.md`](docs/contracts.md) | Servisler arasındaki arayüz sözleşmeleri |
+
+Üç tasarım kararı:
+
+- **Karar motoru saf bir fonksiyon:** durum, ayarlar ve saat girer; eylemler çıkar. Veritabanına ve ağa dokunmadığı için her kural ayrı ayrı test edilir.
+- **Kodda sabit eşik yok:** süreler, kademeler ve enerji varsayımları veritabanında durur, yönetim panelinden değişir.
+- **Cihazlar simüle, protokol gerçek:** gerçek cihaza geçişte yalnızca simülatörün yerine röle ya da akıllı priz köprüsü gelir.
+
+## Kurulum
+
+Gerekenler: Python 3.12, Node.js 22.12 veya üstü, Docker (MQTT broker için).
+
+Komutlar repo kökünden çalıştırılır.
+
+**1. Ayar dosyası.** Kopyaladıktan sonra `.env` içindeki `ADMIN_PASSWORD` satırına bir şifre yazın; boş kalırsa yönetim paneline girilemez. Telegram satırları isteğe bağlıdır.
+
+```bash
+cp .env.example .env
+```
+
+**2. Backend ve simülatör paketleri**
+
+```bash
+python3.12 -m venv .venv
+```
+
+```bash
+.venv/bin/pip install -r backend/requirements.txt -r simulator/requirements.txt
+```
+
+**3. Arayüz paketleri**
+
+```bash
+npm --prefix frontend install
+```
+
+**4. Kişi sayımı (vision).** NVIDIA ekran kartlı Windows için [vision/README.md](vision/README.md) adımlarını izleyin. Mac'te ya da NVIDIA'sız Linux'ta:
+
+```bash
+python3.12 -m venv vision/.venv
+```
+
+```bash
+grep -vE '^(--extra-index-url|torch)' vision/requirements.txt | vision/.venv/bin/pip install torch torchvision -r /dev/stdin
+```
+
+Windows'ta `.venv/bin/` yerine `.venv\Scripts\` yazın.
+
+## Çalıştırma
+
+Her biri ayrı terminalde, sırayla:
+
+```bash
+docker compose up -d
+```
+
+```bash
+cd backend && ../.venv/bin/python -m uvicorn app.main:app --port 8000
+```
+
+```bash
+.venv/bin/python simulator/sim.py
+```
+
+```bash
+cd vision && .venv/bin/python -m uvicorn app.main:app --port 8001
+```
+
+```bash
+npm --prefix frontend run dev
+```
+
+Panel `http://localhost:5173` adresinde açılır. İlk açılışta sınıf yoktur; demo gününü yükleyin:
+
+```bash
+cd backend && ../.venv/bin/python -m app.demo
+```
+
+Bu komut sınıfları, dersleri ve geçmişi silip demoyu başlangıç hâline getirir, her provadan önce yeniden çalıştırılabilir. Kamerası olmayan sınıflara örnek sayım göndermek için `python -m app.demo --canli` (ayrıntı: [backend/README.md](backend/README.md)).
+
+**Telefonu kamera olarak kullanma:** telefon tarayıcısı kamerayı yalnızca HTTPS'te açar. `vision/tunnel.py` bir Cloudflare tüneli açar ve telefonla okutulacak QR kodu basar (ayrıntı: [vision/README.md](vision/README.md)).
+
+## Testler
+
+```bash
+cd backend && ../.venv/bin/python -m pytest
+```
+
+```bash
+cd simulator && ../.venv/bin/python -m pytest
+```
+
+```bash
+cd vision && .venv/bin/python -m pytest
+```
+
+```bash
+npm --prefix frontend run build
+```
+
+Testler geçici bir veritabanı kullanır; ekran kartı, broker ve internet gerektirmez.
+
+**Sayım doğruluğu:** Hackathon salonunda telefonla çekilen 54 karede 51'i tam doğru sayıldı (%94), hata en fazla 1 kişiydi ve dolu bir oda hiç boş sanılmadı. Karelerde en fazla 3 kişi vardı; kalabalık sınıf henüz ölçülmedi.
+
+## Gizlilik
+
+- **Yüz tanıma, kimlik tespiti ve takip yok.** Sistem yalnızca kaç kişi olduğunu bilir.
+- **Kareler diske yazılmaz.** Bellekte sayılır ve bırakılır; veritabanında sınıf kodu, sayı ve zaman durur. Web çatısının büyük dosyaları geçici olarak diske yazma davranışı da kapatıldı.
+- **Ölçtük:** çalışan servise 150 kare (367 MB) gönderildi; servis diske toplam 9 KB yazdı ve yeni dosya oluşmadı. Otomatik test de bunu denetler.
+- **Prototipin sınırı:** tünel açıkken kareler telefondan bilgisayara Cloudflare üzerinden gelir. Saklanmazlar ama ağdan geçerler. Gerçek kurulumda kamera ve sayım aynı yerel ağda olur ya da sayım kamera cihazında yapılır.
+- Hava durumu için dışarıya yalnızca kampüsün konumu gider. Şifre ve bot anahtarı `.env` dosyasındadır, repoya girmez.
+
+## Enerji hesabı
+
+Sistem boş sınıfta bir cihazı kapattığında, o cihazın biri yeniden açana kadar, en geç de bina kapanış saatine (18:00) kadar açık kalacağı varsayılır.
+
+```
+kWh = önlenen süre × cihaz gücü
+TL  = kWh × birim fiyat
+CO₂ = kWh × şebeke emisyon faktörü
+```
+
+Elle kapatılan cihazlar ve IoT'siz sınıflar hesaba katılmaz. Birim fiyat (3 TL/kWh), emisyon faktörü (0,44 kg/kWh) ve cihaz güçleri şu an **yer tutucudur**; yönetim panelinden değiştirilir ve enerji sayfasında açıkça gösterilir.
+
+## Ölçeklenebilirlik
+
+- **Sınıf başına yük çok küçük:** backend'e görüntü değil, 2 saniyede bir yaklaşık 60 baytlık bir sayı mesajı gider. 100 sınıf, saniyede 50 küçük istek demektir.
+- **Darboğaz kişi sayımıdır, o da ayrı servistir.** RTX 4060'ta bir kare yaklaşık 47 ms sürüyor. Buna göre tek kart, 2 saniyede bir kareyle yaklaşık 40 sınıfı; 10 saniyede bir kareyle yaklaşık 200 sınıfı sayabilir. Bu bir hesaptır, yük testi yapılmadı.
+- **Sonraki adım cihaz üstü sayım:** sayımı kameranın yanındaki küçük bir bilgisayar yaparsa merkezdeki ekran kartı gerekmez. Arayüz değişmez, backend yine yalnızca sayı alır.
+- **MQTT** çok sayıda cihaz için tasarlanmış hafif bir protokoldür; yeni sınıf, yeni bir konu adı demektir.
+- **Veritabanı:** SQLAlchemy kullanıldığı için SQLite'tan PostgreSQL'e geçilebilir; SQLite'a özgü tek bir sorgunun uyarlanması gerekir.
+
+## Bilinen sınırlar ve yol haritası
+
+- Işık ve klimalar simüle. Sırada gerçek röle, akıllı priz ve sıcaklık sensörü var.
+- MQTT broker'ı şifresiz ve yalnızca aynı makineden erişilir. Gerçek cihazlardan önce kimlik doğrulama eklenmeli.
+- Panelin izleme sayfaları ve ışık düğmesi girişsiz açıktır; yalnızca yönetim bölümü şifrelidir.
+- Eski sayımlar silinmiyor; sürekli kullanımda bir saklama süresi gerekir.
+- Planlananlar: cihaz üstü sayım, açık pencere ve unutulan cihaz tespiti.
+
+## Ekip
+
+| Kişi | Alan |
+|---|---|
+| YigithanErken16 | Görüntü işleme, Telegram botu |
+| Semi-2005 | Backend, karar motoru, IoT |
+| Emir Ozer | Arayüz, sunum |

@@ -211,10 +211,10 @@ export default function AdminSchedule({ examsOnly = false }: { examsOnly?: boole
                       className="button secondary inline"
                       disabled={busy !== null}
                       onClick={() =>
-                        change(lesson, { is_exam: !lesson.is_exam }, lesson.is_exam ? 'Sınav işareti kaldırıldı.' : 'Sınav olarak işaretlendi.')
+                        change(lesson, { is_exam: !lesson.is_exam }, lesson.is_exam ? 'Derse çevrildi.' : 'Sınava çevrildi; sınıf daha erken hazırlanacak.')
                       }
                     >
-                      {lesson.is_exam ? 'Sınav değil' : 'Sınav yap'}
+                      {lesson.is_exam ? 'Derse çevir' : 'Sınava çevir'}
                     </button>
                     <button
                       type="button"

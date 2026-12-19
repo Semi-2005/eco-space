@@ -41,7 +41,12 @@ function breakdown(plan: PrecoolPlan) {
 
 function outside(plan: PrecoolPlan) {
   if (plan.outside_c === null) return 'Bilinmiyor'
-  return `${formatNumber(plan.outside_c)} °C (${plan.outside_source === 'elle' ? 'elle girildi' : 'tahmin'})`
+  return (
+    <>
+      {formatNumber(plan.outside_c)} °C
+      <div className="hint">{plan.outside_source === 'elle' ? 'elle girildi' : 'tahmin'}</div>
+    </>
+  )
 }
 
 function statusText(plan: PrecoolPlan, now: number) {
@@ -86,7 +91,8 @@ function Plans({ plans, now }: { plans: PrecoolPlan[]; now: number }) {
             </td>
             <td>{outside(plan)}</td>
             <td>
-              Kademe {plan.tier} · {formatNumber(plan.target_c)} °C
+              {formatNumber(plan.target_c)} °C
+              <div className="hint">kademe {plan.tier}</div>
             </td>
             <td>{statusText(plan, now)}</td>
           </tr>
