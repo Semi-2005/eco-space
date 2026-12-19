@@ -23,6 +23,9 @@ from app.models import AutoOff, Device, Room
 
 ISTANBUL = timezone(timedelta(hours=3))  # Türkiye'de yaz saati yok
 
+# `app.demo` ile üretilen geçmiş kayıtların nedeni; panel bunların gerçek ölçüm olmadığını yazar.
+DEMO_REASON = "demo verisi"
+
 
 def baseline_end(off_at: datetime, baseline_off_hour: int) -> datetime:
     """Sistem olmasaydı cihazın en geç kapanacağı an: kapatıldığı günün kapanış saati (İstanbul)."""
@@ -73,3 +76,11 @@ def savings(db: Session, settings: dict[str, Any], since: datetime, until: datet
         saving.hours[event.kind] += hours
         saving.kwh += hours * power.get((event.room_id, event.kind), 0.0) / 1000
     return list(rooms.values())
+
+
+def has_demo_records(db: Session, since: datetime, until: datetime) -> bool:
+    """Aralıkta demo için üretilmiş (gerçekte yaşanmamış) kapatma kaydı var mı."""
+    query = select(AutoOff.id).where(
+        AutoOff.reason == DEMO_REASON, AutoOff.confirmed_at < until, AutoOff.on_again_at > since
+    )
+    return db.scalars(query.limit(1)).first() is not None

@@ -73,3 +73,36 @@ def test_no_forecast_ever_means_unknown():
         raise OSError("ağ yok")
 
     assert WeatherService(41.0, 29.0, fetch=fetch, clock=FakeClock()).temperature_at(NOW) is None
+
+
+def test_recovers_when_the_service_comes_back(monkeypatch):
+    """Gerçek HTTP ile (K2-15): sunucu kapalıyken "bilinmiyor", açılınca kendiliğinden düzelir."""
+    import json
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(json.dumps(RESPONSE).encode())
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    port = server.server_port
+    server.server_close()
+    monkeypatch.setattr("app.services.weather.OPEN_METEO_URL", f"http://127.0.0.1:{port}/")
+    clock = FakeClock()
+    weather = WeatherService(41.0, 29.0, clock=clock)
+    assert weather.temperature_at(NOW) is None
+
+    server = HTTPServer(("127.0.0.1", port), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        clock.now += timedelta(minutes=2)
+        assert weather.temperature_at(NOW) == 8.5
+    finally:
+        server.shutdown()
+        server.server_close()

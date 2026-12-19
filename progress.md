@@ -127,8 +127,8 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 
 **Kişi 2**
 
-- [ ] K2-14 · Anlamlı bir günlük demo verisi ve onu tek komutla sıfırlayan betik
-- [ ] K2-15 · MQTT ve hava durumu bağlantısı koparsa yeniden bağlanma
+- [x] K2-14 · Anlamlı bir günlük demo verisi ve onu tek komutla sıfırlayan betik — bitti 2026-12-19 09:45
+- [x] K2-15 · MQTT ve hava durumu bağlantısı koparsa yeniden bağlanma — bitti 2026-12-19 09:45
 - [ ] K2-16 · Sunumun karar motoru ve enerji hesabı bölümü
 
 **Kişi 3**
@@ -200,6 +200,8 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 3
 
+- 2026-12-19 09:45 · K2-15 · Kullanıcı istedi, Kişi 3 yaptı. Broker kapanıp açılınca bağlanma zaten çalışıyordu (3 sn). Sessiz kopma (uyku, Wi-Fi geçişi) ise 90 sn'de fark ediliyordu ve o sırada verilen eski komut ağ dönünce uygulanıyordu; keepalive 10 sn ve komutlarda QoS 0 ile artık 15 sn'de fark ediliyor, eski komut uygulanmıyor (iki durum da gerçek broker'la ölçüldü). Hava durumu zaten yeniden deniyordu; gerçek HTTP kesintisiyle test eklendi
+- 2026-12-19 09:45 · K2-14 · Kullanıcı istedi, Kişi 3 yaptı. `python -m app.demo` demoyu tek komutla başlangıca alıyor (dersler çalıştığı ana göre, 7 günlük enerji geçmişi, kısa bekleme süreleri, cihazlar açık); sistem çalışırken de güvenli. `--canli` kamerasız sınıflara örnek sayım gönderiyor. Üretilen enerji kayıtları örnek veri: panel bunu yazıyor, sunumda da söylenmeli. Uçtan uca denendi, backend'de 240 test geçiyor. Ayrıntı `backend/README.md` içinde
 - 2026-12-19 08:38 · K3-09 · "Ön soğutma" sayfası: sıradaki derslerin planı (açılış saati, sürenin dökümü, dış sıcaklık) ve bütün parametreler; kaydedince plan hemen yenileniyor. "Sınav takvimi" ve "Enerji varsayımları" sayfaları eklendi. Tarayıcıda gerçek backend ve Open-Meteo tahminiyle denendi: elle 35 °C girince plan soğutmaya döndü, geçersiz değer reddedildi, sınav eklendi. Kurallar sayfasının telefonda yana taşması da düzeltildi
 - 2026-12-19 08:38 · K3-08 · Enerji paneli `GET /api/energy` verisini bugün, son 7 ve 30 gün için gösteriyor: toplam ve sınıf başına kWh, TL, CO₂, önlenen süreler; varsayımlar ve cihaz güçleri sayfada açık. Bilinen kayıtla denendi (6 sa × 2 kW + 3 sa × 0,3 kW = 12,9 kWh). Birim fiyat ve emisyon faktörü hâlâ yer tutucu, sunumdan önce kaynağıyla girilmeli
 - 2026-12-19 08:38 · K3-07 · Boş sınıf bulucu: sayısı 0 olan ve seçilen süre boyunca (varsayılan 1 saat) dersi başlamayacak sınıflar. İptal edilen ders yok sayılıyor; kişi sayısı bilinmeyen sınıflar ayrı bölümde. Hesap arayüzde (`/api/rooms` + `/api/schedule`), Telegram sorgusu (K1-08) aynı kuralı kullanmalı

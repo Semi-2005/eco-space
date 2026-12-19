@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db, utcnow
 from app.schemas import EnergyAssumptions, EnergyOut, EnergyTotals, RoomEnergy
-from app.services.energy import ISTANBUL, savings
+from app.services.energy import ISTANBUL, has_demo_records, savings
 from app.services.state import load_settings
 
 router = APIRouter(prefix="/api/energy", tags=["energy"])
@@ -56,6 +56,8 @@ def energy(
         f"{hour:02d}:00'e (İstanbul) kadar açık kalacaktı sayılır. kWh = önlenen süre × cihaz gücü; "
         f"TL = kWh × {price:g} TL/kWh; CO₂ = kWh × {co2:g} kg/kWh. Elle kapatmalar ve IoT'siz sınıflar dahil değil."
     )
+    if has_demo_records(db, since, until):
+        text += " Bu aralıktaki kayıtların bir kısmı demo için üretilmiş örnek veridir, gerçek ölçüm değildir."
     return EnergyOut(
         from_=since,
         to=until,

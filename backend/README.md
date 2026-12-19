@@ -42,7 +42,7 @@ python -m app.seed
 uvicorn app.main:app --reload --port 8000
 ```
 
-`python -m app.seed --reset` sınıfları ve sayımları silip baştan yükler. Varsayılan ayarlar uygulama her açıldığında da eklenir (yalnızca eksik olanlar).
+`python -m app.seed --reset` sınıfları ve sayımları silip baştan yükler. Varsayılan ayarlar uygulama her açıldığında da eklenir (yalnızca eksik olanlar). Dersleri ve geçmişi de olan demo günü için aşağıdaki "Demo günü" bölümüne bakın.
 
 Başka bir terminalde, repo kökünden simülatörü başlatın:
 
@@ -55,7 +55,41 @@ Simülatör B204, B205 ve A101 için birer ışık ve klima taklit eder; cihazla
 - Sağlık kontrolü: `GET http://localhost:8000/api/health` (`mqtt`: broker'a bağlı mı)
 - OpenAPI şeması (frontend tipleri buradan üretilir): `http://localhost:8000/openapi.json`
 
-Tablolar uygulama açılırken oluşturulur (yoksa). Broker kapalıysa backend yine çalışır ve arka planda yeniden bağlanmayı dener.
+Tablolar uygulama açılırken oluşturulur (yoksa).
+
+## Demo günü
+
+`backend/` klasöründen, her provadan önce tek komut (backend ve simülatör çalışırken de güvenli):
+
+```bash
+python -m app.demo
+```
+
+Sınıfları, ders programını, sayımları, görevleri ve enerji kayıtlarını **silip** yeniden kurar; elle eklenen sınıf ve dersler de gider. Dersler komutun çalıştığı ana göre yerleşir, demo günün her saatinde aynı durumla başlar:
+
+| Sınıf | Durum |
+|---|---|
+| B204 | Telefon kamerasıyla canlı sınıf; sıradaki dersi yaklaşık 3 saat sonra |
+| B205 | Dersi sürüyor |
+| A101 | Yarın 09:30'da sınav (ön soğutma planı) |
+| C302 | IoT yok; dersi yeni bitti, sıradaki dersi iptal |
+
+Işık ve klimalar açılır; bekleme süreleri sahneye göre kısalır (ışık 30 sn, klima ve görev 1 dk). Diğer ayarlar varsayılana döner; birim fiyat, emisyon faktörü, kapanış saati ve uyarı süreleri korunur.
+
+Son 7 günün enerji kayıtları ders programından üretilmiş **örnek veridir, ölçüm değildir**. Enerji panelindeki varsayım metni bunu kendiliğinden yazar; sunumda da söylenmeli.
+
+Kamerası olmayan sınıflar "bilinmiyor" görünmesin diye ayrı bir terminalde örnek sayım gönderilebilir (Ctrl+C ile durur, sıfırlama yapmaz):
+
+```bash
+python -m app.demo --canli
+```
+
+Varsayılan `B205=26 A101=0`. Görevliye görev düşürmek için `python -m app.demo --canli C302=0`. Telefonla sayılan sınıfı buraya yazmayın, iki kaynak karışır. Durdurulunca yöneticiye `alert_camera_min` dakika sonra "kamera sustu" uyarısı gider.
+
+## Bağlantı kopmaları
+
+- **MQTT:** Broker kapalıysa backend ve simülatör yine çalışır, 1–10 saniyede bir yeniden bağlanmayı dener; bağlanınca cihazlar durumunu yeniden bildirir. Sessizce ölen bağlantı (uyku, Wi-Fi geçişi) en geç yaklaşık 20 saniyede fark edilir (`KEEPALIVE_SEC`). Kopukken verilen komut sonradan uygulanmaz (QoS 0): karar döngüsü gerekiyorsa yeniden gönderir, elle verilen komutta panel "Cihaz yanıt vermedi" der.
+- **Hava durumu:** Open-Meteo'ya ulaşılamazsa son tahmin kullanılır, en erken 2 dakika sonra yeniden denenir (ayrıntı: "Hava durumu").
 
 ## Uç noktalar
 

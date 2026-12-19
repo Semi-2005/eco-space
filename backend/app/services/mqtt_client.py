@@ -4,6 +4,9 @@ Backend cihazlara `smartclass/<sınıf>/<light|ac>/set` konusundan komut
 gönderir ve `smartclass/+/+/state` konusunu dinleyerek cihazların bildirdiği
 durumu veritabanına yazar. Broker kapalıysa backend yine çalışır; paho arka
 planda yeniden bağlanmayı dener.
+
+Bağlantı sessizce ölürse (uyku, Wi-Fi geçişi) TCP bunu dakikalarca bildirmez;
+kısa keepalive sayesinde en geç yaklaşık 20 saniyede fark edilir.
 """
 
 import json
@@ -18,6 +21,7 @@ logger = logging.getLogger("uvicorn.error")
 
 STATE_TOPIC = "smartclass/+/+/state"
 DEVICE_KINDS = ("light", "ac")
+KEEPALIVE_SEC = 10  # yanıt gelmezse bağlantı en geç iki katı sürede kopmuş sayılır
 
 
 def command_topic(room_id: str, kind: str) -> str:
@@ -50,7 +54,7 @@ class MqttBridge:
         return self._client.is_connected()
 
     def start(self) -> None:
-        self._client.connect_async(self._host, self._port)
+        self._client.connect_async(self._host, self._port, keepalive=KEEPALIVE_SEC)
         self._client.loop_start()
 
     def stop(self) -> None:
@@ -62,7 +66,9 @@ class MqttBridge:
         if not self.connected:
             return False
         # Komutlar retained değil (sözleşme): eski bir komut sonradan bağlanan cihaza gitmesin.
-        info = self._client.publish(command_topic(room_id, kind), json.dumps(payload), qos=1, retain=False)
+        # Aynı nedenle QoS 0: QoS 1'de paho, kopukken verilen komutu bağlantı dönünce yeniden
+        # gönderir ve dakikalar önceki "kapat" uygulanır. Kaybolan komutu karar döngüsü yineler.
+        info = self._client.publish(command_topic(room_id, kind), json.dumps(payload), qos=0, retain=False)
         return info.rc == mqtt.MQTT_ERR_SUCCESS
 
     def _handle_connect(self, client, userdata, flags, reason_code, properties) -> None:

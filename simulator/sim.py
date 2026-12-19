@@ -27,6 +27,7 @@ logger = logging.getLogger("sim")
 DEFAULT_ROOMS = ["B204", "B205", "A101"]
 DEVICE_KINDS = ("light", "ac")
 COMMAND_TOPIC = "smartclass/+/+/set"
+KEEPALIVE_SEC = 10  # sessizce ölen bağlantı en geç yaklaşık 20 saniyede fark edilir
 
 # Komutta yalnızca bu alanlar kabul edilir; eksik alan mevcut değerini korur.
 _ALLOWED_FIELDS = {"light": {"on"}, "ac": {"on", "tier", "target_c"}}
@@ -121,7 +122,7 @@ class Simulator:
         self.handle_command(message.topic, message.payload)
 
     def run(self, host: str, port: int) -> None:
-        self.client.connect_async(host, port)
+        self.client.connect_async(host, port, keepalive=KEEPALIVE_SEC)
         self.client.loop_forever(retry_first_connection=True)
 
 
