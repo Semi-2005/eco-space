@@ -78,6 +78,13 @@ SETTINGS_CATALOG: dict[str, SettingSpec] = {
         "Doluluk yüzdesine göre klima kademesi ve hedef sıcaklık; ilk kademe %0'dan başlar",
         TypeAdapter(TierList),
     ),
+    # --- Yöneticiye Telegram uyarıları (K1-08, app/services/telegram_bot.py) ---
+    "alert_camera_min": SettingSpec(
+        5, "Sayım yapan bir sınıftan bu kadar dakika sayı gelmezse yöneticiye uyarı gider", TypeAdapter(Minutes)
+    ),
+    "alert_task_min": SettingSpec(
+        30, "Görevlinin görevi bu kadar dakika yapılmazsa yöneticiye uyarı gider", TypeAdapter(Minutes)
+    ),
     # --- Ön soğutma / ısıtma (K2-12, app/engine/precool.py) ---
     "precool_base_min": SettingSpec(10, "Ön soğutmanın temel süresi, dakika", TypeAdapter(Minutes)),
     "precool_hot_above_c": SettingSpec(

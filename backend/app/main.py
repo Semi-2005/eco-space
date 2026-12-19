@@ -42,7 +42,9 @@ async def lifespan(app: FastAPI):
         )
         loop_task = asyncio.create_task(controller.run(settings.decision_interval_sec))
         if settings.telegram_bot_token:
-            bot = TelegramBot(settings.telegram_bot_token, settings.telegram_chat_id)
+            bot = TelegramBot(
+                settings.telegram_bot_token, settings.telegram_chat_id, settings.telegram_admin_chat_id
+            )
             bot_task = asyncio.create_task(bot.run())
     app.state.mqtt = bridge
     app.state.weather = weather

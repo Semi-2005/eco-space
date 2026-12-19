@@ -9,6 +9,8 @@ const NUMBER_FIELDS = [
   { key: 'ac_off_after_min', label: 'Klima', unit: 'dakika' },
   { key: 'task_after_min', label: "Görevliye görev (IoT'siz sınıf)", unit: 'dakika' },
   { key: 'occupancy_stale_sec', label: 'Sayım zaman aşımı', unit: 'saniye' },
+  { key: 'alert_camera_min', label: 'Yönetici uyarısı: kamera kesildi', unit: 'dakika' },
+  { key: 'alert_task_min', label: 'Yönetici uyarısı: görev gecikti', unit: 'dakika' },
 ] as const
 
 type TierRow = { min_pct: string; tier: string; target_c: string }

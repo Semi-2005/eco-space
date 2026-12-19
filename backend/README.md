@@ -123,9 +123,13 @@ Modele sonradan eklenen boş bırakılabilir sütunlar (örn. `devices.on_since`
 
 1. BotFather'dan alınan token'ı `.env`'ye yazıp backend'i başlatın.
 2. Görevli, bota `/start` yazsın; bot sohbet numarasını söyler.
-3. Numarayı `TELEGRAM_CHAT_ID` satırına yazıp backend'i yeniden başlatın.
+3. Numarayı `TELEGRAM_CHAT_ID` satırına yazıp backend'i yeniden başlatın. Yönetici için aynısını `TELEGRAM_ADMIN_CHAT_ID` ile yapın.
 
 Açık görevler bu sohbete "Yapıldı" butonuyla gider; butona yalnızca bu sohbetten basılabilir. Grup da olur (numara eksiyle başlar). Aynı token'ı aynı anda tek bir backend kullanabilir; diğer bilgisayarlarda boş bırakın.
+
+Yöneticiye giden uyarılar: sayım yapan bir kamera `alert_camera_min` dakika susarsa (geri gelince de haber verilir) ve bir görev `alert_task_min` dakika yapılmazsa. Yalnızca backend çalışırken en az bir sayım göndermiş kameralar izlenir.
+
+Boş sınıf sorgusu herkese açıktır: `/bos`, `/bos 120` (en az 120 dakika) ya da "boş sınıf var mı". Kural paneldeki boş sınıf bulucuyla aynıdır (`app/services/empty_rooms.py` ve `frontend/src/pages/EmptyRooms.tsx`); biri değişirse diğeri de değişmeli.
 
 ## Hava durumu
 

@@ -48,7 +48,8 @@ class Settings(BaseSettings):
     weather_cache_min: float = 30
 
     telegram_bot_token: str = ""
-    telegram_chat_id: str = ""
+    telegram_chat_id: str = ""  # görevlinin sohbeti: görevler
+    telegram_admin_chat_id: str = ""  # yöneticinin sohbeti: uyarılar; boşsa uyarı gitmez
 
     # Panelin çalıştığı adresler (Vite varsayılanı 5173).
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]

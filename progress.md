@@ -24,7 +24,7 @@ Bir kapı yalnızca üç kişi zinciri birlikte denedikten sonra "Geçti" olur.
 | 2 | Herkes kendi servisini çalıştırıyor, sözleşmeler `docs/contracts.md` içinde ve onaylı | Geçti |
 | 8 | Telefonun önünden çekilince simüle ışık kapanıyor ve dashboard'da görünüyor | Geçti |
 | 20 | Panelden değiştirilen bir eşik yeniden başlatmadan karara yansıyor, karar motoru testleri geçiyor | Geçti |
-| 34 | Ön soğutma hava tahminine göre hesaplanıyor; IoT'siz sınıf için Telegram görevi gelip "Yapıldı" ile kapanıyor | Bekliyor |
+| 34 | Ön soğutma hava tahminine göre hesaplanıyor; IoT'siz sınıf için Telegram görevi gelip "Yapıldı" ile kapanıyor | Hazır, denenecek |
 | 42 | Kod donar; bundan sonra yalnızca hata düzeltilir | Bekliyor |
 | 48 | Demo senaryosu üç kez sorunsuz oynatıldı, yedek video hazır | Bekliyor |
 
@@ -102,7 +102,7 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 
 **Kişi 1**
 
-- [ ] K1-08 · Telegram: yöneticiye uyarı, öğrenciye boş sınıf sorgusu
+- [x] K1-08 · Telegram: yöneticiye uyarı, öğrenciye boş sınıf sorgusu — bitti 2026-12-19 08:53
 - [x] K1-09 · Kare gelmezse sayı "bilinmiyor" olsun ve buna göre kapatma kararı verilmesin — bitti 2026-12-19 08:09
 - [x] K1-10 · Gizlilik kontrolü: hiçbir karenin diske yazılmadığını doğrula — bitti 2026-12-19 08:09
 
@@ -160,6 +160,7 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 1
 
+- 2026-12-19 08:53 · K1-08 · Bota `/bos` (ya da "boş sınıf var mı") yazan herkes boş sınıfları görüyor, süre butonla seçiliyor; kural K3-07 ile aynı (`backend/app/services/empty_rooms.py`). Yöneticiye (`TELEGRAM_ADMIN_CHAT_ID`) kamera susunca, geri gelince ve görev gecikince uyarı; süreler Kurallar sayfasından (`alert_camera_min`, `alert_task_min`). Backend'de 211 test geçiyor, sorgu ve üç uyarı gerçek telefonda denendi
 - 2026-12-19 08:09 · K1-10 · Çalışan vision servisine 150 kare (367 MB) gönderildi; süreç toplam 9 KB yazdı, proje ve geçici klasörlerde bize ait yeni dosya yok. Veritabanında yalnızca sınıf, sayı ve zaman var, git'te görüntü yok. Not: tünel açıkken kareler Cloudflare üzerinden geçiyor (saklanmıyor ama cihaz dışına çıkıyor), sunumda doğru anlatılmalı
 - 2026-12-19 08:09 · K1-09 · Sayı bayatlayınca "bilinmiyor" oluyor ve kapatma yapılmıyordu; kamera geri dönünce ise kapalı kaldığı süre boş sayılıp ışık hemen kapanıyordu. Düzeltildi (`backend/app/services/state.py`): kesintiden sonra bekleme baştan başlıyor. Çalışan sistemde denendi, backend'de 155 test geçiyor. Test verileri için `backend/tests/helpers.py` eklendi
 - 2026-12-19 08:03 · Kapı 20 · Takım geçti dedi. Tünelden, gerçek telefonla denendi: ışık süresi panelden kısaltıldı, backend yeniden başlamadan boş B204'ün ışığı kapandı. Kişi sayısıyla klima kademesi 1 → 2 → 3 ve geri değişti. Karar motoru testleri geçiyor (152). Klimanın ayrı kapanması ve panelden kısaltılan görev süresi canlı denenmedi
