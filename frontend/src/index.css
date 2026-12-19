@@ -789,6 +789,10 @@ input[type='checkbox']:not(:disabled),
     background: color-mix(in srgb, currentColor 4%, transparent);
   }
 
+  .venues button[aria-pressed='false']:hover {
+    border-color: var(--accent);
+  }
+
   .filters button[aria-pressed='false']:hover {
     background: color-mix(in srgb, var(--accent) 14%, var(--surface));
   }
@@ -1501,6 +1505,57 @@ fieldset legend + .setting {
   border-color: var(--error-border);
   background: var(--error-soft);
   color: var(--error);
+}
+
+/* Kullanım yeri seçimi */
+.venues {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.venues button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 0.85rem;
+  align-items: center;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.venues svg {
+  grid-row: span 2;
+  color: var(--muted);
+}
+
+.venues span {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.venues [aria-pressed='true'] {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-brand);
+  cursor: default;
+}
+
+.venues [aria-pressed='true'] span {
+  color: var(--on-brand-muted);
+}
+
+.venues [aria-pressed='true'] svg {
+  color: var(--lamp);
 }
 
 .tier-strip {

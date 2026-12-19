@@ -27,6 +27,9 @@ export default function AdminEnergy() {
           <>
             Light and AC power is changed on the <Link to="/yonetim/siniflar">Rooms and devices</Link> page.
           </>,
+          <>
+            Işık ve klima güçleri <Link to="/yonetim/siniflar">Odalar ve cihazlar</Link> sayfasından değiştirilir.
+          </>,
         )}
       </p>
     </PageShell>

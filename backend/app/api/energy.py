@@ -10,6 +10,7 @@ from app.db import get_db, utcnow
 from app.schemas import EnergyAssumptions, EnergyOut, EnergyTotals, RoomEnergy
 from app.services.energy import ISTANBUL, has_demo_records, savings
 from app.services.state import load_settings
+from app.services.wording import wording
 
 router = APIRouter(prefix="/api/energy", tags=["energy"])
 
@@ -56,11 +57,12 @@ def energy(
             sum(r.light_hours for r in rooms), sum(r.ac_hours for r in rooms), sum(r.kwh for r in rooms), price, co2
         )
     )
+    say = wording(settings)
     text = (
-        "Sistem boş sınıfta bir cihazı kapattığında, o cihazın biri yeniden açana kadar, en geç de saat "
+        f"Sistem boş {say('sınıfta', 'odada')} bir cihazı kapattığında, o cihazın biri yeniden açana kadar, en geç de saat "
         f"{hour:02d}:00 (İstanbul) olana kadar açık kalacağı varsayılır. kWh = önlenen süre × cihaz gücü; "
         f"TL = kWh × {_decimal(price)} TL/kWh; CO₂ = kWh × {_decimal(co2)} kg/kWh. "
-        "Elle kapatmalar ve IoT'siz sınıflar dahil değil."
+        f"Elle kapatmalar ve IoT'siz {say('sınıflar', 'odalar')} dahil değil."
     )
     demo = has_demo_records(db, since, until)
     if demo:

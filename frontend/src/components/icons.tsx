@@ -19,3 +19,5 @@ export const CALENDAR = <path d="M4 6.5h16V20H4ZM4 10.5h16M8 4v4M16 4v4" />
 export const EXAM = <path d="M6 3h9l4 4v14H6ZM9.5 14l2 2 4-4.5M14 3v5h5" />
 export const CHART = <path d="M4 20h16M7 16v-5M12 16V6M17 16v-8" />
 export const TRASH = <path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5" />
+export const SCHOOL = <path d="M12 4 2 9l10 5 10-5ZM6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5M22 9v6" />
+export const BUILDING = <path d="M5 21V4h10v17M15 9h4v12M3 21h18M8 8h.01M12 8h.01M8 12h.01M12 12h.01M8 16h.01M12 16h.01" />

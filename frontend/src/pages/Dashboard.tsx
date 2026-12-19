@@ -21,7 +21,7 @@ function Rooms({ rooms }: { rooms: Room[] }) {
 
   return (
     <>
-      <div className="filters" role="group" aria-label={t('Sınıfları filtrele', 'Filter rooms')}>
+      <div className="filters" role="group" aria-label={t('Sınıfları filtrele', 'Filter rooms', 'Odaları filtrele')}>
         <SlidingHighlight />
         {FILTERS.map((item) => (
           <button key={item.key} type="button" aria-pressed={item === filter} onClick={() => setFilter(item)}>
@@ -30,7 +30,7 @@ function Rooms({ rooms }: { rooms: Room[] }) {
         ))}
       </div>
       {shown.length === 0 ? (
-        <div className="placeholder">{t('Şu an bu filtreye uyan sınıf yok.', 'No room matches this filter right now.')}</div>
+        <div className="placeholder">{t('Şu an bu filtreye uyan sınıf yok.', 'No room matches this filter right now.', 'Şu an bu filtreye uyan oda yok.')}</div>
       ) : (
         <div className="rooms">
           {shown.map((room) => (
@@ -50,8 +50,8 @@ export default function Dashboard() {
     <>
       <SavingsBanner />
       <PageShell
-        title={t('Sınıflar', 'Rooms')}
-        description={unknown > 0 ? t(`${unknown} sınıfın kişi sayısı bilinmiyor.`, `Number of people unknown in ${unknown} of the rooms.`) : t('Kişi sayısı, ışık ve klima durumu.', 'Number of people, light and AC status.')}
+        title={t('Sınıflar', 'Rooms', 'Odalar')}
+        description={unknown > 0 ? t(`${unknown} sınıfın kişi sayısı bilinmiyor.`, `Number of people unknown in ${unknown} of the rooms.`, `${unknown} odanın kişi sayısı bilinmiyor.`) : t('Kişi sayısı, ışık ve klima durumu.', 'Number of people, light and AC status.')}
       >
         {failed && (
           <p className="alert" role="alert">
@@ -60,7 +60,7 @@ export default function Dashboard() {
         )}
         {!rooms && !failed && <div className="placeholder">{t('Yükleniyor…', 'Loading…')}</div>}
         {rooms?.length === 0 && (
-          <div className="placeholder">{t('Henüz sınıf yok. Yönetim bölümündeki "Sınıflar ve cihazlar" sayfasından ekleyin.', 'No rooms yet. Add them on the "Rooms and devices" page in Admin.')}</div>
+          <div className="placeholder">{t('Henüz sınıf yok. Yönetim bölümündeki "Sınıflar ve cihazlar" sayfasından ekleyin.', 'No rooms yet. Add them on the "Rooms and devices" page in Admin.', 'Henüz oda yok. Yönetim bölümündeki "Odalar ve cihazlar" sayfasından ekleyin.')}</div>
         )}
         {rooms && rooms.length > 0 && <Rooms rooms={rooms} />}
       </PageShell>

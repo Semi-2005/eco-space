@@ -32,8 +32,8 @@ function withoutLesson(rooms: Room[], lessons: Lesson[], now: number, needMin: n
 }
 
 function untilText({ next, freeMin }: FreeRoom, now: number) {
-  if (!next || formatDate(next.starts_at) !== formatDate(new Date(now))) return t('Bugün başka dersi yok', 'No more lessons today')
-  return t(`Sıradaki ders ${formatClock(next.starts_at)}, ${formatDuration(freeMin)} var`, `Next lesson at ${formatClock(next.starts_at)}, in ${formatDuration(freeMin)}`)
+  if (!next || formatDate(next.starts_at) !== formatDate(new Date(now))) return t('Bugün başka dersi yok', 'No more lessons today', 'Bugün başka toplantısı yok', 'No more meetings today')
+  return t(`Sıradaki ders ${formatClock(next.starts_at)}, ${formatDuration(freeMin)} var`, `Next lesson at ${formatClock(next.starts_at)}, in ${formatDuration(freeMin)}`, `Sıradaki toplantı ${formatClock(next.starts_at)}, ${formatDuration(freeMin)} var`, `Next meeting at ${formatClock(next.starts_at)}, in ${formatDuration(freeMin)}`)
 }
 
 function RoomList({ items, now }: { items: FreeRoom[]; now: number }) {
@@ -64,7 +64,7 @@ export default function EmptyRooms() {
   const unknown = candidates.filter(({ room }) => room.count === null)
 
   return (
-    <PageShell title={t('Boş sınıflar', 'Free rooms')} description={t('Şu an boş olan ve yakında dersi olmayan sınıflar.', 'Rooms that are empty now and have no lesson coming up soon.')}>
+    <PageShell title={t('Boş sınıflar', 'Free rooms', 'Boş odalar')} description={t('Şu an boş olan ve yakında dersi olmayan sınıflar.', 'Rooms that are empty now and have no lesson coming up soon.', 'Şu an boş olan ve yakında toplantısı olmayan odalar.', 'Rooms that are empty now and have no meeting coming up soon.')}>
       {failed && (
         <p className="alert" role="alert">
           {t('Sunucuya ulaşılamıyor, yeniden deneniyor.', 'The server cannot be reached, retrying.')}{ready && t(' Aşağıdaki bilgiler güncel olmayabilir.', ' The information below may be out of date.')}
@@ -85,14 +85,14 @@ export default function EmptyRooms() {
 
       {!ready && !failed && <div className="placeholder">{t('Yükleniyor…', 'Loading…')}</div>}
       {ready && empty.length === 0 && (
-        <div className="placeholder">{t('Şu an bu kadar boş kalacak sınıf yok. Daha kısa bir süre seçin.', 'No room will stay free that long right now. Choose a shorter time.')}</div>
+        <div className="placeholder">{t('Şu an bu kadar boş kalacak sınıf yok. Daha kısa bir süre seçin.', 'No room will stay free that long right now. Choose a shorter time.', 'Şu an bu kadar boş kalacak oda yok. Daha kısa bir süre seçin.')}</div>
       )}
       {empty.length > 0 && <RoomList items={empty} now={now} />}
 
       {unknown.length > 0 && (
         <section className="section">
           <h2>{t('Doluluğu bilinmeyenler', 'Occupancy unknown')}</h2>
-          <p className="muted">{t('Dersi yok ama kişi sayısı gelmiyor; içeride biri olabilir.', 'No lesson, but no count is coming in; someone may be inside.')}</p>
+          <p className="muted">{t('Dersi yok ama kişi sayısı gelmiyor; içeride biri olabilir.', 'No lesson, but no count is coming in; someone may be inside.', 'Toplantısı yok ama kişi sayısı gelmiyor; içeride biri olabilir.', 'No meeting, but no count is coming in; someone may be inside.')}</p>
           <RoomList items={unknown} now={now} />
         </section>
       )}

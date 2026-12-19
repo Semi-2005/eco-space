@@ -25,7 +25,7 @@ export default function Login({ expired, onSuccess }: { expired: boolean; onSucc
     <section className="login">
       <img src="/favicon.svg" alt="" width="56" height="56" />
       <h1>{t('Yönetici girişi', 'Admin login')}</h1>
-      <p className="muted">{t('Kuralları, sınıfları ve ders programını değiştirmek için giriş yapın.', 'Log in to change the rules, rooms and schedule.')}</p>
+      <p className="muted">{t('Kuralları, sınıfları ve ders programını değiştirmek için giriş yapın.', 'Log in to change the rules, rooms and schedule.', 'Kuralları, odaları ve toplantı takvimini değiştirmek için giriş yapın.', 'Log in to change the rules, rooms and meetings.')}</p>
       {expired && !error && (
         <p className="alert" role="status">
           {t('Oturum sona erdi; son değişiklik kaydedilmedi. Yeniden giriş yapın.', 'Your session ended; the last change was not saved. Please log in again.')}

@@ -103,7 +103,7 @@ function RoomForm({ initial, isNew, busy, onSubmit, onCancel, onDelete }: RoomFo
         </button>
         {onDelete && (
           <button className="button secondary inline danger push" type="button" onClick={onDelete} disabled={busy}>
-            {t('Sınıfı sil', 'Delete room')}
+            {t('Sınıfı sil', 'Delete room', 'Odayı sil')}
           </button>
         )}
       </div>
@@ -175,6 +175,8 @@ export default function AdminRooms() {
       t(
         `${room.id} silinsin mi? Sınıfın cihazları, sayımları, dersleri ve görevleri de silinir. Bu geri alınamaz.`,
         `Delete ${room.id}? Its devices, counts, lessons and tasks are deleted too. This cannot be undone.`,
+        `${room.id} silinsin mi? Odanın cihazları, sayımları, toplantıları ve görevleri de silinir. Bu geri alınamaz.`,
+        `Delete ${room.id}? Its devices, counts, meetings and tasks are deleted too. This cannot be undone.`,
       ),
     )
     if (ok) void run(() => deleteRoom(room.id), t(`${room.id} silindi.`, `${room.id} deleted.`))
@@ -196,6 +198,7 @@ export default function AdminRooms() {
         ? t(
             `${id} eklendi. Simüle cihazları için simülatörü --rooms ile bu sınıfı da içerecek şekilde yeniden başlatın.`,
             `${id} added. For its simulated devices, restart the simulator with --rooms including this room.`,
+            `${id} eklendi. Simüle cihazları için simülatörü --rooms ile bu odayı da içerecek şekilde yeniden başlatın.`,
           )
         : t(`${id} eklendi.`, `${id} added.`),
     )
@@ -203,10 +206,11 @@ export default function AdminRooms() {
 
   return (
     <PageShell
-      title={t('Sınıflar ve cihazlar', 'Rooms and devices')}
+      title={t('Sınıflar ve cihazlar', 'Rooms and devices', 'Odalar ve cihazlar')}
       description={t(
         'Sınıf kapasiteleri, IoT durumu ve cihaz güçleri (enerji hesabı için).',
         'Room capacities, IoT status and device power (for the energy calculation).',
+        'Oda kapasiteleri, IoT durumu ve cihaz güçleri (enerji hesabı için).',
       )}
     >
       {error && (
@@ -224,20 +228,20 @@ export default function AdminRooms() {
       {rows && open !== 'new' && (
         <div className="toolbar">
           <button type="button" className="button inline push" onClick={() => toggle('new')}>
-            {t('Sınıf ekle', 'Add room')}
+            {t('Sınıf ekle', 'Add room', 'Oda ekle')}
           </button>
         </div>
       )}
       {open === 'new' && (
         <section className="panel">
-          <h2>{t('Sınıf ekle', 'Add room')}</h2>
+          <h2>{t('Sınıf ekle', 'Add room', 'Oda ekle')}</h2>
           <RoomForm initial={EMPTY_FORM} isNew busy={busy} onSubmit={add} onCancel={() => toggle(null)} />
         </section>
       )}
 
       {rows && (
         <ul className="panel list">
-          {rows.length === 0 && <li className="muted-text">{t('Henüz sınıf yok.', 'No rooms yet.')}</li>}
+          {rows.length === 0 && <li className="muted-text">{t('Henüz sınıf yok.', 'No rooms yet.', 'Henüz oda yok.')}</li>}
           {rows.map((row) => {
             const { room, light, ac } = row
             return (
@@ -261,7 +265,7 @@ export default function AdminRooms() {
                     type="button"
                     className="button secondary inline"
                     aria-expanded={open === room.id}
-                    aria-label={t(`${room.id} sınıfını düzenle`, `Edit room ${room.id}`)}
+                    aria-label={t(`${room.id} sınıfını düzenle`, `Edit room ${room.id}`, `${room.id} odasını düzenle`)}
                     onClick={() => toggle(open === room.id ? null : room.id)}
                   >
                     {open === room.id ? t('Kapat', 'Close') : t('Düzenle', 'Edit')}

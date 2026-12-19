@@ -130,6 +130,7 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 - [x] K1-18 · Genel arayüz iyileştirmeleri (yeni) — bitti 2026-12-19 14:41
 - [x] K1-19 · Sınıf kartlarında ısıtma, soğutma ve ışık efektleri (yeni) — bitti 2026-12-19 14:22
 - [x] K1-20 · Köşede hava durumu, tarih ve saat göstergesi (yeni) — bitti 2026-12-19 14:35
+- [x] K1-21 · Okul ve ofis geçişi: tek ayarla bütün metinler değişir (yeni) — bitti 2026-12-19 16:27
 - [x] K1-12 · Sunumun görüntü işleme ve gizlilik bölümü — bitti 2026-12-19 10:02
 
 **Kişi 2**
@@ -167,6 +168,7 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 1
 
+- 2026-12-19 16:27 · K1-21 · Yönetim → Kurallar'da "Kullanım yeri: Okul / Ofis". Ofiste sınıf → oda, ders → toplantı, sınav → önemli toplantı; panel (Türkçe ve İngilizce), Telegram botu, rapor ve ayar açıklamaları birlikte değişiyor, açık paneller 10 sn içinde kendiliğinden geçiyor. Karar motoru, API alanları, adresler ve veriler aynı. **Okula özgü yeni metin ekleyen** ofis hâlini de yazmalı: panelde `t('Sınıf', 'Room', 'Oda')`, sunucuda `say("sınıf", "oda")` (`app/services/wording.py`). Ofis demosu: `python -m app.demo --ofis`. Backend'de 275 test geçiyor; ofis modunda bütün sayfalar iki dilde tarandı. Gerçek Telegram'da ofis metinleri denenmedi
 - 2026-12-19 16:08 · K1-18 · Açılış ekranı (`Splash.tsx`): logodaki sınıfın lambası yanıyor, ad ve slogan beliriyor, 3 sn sonra panel açılıyor. Sekme başına bir kez, tıklayınca geçiliyor, kamera sayfasında yok. Yönetici girişi ortalandı
 - 2026-12-19 16:06 · K1-18 · Yönetim bölümü sadeleşti, bilgiler aynı: menü solda gruplu, ayarlar satır satır (`SettingsForm.tsx`), kaydetme çubuğu yalnızca değişiklik olunca çıkıyor (`SaveBar.tsx`), sınıflar "Düzenle" ile açılan liste, ders programı gün gün ve satır işlemleri "⋯" menüsünde (`RowMenu.tsx`), ön soğutma planı kart. Doluluk kademeleri bekleme sürelerinden ayrı kaydediliyor. Kaydetme, hata, ekleme, düzenleme, iptal ve silme deneme kopyasında çalıştırıldı
 - 2026-12-19 15:56 · K1-19 · Sınıf kartı yeniden tasarlandı (`RoomScene.tsx`, takım D3'ü seçti): tavanda lamba ve ışık huzmesi, duvarda hava üfleyen klima, iç yay doluluk, dış yay klima kademesi (paneldeki kademe sayısına uyuyor). Sayı bilinmiyorsa kesik çizgili yay ve "?". Önceki hava dalgası ve köşe etiketi kalktı. README ve slayt görselleri bu tasarımla yeniden çekilmeli

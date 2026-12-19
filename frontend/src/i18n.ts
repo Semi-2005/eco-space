@@ -1,3 +1,5 @@
+import { currentVenue } from './venue'
+
 export type Lang = 'tr' | 'en'
 
 const STORAGE_KEY = 'ecospace-lang'
@@ -15,11 +17,16 @@ export const lang = savedLang()
 export const locale = lang === 'en' ? 'en-GB' : 'tr-TR'
 document.documentElement.lang = lang
 
+export const office = currentVenue() === 'office'
+
 /**
  * Metnin iki dildeki hâli yan yana yazılır: `t('Işık', 'Light')`. Ekranda görünen her yeni metin
- * böyle eklenmeli. Sunucudan gelen Türkçe metinler için: i18n-server.ts.
+ * böyle eklenmeli. Okula özgü metnin ofisteki hâli de eklenir: `t('Sınıf', 'Room', 'Oda')`;
+ * İngilizcesi de değişiyorsa dördüncü olarak: `t('Ders', 'Lesson', 'Toplantı', 'Meeting')`.
+ * Sunucudan gelen Türkçe metinler için: i18n-server.ts.
  */
-export const t = <T>(tr: T, en: T): T => (lang === 'en' ? en : tr)
+export const t = <T>(tr: T, en: T, officeTr: T = tr, officeEn: T = en): T =>
+  lang === 'en' ? (office ? officeEn : en) : office ? officeTr : tr
 
 export function chooseLang(next: Lang) {
   try {

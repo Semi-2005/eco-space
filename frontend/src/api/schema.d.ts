@@ -359,6 +359,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/venue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Venue
+         * @description Sistemin kullanıldığı yer; panel metinlerini buna göre seçer (okul ya da ofis).
+         */
+        get: operations["venue_api_venue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -871,6 +891,17 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /**
+         * VenueOut
+         * @description Kullanım yeri (K1-21): yalnızca metinleri belirler.
+         */
+        VenueOut: {
+            /**
+             * Venue
+             * @enum {string}
+             */
+            venue: "school" | "office";
         };
         /**
          * WeatherOut
@@ -1582,6 +1613,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WeatherOut"];
+                };
+            };
+        };
+    };
+    venue_api_venue_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VenueOut"];
                 };
             };
         };

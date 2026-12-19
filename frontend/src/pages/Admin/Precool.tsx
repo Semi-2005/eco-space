@@ -10,12 +10,12 @@ const POLL_MS = 10_000
 const GROUPS = [
   {
     legend: t('Süre', 'Time'),
-    note: t('Süre = temel + sıcaklık eki + doluluk eki. Üst sınırla kesilir, sınavda çarpanla uzar.', 'Time = base + temperature extra + occupancy extra. It is capped at the upper limit and multiplied for exams.'),
+    note: t('Süre = temel + sıcaklık eki + doluluk eki. Üst sınırla kesilir, sınavda çarpanla uzar.', 'Time = base + temperature extra + occupancy extra. It is capped at the upper limit and multiplied for exams.', 'Süre = temel + sıcaklık eki + doluluk eki. Üst sınırla kesilir, önemli toplantıda çarpanla uzar.', 'Time = base + temperature extra + occupancy extra. It is capped at the upper limit and multiplied for key meetings.'),
     fields: [
       { key: 'precool_base_min', label: t('Temel süre', 'Base time'), unit: t('dakika', 'minutes') },
-      { key: 'precool_occupancy_max_min', label: t('Doluluk eki (tam dolu sınıf)', 'Occupancy extra (full room)'), unit: t('dakika', 'minutes') },
+      { key: 'precool_occupancy_max_min', label: t('Doluluk eki (tam dolu sınıf)', 'Occupancy extra (full room)', 'Doluluk eki (tam dolu oda)'), unit: t('dakika', 'minutes') },
       { key: 'precool_max_min', label: t('Üst sınır', 'Upper limit'), unit: t('dakika', 'minutes') },
-      { key: 'precool_exam_multiplier', label: t('Sınav çarpanı', 'Exam multiplier'), unit: t('kat', 'times') },
+      { key: 'precool_exam_multiplier', label: t('Sınav çarpanı', 'Exam multiplier', 'Önemli toplantı çarpanı', 'Key meeting multiplier'), unit: t('kat', 'times') },
     ],
   },
   {
@@ -36,7 +36,7 @@ function breakdown(plan: PrecoolPlan) {
   if (plan.occupancy_extra_min > 0) parts.push(t(`${formatNumber(plan.occupancy_extra_min)} doluluk`, `${formatNumber(plan.occupancy_extra_min)} occupancy`))
   let text = parts.join(' + ')
   if (plan.capped) text += t(', üst sınırda', ', at the upper limit')
-  if (plan.exam_multiplier !== 1) text += t(`, sınav ×${formatNumber(plan.exam_multiplier, 2)}`, `, exam ×${formatNumber(plan.exam_multiplier, 2)}`)
+  if (plan.exam_multiplier !== 1) text += t(`, sınav ×${formatNumber(plan.exam_multiplier, 2)}`, `, exam ×${formatNumber(plan.exam_multiplier, 2)}`, `, önemli ×${formatNumber(plan.exam_multiplier, 2)}`, `, key meeting ×${formatNumber(plan.exam_multiplier, 2)}`)
   return text
 }
 
@@ -48,7 +48,7 @@ function outsideText(plan: PrecoolPlan) {
 
 function statusText(plan: PrecoolPlan, now: number) {
   if (plan.active) return t('Hazırlanıyor', 'Preparing')
-  return Date.parse(plan.starts_at) <= now ? t('Ders sürüyor', 'In progress') : t('Bekliyor', 'Waiting')
+  return Date.parse(plan.starts_at) <= now ? t('Ders sürüyor', 'In progress', 'Toplantı sürüyor') : t('Bekliyor', 'Waiting')
 }
 
 /** Bir dersin hazırlığı: klima kaçta açılıyor, ders kaçta başlıyor ve aradaki süre nasıl hesaplandı. */
@@ -59,7 +59,7 @@ function PlanCard({ plan, now }: { plan: PrecoolPlan; now: number }) {
         <h3>
           {plan.room_id} <span>{plan.title}</span>
         </h3>
-        {plan.is_exam && <span className="badge">{t('Sınav', 'Exam')}</span>}
+        {plan.is_exam && <span className="badge">{t('Sınav', 'Exam', 'Önemli', 'Key')}</span>}
         <span className={plan.active ? 'badge strong' : 'badge'}>{statusText(plan, now)}</span>
       </header>
       <div className="plan-times">
@@ -69,7 +69,7 @@ function PlanCard({ plan, now }: { plan: PrecoolPlan; now: number }) {
         </div>
         <span className="plan-line">{t(`${formatNumber(plan.minutes)} dk`, `${formatNumber(plan.minutes)} min`)}</span>
         <div>
-          <span className="hint">{t('Ders', 'Lesson')}</span>
+          <span className="hint">{t('Ders', 'Lesson', 'Toplantı', 'Meeting')}</span>
           <strong>{formatClock(plan.starts_at)}</strong>
         </div>
       </div>
@@ -97,7 +97,7 @@ function PlanCard({ plan, now }: { plan: PrecoolPlan; now: number }) {
 }
 
 function Plans({ plans, now }: { plans: PrecoolPlan[]; now: number }) {
-  if (plans.length === 0) return <p className="muted-text">{t("IoT'li sınıflarda sıradaki ders yok.", 'No upcoming lessons in rooms with IoT.')}</p>
+  if (plans.length === 0) return <p className="muted-text">{t("IoT'li sınıflarda sıradaki ders yok.", 'No upcoming lessons in rooms with IoT.', "IoT'li odalarda sıradaki toplantı yok.", 'No upcoming meetings in rooms with IoT.')}</p>
   return (
     <ul className="plans">
       {plans.map((plan) => (
@@ -111,9 +111,9 @@ export default function AdminPrecool() {
   const { data: plans, failed, loadedAt, reload } = usePolling(getPrecoolPlans, POLL_MS)
 
   return (
-    <PageShell title={t('Ön soğutma', 'Pre-cooling')} description={t('Sınıf, ders başlamadan önce hedef sıcaklığa getirilir. Soğuk havada aynı hesap ısıtma için çalışır.', 'The room is brought to the target temperature before the lesson starts. In cold weather the same calculation is used for heating.')}>
+    <PageShell title={t('Ön soğutma', 'Pre-cooling')} description={t('Sınıf, ders başlamadan önce hedef sıcaklığa getirilir. Soğuk havada aynı hesap ısıtma için çalışır.', 'The room is brought to the target temperature before the lesson starts. In cold weather the same calculation is used for heating.', 'Oda, toplantı başlamadan önce hedef sıcaklığa getirilir. Soğuk havada aynı hesap ısıtma için çalışır.', 'The room is brought to the target temperature before the meeting starts. In cold weather the same calculation is used for heating.')}>
       <section className="plans-section">
-        <h2>{t('Sıradaki dersler için plan', 'Plan for upcoming lessons')}</h2>
+        <h2>{t('Sıradaki dersler için plan', 'Plan for upcoming lessons', 'Sıradaki toplantılar için plan', 'Plan for upcoming meetings')}</h2>
         {failed && (
           <p className="error-text" role="alert">
             {t('Plan yenilenemedi, yeniden deneniyor.', 'The plan could not be refreshed, retrying.')}

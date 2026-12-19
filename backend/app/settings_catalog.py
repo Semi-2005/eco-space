@@ -9,7 +9,7 @@ Yeni bir eşik eklemek için buraya bir satır eklemek yeter.
 """
 
 from dataclasses import dataclass
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from pydantic import AfterValidator, BaseModel, Field, TypeAdapter
 
@@ -46,6 +46,8 @@ class SettingSpec:
     default: Any
     description: str
     adapter: TypeAdapter
+    # Açıklama okula özgüyse ofisteki hâli (app/services/wording.py).
+    office_description: str | None = None
 
     def validate(self, value: Any) -> Any:
         """Doğrulanmış, JSON'a yazılabilir değer; geçersizse pydantic.ValidationError."""
@@ -53,16 +55,28 @@ class SettingSpec:
 
 
 SETTINGS_CATALOG: dict[str, SettingSpec] = {
+    "venue_type": SettingSpec(
+        "school",
+        "Sistemin kullanıldığı yer: okul (sınıf, ders) ya da ofis (oda, toplantı); yalnızca metinleri değiştirir",
+        TypeAdapter(Literal["school", "office"]),
+    ),
     "light_off_after_min": SettingSpec(
-        10, "Sınıf bu kadar dakika kesintisiz boş kalırsa ışık kapatılır", TypeAdapter(Minutes)
+        10,
+        "Sınıf bu kadar dakika kesintisiz boş kalırsa ışık kapatılır",
+        TypeAdapter(Minutes),
+        "Oda bu kadar dakika kesintisiz boş kalırsa ışık kapatılır",
     ),
     "ac_off_after_min": SettingSpec(
-        15, "Sınıf bu kadar dakika kesintisiz boş kalırsa klima kapatılır", TypeAdapter(Minutes)
+        15,
+        "Sınıf bu kadar dakika kesintisiz boş kalırsa klima kapatılır",
+        TypeAdapter(Minutes),
+        "Oda bu kadar dakika kesintisiz boş kalırsa klima kapatılır",
     ),
     "task_after_min": SettingSpec(
         15,
         "IoT'si olmayan sınıf bu kadar dakika boş kalırsa görevliye ışığı ve klimayı kapatma görevi verilir",
         TypeAdapter(Minutes),
+        "IoT'si olmayan oda bu kadar dakika boş kalırsa görevliye ışığı ve klimayı kapatma görevi verilir",
     ),
     "occupancy_stale_sec": SettingSpec(
         30,
@@ -80,7 +94,10 @@ SETTINGS_CATALOG: dict[str, SettingSpec] = {
     ),
     # --- Yöneticiye Telegram uyarıları (K1-08, app/services/telegram_bot.py) ---
     "alert_camera_min": SettingSpec(
-        5, "Sayım yapan bir sınıftan bu kadar dakika sayı gelmezse yöneticiye uyarı gider", TypeAdapter(Minutes)
+        5,
+        "Sayım yapan bir sınıftan bu kadar dakika sayı gelmezse yöneticiye uyarı gider",
+        TypeAdapter(Minutes),
+        "Sayım yapan bir odadan bu kadar dakika sayı gelmezse yöneticiye uyarı gider",
     ),
     "alert_task_min": SettingSpec(
         30, "Görevlinin görevi bu kadar dakika yapılmazsa yöneticiye uyarı gider", TypeAdapter(Minutes)
@@ -107,13 +124,22 @@ SETTINGS_CATALOG: dict[str, SettingSpec] = {
     ),
     "precool_temp_step_min": SettingSpec(5, "Her sıcaklık kademesinin eklediği süre, dakika", TypeAdapter(Minutes)),
     "precool_occupancy_max_min": SettingSpec(
-        10, "Sınıf tam dolu beklenirse eklenen süre, dakika (doluluk oranıyla orantılı)", TypeAdapter(Minutes)
+        10,
+        "Sınıf tam dolu beklenirse eklenen süre, dakika (doluluk oranıyla orantılı)",
+        TypeAdapter(Minutes),
+        "Oda tam dolu beklenirse eklenen süre, dakika (doluluk oranıyla orantılı)",
     ),
-    "precool_max_min": SettingSpec(45, "Ön soğutma süresinin üst sınırı (sınav çarpanından önce), dakika", TypeAdapter(Minutes)),
+    "precool_max_min": SettingSpec(
+        45,
+        "Ön soğutma süresinin üst sınırı (sınav çarpanından önce), dakika",
+        TypeAdapter(Minutes),
+        "Ön soğutma süresinin üst sınırı (önemli toplantı çarpanından önce), dakika",
+    ),
     "precool_exam_multiplier": SettingSpec(
         1.5,
         "Sınavda süre bu çarpanla uzar ve klima bir kademe güçlü çalışır",
         TypeAdapter(Annotated[float, Field(ge=1, le=5, allow_inf_nan=False)]),
+        "Önemli toplantıda süre bu çarpanla uzar ve klima bir kademe güçlü çalışır",
     ),
     "weather_override_c": SettingSpec(
         None,

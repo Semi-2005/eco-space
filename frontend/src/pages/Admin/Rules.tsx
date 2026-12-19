@@ -7,6 +7,7 @@ import SaveBar, { type SaveMessage } from '../../components/SaveBar'
 import SettingsForm from '../../components/SettingsForm'
 import { formatNumber } from '../../format'
 import { t } from '../../i18n'
+import VenueSwitch from './VenueSwitch'
 
 const SAVED = t(
   'Kaydedildi. Karar motoru yeni değerleri birkaç saniye içinde kullanır.',
@@ -20,11 +21,12 @@ const GROUPS = [
     note: t(
       'Süre, sınıfın boşaldığı ya da cihazın açıldığı andan (hangisi sonraysa) sayılır.',
       'Time is counted from when the room became empty or the device was turned on, whichever is later.',
+      'Süre, odanın boşaldığı ya da cihazın açıldığı andan (hangisi sonraysa) sayılır.',
     ),
     fields: [
       { key: 'light_off_after_min', label: t('Işık', 'Light'), unit: MINUTES },
       { key: 'ac_off_after_min', label: t('Klima', 'AC'), unit: MINUTES },
-      { key: 'task_after_min', label: t("Görevliye görev (IoT'siz sınıf)", 'Staff task (room without IoT)'), unit: MINUTES },
+      { key: 'task_after_min', label: t("Görevliye görev (IoT'siz sınıf)", 'Staff task (room without IoT)', "Görevliye görev (IoT'siz oda)"), unit: MINUTES },
     ],
   },
   {
@@ -236,6 +238,7 @@ export default function AdminRules() {
         'Waiting times and occupancy levels. Changes apply without a restart.',
       )}
     >
+      <VenueSwitch />
       <SettingsForm groups={GROUPS} savedText={SAVED} />
       <TierEditor />
     </PageShell>

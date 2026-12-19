@@ -1,7 +1,7 @@
 import type { Energy, Task } from './api/client'
 import type { Setting } from './api/admin'
 import { formatNumber } from './format'
-import { lang } from './i18n'
+import { lang, office } from './i18n'
 
 // Sunucu Türkçe yazar (Telegram ve günlükler de aynı metinleri kullanır); İngilizce arayüz için
 // karşılıkları burada. Sunucuya yeni bir metin eklenince buraya da eklenmeli, yoksa Türkçe görünür.
@@ -29,8 +29,14 @@ const SETTINGS: Record<string, string> = {
     'The latest hour a device left on would have been turned off without the system (Istanbul); prevented time ends at this hour',
 }
 
+/** Türkçe açıklamanın ofisteki hâlini sunucu verir; İngilizcede yalnızca bu ikisi değişir. */
+const OFFICE_SETTINGS: Record<string, string> = {
+  precool_max_min: 'Upper limit of the pre-cooling time (before the key meeting multiplier), minutes',
+  precool_exam_multiplier: 'For key meetings the time is multiplied by this and the AC runs one level stronger',
+}
+
 export const settingDescription = (setting: Setting | undefined) =>
-  (lang === 'en' && setting && SETTINGS[setting.key]) || setting?.description
+  (lang === 'en' && setting && ((office && OFFICE_SETTINGS[setting.key]) || SETTINGS[setting.key])) || setting?.description
 
 /** Sunucunun hata metinleri; `$1` değişen kısımdır. */
 const ERRORS: [RegExp, string][] = [
@@ -68,7 +74,20 @@ function translateError(text: string): string | undefined {
   return match && text.replace(match[0], match[1])
 }
 
+/** Sunucu hataları okul diliyle yazar; ofiste kelime değişir. */
+const inOffice = (text: string) =>
+  text
+    .replace(/^Sınıf/, 'Oda')
+    .replace(/^Ders/, 'Toplantı')
+    .replace('bir sınıf', 'bir oda')
+    .replace('Bu sınıfta', 'Bu odada')
+    .replace('Lesson', 'Meeting')
+
 export function serverError(text: string): string {
+  return office ? inOffice(translate(text)) : translate(text)
+}
+
+function translate(text: string): string {
   if (lang !== 'en') return text
   const whole = translateError(text)
   if (whole) return whole

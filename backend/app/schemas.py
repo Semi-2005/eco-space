@@ -189,6 +189,12 @@ class EnergyOut(BaseModel):
     model_config = ConfigDict(populate_by_name=True, serialize_by_alias=True)
 
 
+class VenueOut(BaseModel):
+    """Kullanım yeri (K1-21): yalnızca metinleri belirler."""
+
+    venue: Literal["school", "office"]
+
+
 class WeatherOut(BaseModel):
     """Panelin köşesindeki hava durumu (K1-20)."""
 

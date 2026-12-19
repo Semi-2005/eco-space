@@ -26,13 +26,13 @@ export default function Camera() {
       <p className="muted">{t('Görüntü kaydedilmez, yalnızca kişi sayısı tutulur.', 'No image is saved, only the number of people is kept.')}</p>
 
       <label className="field">
-        {t('Sınıf', 'Room')}
+        {t('Sınıf', 'Room', 'Oda')}
         <select
           value={roomId}
           disabled={active || !roomId}
           onChange={(event) => setParams({ sinif: event.target.value }, { replace: true })}
         >
-          {!roomId && <option value="">{failed ? t('Sınıflar yüklenemedi', 'Rooms could not be loaded') : t('Yükleniyor…', 'Loading…')}</option>}
+          {!roomId && <option value="">{failed ? t('Sınıflar yüklenemedi', 'Rooms could not be loaded', 'Odalar yüklenemedi') : t('Yükleniyor…', 'Loading…')}</option>}
           {ids.map((id) => (
             <option key={id}>{id}</option>
           ))}

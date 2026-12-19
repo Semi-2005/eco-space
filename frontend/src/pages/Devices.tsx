@@ -44,7 +44,7 @@ function DeviceRow({ device, room }: { device: Device; room: Room }) {
 }
 
 function RoomDevices({ rooms, devices }: { rooms: Room[]; devices: Device[] }) {
-  if (rooms.length === 0) return <div className="placeholder">{t("IoT'li sınıf yok.", 'No rooms with IoT.')}</div>
+  if (rooms.length === 0) return <div className="placeholder">{t("IoT'li sınıf yok.", 'No rooms with IoT.', "IoT'li oda yok.")}</div>
   return (
     <ul className="cards device-cards">
       {rooms.map((room) => (
@@ -77,7 +77,7 @@ export default function Devices() {
   return (
     <PageShell
       title={t('Cihazlar', 'Devices')}
-      description={t("IoT'li sınıfların ışık ve klimaları. Prototipte cihazlar simüle edilir; mesajlar gerçek MQTT ile gider.", 'Lights and ACs of rooms with IoT. Devices are simulated in the prototype; messages travel over real MQTT.')}
+      description={t("IoT'li sınıfların ışık ve klimaları. Prototipte cihazlar simüle edilir; mesajlar gerçek MQTT ile gider.", 'Lights and ACs of rooms with IoT. Devices are simulated in the prototype; messages travel over real MQTT.', "IoT'li odaların ışık ve klimaları. Prototipte cihazlar simüle edilir; mesajlar gerçek MQTT ile gider.")}
     >
       {failed && (
         <p className="alert" role="alert">

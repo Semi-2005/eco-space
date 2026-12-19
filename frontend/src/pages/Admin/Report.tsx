@@ -34,7 +34,7 @@ export default function AdminReport() {
   return (
     <PageShell
       title={t('Haftalık rapor', 'Weekly report')}
-      description={t('Tasarruf ve en çok boş kalan sınıflar, haftada bir yöneticiye Telegram mesajı olarak gider.', 'Savings and the rooms that stayed empty the most, sent to the admin once a week as a Telegram message.')}
+      description={t('Tasarruf ve en çok boş kalan sınıflar, haftada bir yöneticiye Telegram mesajı olarak gider.', 'Savings and the rooms that stayed empty the most, sent to the admin once a week as a Telegram message.', 'Tasarruf ve en çok boş kalan odalar, haftada bir yöneticiye Telegram mesajı olarak gider.')}
     >
       <section className="panel">
         <h2>{t('Son 7 günün raporu', 'Report for the last 7 days')}</h2>

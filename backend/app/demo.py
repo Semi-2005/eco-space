@@ -1,7 +1,8 @@
 """Demo günü (K2-14): anlamlı bir günlük veri ve onu baştan kuran tek komut.
 
 Kullanım (backend/ klasöründen; backend çalışırken de güvenli):
-    python -m app.demo                     # demoyu başlangıç hâline getirir
+    python -m app.demo                     # demoyu başlangıç hâline getirir (okul)
+    python -m app.demo --ofis              # aynı gün, ofis diliyle ve toplantılarla
     python -m app.demo --canli             # kamerasız sınıflara örnek sayım gönderir (Ctrl+C)
     python -m app.demo --canli C302=0      # istenen sınıf ve sayıyla
 
@@ -23,7 +24,7 @@ import logging
 import random
 import time as clock
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta
 
 import paho.mqtt.publish as mqtt_publish
@@ -36,6 +37,7 @@ from app.models import AutoOff, Device, OccupancyReading, Room, Schedule, Settin
 from app.seed import DEMO_ROOMS, ensure_default_settings, seed_demo_rooms
 from app.services.energy import DEMO_REASON, ISTANBUL
 from app.services.mqtt_client import command_topic
+from app.services.wording import VENUE_KEY, Venue
 from app.settings_catalog import SETTINGS_CATALOG
 
 HISTORY_DAYS = 30  # ana ekrandaki "bu ay" ve "bu hafta" rakamları birbirinden farklı olsun
@@ -53,6 +55,20 @@ TIMETABLE = {
     "B204": [(0, "Veri Yapıları", 32), (2, "Algoritmalar", 27)],
     "B205": [(1, "Lineer Cebir", 24), (3, "İstatistik", 19)],
     "C302": [(1, "İngilizce", 22), (3, "Teknik Çizim", 16)],
+}
+
+# `--ofis`: aynı saatler ve kişi sayıları, ders adları yerine toplantılar. Kodlar aynı kalır ki
+# telefondaki QR, simülatör ve demo akışı değişmesin.
+OFFICE_TITLES = {
+    "Fizik I": "Genel Değerlendirme",
+    "Fizik I Final": "Yönetim Kurulu Toplantısı",
+    "Genel Kimya": "Ekip Eğitimi",
+    "Veri Yapıları": "Proje Toplantısı",
+    "Algoritmalar": "Sprint Planlama",
+    "Lineer Cebir": "Müşteri Sunumu",
+    "İstatistik": "Bütçe Görüşmesi",
+    "İngilizce": "Oryantasyon",
+    "Teknik Çizim": "Tasarım Değerlendirme",
 }
 
 DEFAULT_LIVE = {"B205": 26, "A101": 0}
@@ -176,7 +192,7 @@ def build_tasks(lessons: list[DemoLesson], now: datetime, first_id: int) -> list
     return tasks
 
 
-def reset_demo(db: Session, now: datetime) -> dict[str, int]:
+def reset_demo(db: Session, now: datetime, venue: Venue = "school") -> dict[str, int]:
     """Demoyu başlangıç hâline getirir; eklenen kayıt sayılarını döndürür."""
     ensure_default_settings(db)
     seed_demo_rooms(db)
@@ -197,8 +213,11 @@ def reset_demo(db: Session, now: datetime) -> dict[str, int]:
     for key, setting_spec in SETTINGS_CATALOG.items():
         if not key.startswith(KEPT_SETTINGS):
             db.get_one(Setting, key).value = DEMO_SETTINGS.get(key, setting_spec.default)
+    db.get_one(Setting, VENUE_KEY).value = venue
 
     lessons = build_lessons(now)
+    if venue == "office":
+        lessons = [replace(lesson, title=OFFICE_TITLES[lesson.title]) for lesson in lessons]
     auto_offs = build_auto_offs(lessons, now)
     tasks = build_tasks(lessons, now, next_task_id)
     db.add_all([Schedule(**vars(lesson)) for lesson in lessons])
@@ -262,6 +281,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         metavar="SINIF=SAYI",
         help="sıfırlamaz; kamerasız sınıflara 5 saniyede bir örnek sayım gönderir (varsayılan: B205=26 A101=0)",
     )
+    parser.add_argument("--ofis", action="store_true", help="demoyu ofis diliyle ve toplantılarla kurar (varsayılan: okul)")
     args = parser.parse_args(argv)
 
     init_db()
@@ -270,8 +290,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         return
 
     with SessionLocal() as db:
-        added = reset_demo(db, utcnow())
-    print(f"Demo sıfırlandı: {', '.join(f'{count} {name}' for name, count in added.items())}.")
+        added = reset_demo(db, utcnow(), "office" if args.ofis else "school")
+    print(f"Demo sıfırlandı ({'ofis' if args.ofis else 'okul'}): {', '.join(f'{count} {name}' for name, count in added.items())}.")
     print("Bekleme süreleri: ışık 30 sn, klima 1 dk, görevli görevi 1 dk.")
     # paho, komutlar onaylanıp bağlantı düzgün kapandıktan sonra da "not connected" hatası yazıyor.
     logging.getLogger("paho.mqtt.client").setLevel(logging.CRITICAL)

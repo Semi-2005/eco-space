@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from app.models import Room, Task
 from app.services.empty_rooms import duration_text
 from app.services.energy import ISTANBUL, has_demo_records, savings
+from app.services.wording import wording
 
 REPORT_DAYS = 7
 TOP_ROOMS = 3
@@ -92,7 +93,8 @@ def report_text(db: Session, settings: dict[str, Any], since: datetime, until: d
             for place, (hours, room) in enumerate(empty[:TOP_ROOMS], start=1)
             if hours > 0
         ]
-        parts.append("En çok boş kalan sınıflar\n" + "\n".join(lines))
+        title = wording(settings)("En çok boş kalan sınıflar", "En çok boş kalan odalar")
+        parts.append(title + "\n" + "\n".join(lines))
     else:
         parts.append("Bu hafta sistemin kapattığı bir cihaz olmadı, tasarruf yok.")
 

@@ -109,16 +109,16 @@ function Report({ back }: { back: number }) {
           </dl>
 
           <section className="panel table-wrap">
-            <h2>{t('Sınıflara göre', 'By room')}</h2>
+            <h2>{t('Sınıflara göre', 'By room', 'Odalara göre')}</h2>
             {max === 0 && (
               <p className="muted-text">
-                {t('Bu aralıkta henüz tasarruf yok. Sistem boş bir sınıfta ışığı ya da klimayı kapatınca burada görünür.', 'No savings in this period yet. They appear here when the system turns off a light or an AC in an empty room.')}
+                {t('Bu aralıkta henüz tasarruf yok. Sistem boş bir sınıfta ışığı ya da klimayı kapatınca burada görünür.', 'No savings in this period yet. They appear here when the system turns off a light or an AC in an empty room.', 'Bu aralıkta henüz tasarruf yok. Sistem boş bir odada ışığı ya da klimayı kapatınca burada görünür.')}
               </p>
             )}
             <table className="table numbers">
               <thead>
                 <tr>
-                  <th scope="col">{t('Sınıf', 'Room')}</th>
+                  <th scope="col">{t('Sınıf', 'Room', 'Oda')}</th>
                   <th scope="col" colSpan={2}>
                     {t('Önlenen tüketim (kWh)', 'Energy saved (kWh)')}
                   </th>
@@ -157,7 +157,7 @@ export default function Energy() {
   const [back, setBack] = useState(0)
 
   return (
-    <PageShell title={t('Enerji', 'Energy')} description={t('Sistemin boş sınıflarda önlediği tüketim ve karşılığı.', 'The energy the system saved in empty rooms, and what it is worth.')}>
+    <PageShell title={t('Enerji', 'Energy')} description={t('Sistemin boş sınıflarda önlediği tüketim ve karşılığı.', 'The energy the system saved in empty rooms, and what it is worth.', 'Sistemin boş odalarda önlediği tüketim ve karşılığı.')}>
       <div className="toolbar">
         <label className="field inline-field">
           {t('Dönem', 'Period')}

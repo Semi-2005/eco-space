@@ -18,11 +18,11 @@ const groups = [
     ],
   },
   {
-    title: t('Okul', 'School'),
+    title: t('Okul', 'School', 'Ofis', 'Office'),
     links: [
-      { to: '/yonetim/siniflar', label: t('Sınıflar ve cihazlar', 'Rooms and devices'), icon: DOOR },
-      { to: '/yonetim/program', label: t('Ders programı', 'Schedule'), icon: CALENDAR },
-      { to: '/yonetim/sinavlar', label: t('Sınav takvimi', 'Exam calendar'), icon: EXAM },
+      { to: '/yonetim/siniflar', label: t('Sınıflar ve cihazlar', 'Rooms and devices', 'Odalar ve cihazlar'), icon: DOOR },
+      { to: '/yonetim/program', label: t('Ders programı', 'Schedule', 'Toplantı takvimi', 'Meetings'), icon: CALENDAR },
+      { to: '/yonetim/sinavlar', label: t('Sınav takvimi', 'Exam calendar', 'Önemli toplantılar', 'Key meetings'), icon: EXAM },
     ],
   },
   {
