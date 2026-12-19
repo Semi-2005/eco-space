@@ -250,9 +250,35 @@ def close_leftovers() -> None:
         if pids:
             say("  ✓ Önceki denemeden kalan servisler kapatıldı")
             time.sleep(1)
-    for port, what in ((8000, "backend"), (8001, "sayım"), (5173, "panel")):
-        if port_open(port):
-            raise StartError(f"{port} portunu ({what}) başka bir program kullanıyor. O programı kapatıp yeniden deneyin.")
+    # Süreç adından tanınmayan ama yanıtından bizim olduğu anlaşılan servis de kapatılır.
+    for port, what, url, mark in (
+        (8000, "sunucu", f"{BACKEND}/api/health", '"mqtt"'),
+        (8001, "sayım", f"{VISION}/health", '"model"'),
+        (5173, "panel", PANEL, "<title>EcoSpace</title>"),
+    ):
+        if not port_open(port):
+            continue
+        owner = port_owner(port)
+        if owner and mark in (get(url) or ""):
+            subprocess.run(["taskkill", "/F", "/T", "/PID", owner[0]], capture_output=True)
+            if wait_for(lambda: not port_open(port), 10):
+                say(f"  ✓ Açık kalmış eski {what} kapatıldı")
+                continue
+        program = f" ({owner[1]}, PID {owner[0]})" if owner else ""
+        raise StartError(f"{port} portunu başka bir program kullanıyor{program}. Burada {what} çalışmalı; o programı kapatıp yeniden deneyin.")
+
+
+def port_owner(port: int) -> tuple[str, str] | None:
+    """Portu dinleyen sürecin (PID, ad) bilgisi; bulunamazsa None."""
+    if not WINDOWS:
+        return None
+    script = (
+        f"$p = (Get-NetTCPConnection -State Listen -LocalPort {port} | Select-Object -First 1).OwningProcess; "
+        "if ($p) { [string]$p + '|' + (Get-Process -Id $p).ProcessName }"
+    )
+    found = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True).stdout.strip()
+    pid, _, name = found.partition("|")
+    return (pid, name) if pid.isdigit() else None
 
 
 def start_broker() -> None:

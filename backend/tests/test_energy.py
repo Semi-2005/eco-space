@@ -64,10 +64,15 @@ def add_event(room_id, kind, confirmed_at, on_again_at=None):
         db.commit()
 
 
+def yesterday_afternoon():
+    """Dün 15:00 (İstanbul). Olaylar kapanış saatinden önceye düşsün, test günün her saatinde geçsin."""
+    return (utcnow() - timedelta(days=1)).replace(hour=12, minute=0, second=0, microsecond=0)
+
+
 def test_energy_api(client):
     with SessionLocal() as db:
         seed_demo_rooms(db)  # B204: ışık 400 W, klima 2500 W
-    now = utcnow()
+    now = yesterday_afternoon()
     start = now - timedelta(hours=2)
     add_event("B204", "light", start, start + timedelta(hours=1))  # 1 saat, 0.4 kWh
     add_event("B204", "ac", start + timedelta(minutes=30), start + timedelta(minutes=54))  # 0.4 saat, 1 kWh
@@ -94,7 +99,7 @@ def test_energy_api_clips_to_period_and_uses_settings(client):
         seed_demo_rooms(db)
         db.get(Setting, "energy_price_tl_per_kwh").value = 5
         db.commit()
-    now = utcnow()
+    now = yesterday_afternoon()
     add_event("B204", "light", now - timedelta(hours=4), now - timedelta(hours=2))
     body = client.get("/api/energy", params={"from": (now - timedelta(hours=3)).isoformat()}).json()
     b204 = next(r for r in body["rooms"] if r["room_id"] == "B204")
