@@ -1,0 +1,1 @@
+"""YOLO sarmalayıcı (PersonCounter sınıfı)."""

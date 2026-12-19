@@ -1,0 +1,21 @@
+# Gizli değerler
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# IDE
+.idea/
+.DS_Store
+
+# Node
+node_modules/
+dist/
+
+# Yerel veri
+data/*.db
+data/**/*.jpg
+data/**/*.jpeg
+data/**/*.png

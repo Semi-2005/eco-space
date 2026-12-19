@@ -1,0 +1,1 @@
+"""API şemaları (Pydantic)."""

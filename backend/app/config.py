@@ -1,0 +1,1 @@
+""".env okuma / ayarlar."""

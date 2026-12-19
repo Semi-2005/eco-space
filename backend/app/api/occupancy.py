@@ -1,0 +1,1 @@
+"""occupancy API uç noktaları."""

@@ -1,0 +1,1 @@
+"""rooms API uç noktaları."""
