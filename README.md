@@ -4,7 +4,7 @@
 
 EcoSpace sınıfta kaç kişi olduğunu sayar; kimse yoksa ışığı ve klimayı kapatır, ders yaklaşıyorsa sınıfı hava durumuna göre önceden hazırlar. Önlediği tüketimi de kWh, TL ve CO₂ olarak gösterir.
 
-Outliers takımı, CampusHack 2026
+Outliers takımı, CampusHack-2026
 
 ![Sınıflar ekranı: ışığı kapanan sınıfın kartı kararır](docs/images/siniflar.jpg)
 
