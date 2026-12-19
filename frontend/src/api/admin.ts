@@ -45,6 +45,8 @@ export class ApiError extends Error {
 type Detail = string | { errors?: Record<string, string> } | { loc: (string | number)[]; msg: string }[]
 
 function describe(status: number, detail: Detail | undefined): ApiError {
+  // Sunucu kapalıyken yanıtı aradaki vekil (Vite) verir.
+  if (status === 502 || status === 504) return new ApiError(t('Sunucuya bağlanılamıyor.', 'Cannot connect to the server.'), status)
   if (typeof detail === 'string') return new ApiError(serverError(detail), status)
   if (Array.isArray(detail)) {
     // FastAPI doğrulama hatası: alan adıyla birlikte göster.
@@ -89,14 +91,14 @@ export async function login(password: string): Promise<void> {
   sessionStorage.setItem(TOKEN_KEY, result.token)
 }
 
-/** Kayıtlı anahtar hâlâ geçerli mi. */
+/** Kayıtlı anahtar hâlâ geçerli mi. Sunucuya ulaşılamıyorsa geçerli sayılır; sayfa bağlantı hatasını kendi gösterir. */
 export async function checkToken(): Promise<boolean> {
   if (!getToken()) return false
   try {
     await request<void>('/api/auth/check')
     return true
-  } catch {
-    return false
+  } catch (cause) {
+    return !(cause instanceof ApiError && cause.status === 401)
   }
 }
 
