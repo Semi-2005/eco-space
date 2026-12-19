@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoSpace: boş odaya enerji harcatmayan bina zekâsı</title>
+<meta name="description" content="EcoSpace sınıfta kaç kişi olduğunu sayar; kimse yoksa ışığı ve klimayı kapatır, ders yaklaşıyorsa sınıfı önceden hazırlar.">
+<meta name="theme-color" content="#0a2920">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="main.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#icerik">İçeriğe geç</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <!-- Space Grotesk'in "B" harfindeki çıkıntılarla çizilmiş "E" (yazı tipinin kendi E'sinde çıkıntı yok) -->
+  <symbol id="logo-e" viewBox="46 -700 548 700"><path transform="scale(1,-1)" d="M46 0V116H138V584H46V700H588V580H270V413H560V293H270V120H594V0Z"/></symbol>
+</svg>
+
+<header class="bar" data-theme="dark">
+  <a class="logo" href="#acilis" aria-label="EcoSpace, sayfa başı">
+    <span class="mark" aria-hidden="true"><img src="favicon.svg" alt=""></span><span class="word" aria-hidden="true"><i><svg class="logo-e"><use href="#logo-e"/></svg>coSpace</i></span>
+  </a>
+  <button class="menu pill" type="button" aria-expanded="false" aria-controls="nav">Menü</button>
+  <nav id="nav" aria-label="Sayfa bölümleri">
+    <a class="pill" href="#sinif">Dene</a>
+    <a class="pill" href="#nasil">Nasıl çalışıyor</a>
+    <a class="pill" href="#panel">Panel</a>
+    <a class="pill" href="#hesap">Hesapla</a>
+    <a class="pill" href="#fark">Farkımız</a>
+    <a class="pill" href="#gizlilik">Gizlilik</a>
+    <a class="pill" href="#yol">Yol haritası</a>
+  </nav>
+</header>
+
+<main id="icerik">
+
+<section id="acilis" class="hero" data-theme="dark">
+  <div class="wrap">
+    <p class="team" lang="en">Outliers · CampusHack 2026</p>
+    <h1 aria-label="EcoSpace: kampüsten dünyaya"><span class="brand"><svg class="logo-e" aria-hidden="true"><use href="#logo-e"/></svg>coSpace:</span><br>kampüsten dünyaya</h1>
+    <p class="lead">Boş odaya enerji harcatmayan bina zekâsı. Bugün bir kampüste çalışıyor; yarın her okulda, ofiste ve kamu binasında.</p>
+    <p class="status">Bugünkü prototip: gerçek kamera ve Telegram, simüle ışık ve klima.</p>
+  </div>
+</section>
+
+<section id="neden" class="law" data-theme="light">
+  <div class="law-stick">
+    <div class="wrap">
+      <h2 class="statement"><strong>Avrupa’da bina otomasyonu artık zorunluluk.</strong> Sınır 290&nbsp;kW’tan 70&nbsp;kW’a iniyor; çok daha küçük okul, ofis ve kamu binaları kapsama giriyor.</h2>
+
+      <div class="limit" aria-hidden="true">
+        <p class="limit-kw"><span id="kw">70</span> kW</p>
+        <p class="limit-note">Isıtma, havalandırma ve klima gücü bu sınırı aşan konut dışı binalar kontrol sistemiyle donatılmalı.</p>
+      </div>
+
+      <div class="scale">
+        <div class="track" aria-hidden="true"><div class="covered" id="covered"><span>Zorunlu</span></div></div>
+        <dl>
+          <div class="at-290"><dt>290 kW</dt><dd>31 Aralık 2024’ten beri</dd></div>
+          <div class="at-70"><dt>70 kW</dt><dd>31 Aralık 2029’a kadar</dd></div>
+        </dl>
+      </div>
+      <p class="fine">Direktif (AB) 2024/1275. Her iki tarihte de “uygulanabilir olduğunda” koşulu var. <a href="#kaynaklar">Kaynak</a></p>
+    </div>
+  </div>
+</section>
+
+<section id="sinif" class="room" data-theme="lamp" aria-labelledby="sinif-baslik">
+  <div class="room-panel">
+    <div class="wrap room-grid">
+      <div class="room-text">
+        <h2 id="sinif-baslik">Ders bitti, ışık açık kaldı</h2>
+        <p>B204’te 26 kişi var. Sınıfı boşaltın, gerisini EcoSpace yapsın.</p>
+        <button class="action" id="empty" type="button">Sınıfı boşalt</button>
+        <dl class="readout">
+          <div><dt>Saat</dt><dd id="clock">15:20</dd></div>
+          <div><dt>Kişi</dt><dd id="count">26</dd></div>
+          <div><dt>Işık</dt><dd id="light">Açık</dd></div>
+          <div><dt>Klima</dt><dd id="ac">Açık</dd></div>
+        </dl>
+        <p class="outcome" id="outcome" role="status"></p>
+      </div>
+      <svg id="plan" viewBox="0 0 640 460" role="img" aria-label="B204 sınıfının üstten görünüşü: sıralar, oturan kişiler ve kapı">
+        <rect class="floor" x="6" y="6" width="628" height="448" rx="10"/>
+        <rect class="board" x="190" y="20" width="260" height="9" rx="4"/>
+        <g id="desks"></g>
+        <rect class="door" x="560" y="448" width="54" height="12"/>
+        <g id="people"></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="nasil" class="how" data-theme="light">
+  <div class="wrap">
+    <h2>Say, karar ver, kapat</h2>
+    <ol class="steps">
+      <li>
+        <h3>Sayar</h3>
+        <p>Sınıftaki kameradan gelen kare bellekte sayılır ve hemen bırakılır. Prototipte kamera bir telefon.</p>
+        <dl>
+          <div><dt>Ne sıklıkta</dt><dd>2 saniyede bir</dd></div>
+          <div><dt>Geriye kalan</dt><dd>Yalnızca sayı</dd></div>
+        </dl>
+      </li>
+      <li>
+        <h3>Karar verir</h3>
+        <p>Boş sınıfı kapatır, dolu sınıfta klimayı kalabalığa göre ayarlar, dersten önce sınıfı hazırlar.</p>
+        <dl>
+          <div><dt>Neye bakar</dt><dd>Sayı, ders programı, hava tahmini</dd></div>
+          <div><dt>Kamera susarsa</dt><dd>Hiçbir şeyi kapatmaz</dd></div>
+        </dl>
+      </li>
+      <li>
+        <h3>Uygular</h3>
+        <p>Eski binada da işe yarar: cihaza komut gidemiyorsa iş görevliye düşer.</p>
+        <dl>
+          <div><dt>Akıllı cihaz varsa</dt><dd>Doğrudan komut</dd></div>
+          <div><dt>Yoksa</dt><dd>Telegram’dan görev</dd></div>
+        </dl>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="panel" class="app" data-theme="light">
+  <div class="wrap">
+    <h2>Bütün bina tek ekranda</h2>
+    <p class="app-lead">Işığı kapanan sınıf kararır. Tek ayarla okul ofise döner: sınıflar oda, dersler toplantı olur, kurallar aynı kalır.</p>
+    <fieldset class="views" id="views">
+      <legend class="sr">Ekranın hangi hâli gösterilsin?</legend>
+        <label><input type="radio" name="view" value="okul" checked><span>Okul</span></label>
+        <label><input type="radio" name="view" value="ofis"><span>Ofis</span></label>
+        <label><input type="radio" name="view" value="koyu"><span>Koyu tema</span></label>
+        <label><input type="radio" name="view" value="ingilizce"><span lang=en>English</span></label>
+    </fieldset>
+    <figure class="screen">
+      <picture data-view="okul"><source media="(max-width:640px)" srcset="img/okul-telefon.webp" width="780" height="1688"><img src="img/okul.webp" width="2560" height="1260" loading="lazy" alt="Sınıflar ekranı, okul düzeninde: A101 boş ve kararmış, B204 ile B205 dolu ve aydınlık, C302’yi görevli kapatıyor"></picture>
+      <picture data-view="ofis" hidden><source media="(max-width:640px)" srcset="img/ofis-telefon.webp" width="780" height="1688"><img src="img/ofis.webp" width="2560" height="1260" loading="lazy" alt="Aynı ekran ofis düzeninde: sınıf kodları yerine Büyük Salon, Toplantı Salonu, Sunum Odası ve Eğitim Odası yazıyor"></picture>
+      <picture data-view="koyu" hidden><source media="(max-width:640px)" srcset="img/koyu-telefon.webp" width="780" height="1688"><img src="img/koyu.webp" width="2560" height="1260" loading="lazy" alt="Sınıflar ekranı koyu temada: yalnızca ışığı açık sınıflar parlıyor"></picture>
+      <picture data-view="ingilizce" hidden><source media="(max-width:640px)" srcset="img/ingilizce-telefon.webp" width="780" height="1688"><img src="img/ingilizce.webp" width="2560" height="1260" loading="lazy" alt="Sınıflar ekranı İngilizce"></picture>
+      <figcaption class="fine">Uygulamanın gerçek ekranı. İçindeki sayılar demo için üretilmiş örnek veridir.</figcaption>
+    </figure>
+    <dl class="features">
+      <div><dt>Aylık kazanç</dt><dd>Önlenen tüketimi sınıf sınıf kWh, TL ve CO₂ olarak gösterir.</dd></div>
+      <div><dt>Sınava hazır sınıf</dt><dd>Klimayı hava tahminine ve beklenen kişiye göre önceden açar; sınavda daha erken başlar.</dd></div>
+      <div><dt>Boş sınıf bulucu</dt><dd>Öğrenci boş sınıfı panelden ya da Telegram’a /bos yazarak bulur.</dd></div>
+      <div><dt>Haftalık rapor</dt><dd>Yöneticiye Telegram’dan gelir: tasarruf ve en çok boş kalan sınıflar.</dd></div>
+      <div><dt>Değişen kurallar</dt><dd>Bekleme süreleri ve klima kademeleri panelden ayarlanır, hemen uygulanır.</dd></div>
+      <div><dt>Yöneticiye uyarı</dt><dd>Kamera susarsa ya da görev gecikirse Telegram’dan haber gider.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="hesap" class="calc" data-theme="light">
+  <div class="wrap calc-grid">
+    <form id="calc">
+      <h2>Sizin binanızda ne eder?</h2>
+      <p>Dersi 15:20’de biten bir sınıf, bina 18:00’de kapanana kadar açık kalıyor.</p>
+      <label for="rooms">Sınıf sayısı <output id="rooms-out" for="rooms">50</output></label>
+      <input id="rooms" type="range" min="1" max="300" value="50">
+      <fieldset>
+        <legend>Bu, haftada kaç gün yaşanıyor?</legend>
+        <div class="days">
+          <label><input type="radio" name="days" value="1"><span>1</span></label>
+          <label><input type="radio" name="days" value="2" checked><span>2</span></label>
+          <label><input type="radio" name="days" value="3"><span>3</span></label>
+          <label><input type="radio" name="days" value="4"><span>4</span></label>
+          <label><input type="radio" name="days" value="5"><span>5</span></label>
+        </div>
+      </fieldset>
+    </form>
+    <div class="result" aria-live="polite">
+      <p class="result-lead">Bir haftada önlenen</p>
+      <p class="result-main"><span id="r-kwh">704</span> kWh</p>
+      <dl>
+        <div><dt>Elektrik bedeli</dt><dd><span id="r-tl">4.176</span> TL</dd></div>
+        <div><dt>Karbon salımı</dt><dd><span id="r-co2">334</span> kg CO₂</dd></div>
+        <div><dt>30 ders haftasında</dt><dd><span id="r-year">125.271</span> TL</dd></div>
+      </dl>
+      <p class="fine">Bu bir hesaptır, ölçüm değildir. Sınıf başına 400 W ışık, 2.500 W klima, 5,93 TL/kWh (vergisiz) ve 0,474 kg CO₂/kWh alındı. Klima sürekli tam güç çekmediği için sonuç üst sınıra yakındır.</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <p class="evidence"><strong>Kendi tasarrufumuzu henüz ölçmedik; pilotta ölçeceğiz.</strong> Bağımsız araştırmalarda doluluk sensörleri sınıf aydınlatmasında %19 tasarruf sağladı (ABD, 1994). Kişi sayısına göre kontrolün ilkokullardaki potansiyeli, iklime ve binaya göre %12,4’e varıyor (simülasyon, 2021). <a href="#kaynaklar">Kaynaklar</a></p>
+  </div>
+</section>
+
+<section id="fark" class="diff" data-theme="light">
+  <div class="wrap">
+    <h2>Boş mu diye değil, kaç kişi diye bakar</h2>
+    <table>
+      <thead><tr><td></td><th scope="col">Hareket sensörü</th><th scope="col">Takvimli otomasyon</th><th scope="col" class="us">EcoSpace</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Kaç kişi var?</th><td data-l="Hareket sensörü">Bilmez, yalnızca hareket</td><td data-l="Takvimli otomasyon">Bilmez</td><td data-l="EcoSpace" class="us">2 saniyede bir sayar</td></tr>
+        <tr><th scope="row">Klima kalabalığa göre mi?</th><td data-l="Hareket sensörü">Hayır</td><td data-l="Takvimli otomasyon">Hayır, sabit plan</td><td data-l="EcoSpace" class="us">Doluluk yüzdesine göre kademe</td></tr>
+        <tr><th scope="row">Dersten önce hazırlık</th><td data-l="Hareket sensörü">Yok</td><td data-l="Takvimli otomasyon">Takvime göre, sabit süre</td><td data-l="EcoSpace" class="us">Takvim, hava ve beklenen kişiye göre</td></tr>
+        <tr><th scope="row">Akıllı cihaz yoksa</th><td data-l="Hareket sensörü">Çalışmaz</td><td data-l="Takvimli otomasyon">Çalışmaz</td><td data-l="EcoSpace" class="us">Görevliye Telegram görevi</td></tr>
+        <tr><th scope="row">Kararın nedeni</th><td data-l="Hareket sensörü">Görünmez</td><td data-l="Takvimli otomasyon">Plan dosyasında</td><td data-l="EcoSpace" class="us">Her eylem gerekçesiyle kayıtlı</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="gizlilik" class="privacy" data-theme="dark">
+  <div class="wrap privacy-grid">
+    <div>
+      <h2>Görüntü kalmaz, sayı kalır</h2>
+      <p>Yüz tanıma, kimlik tespiti ve takip yok. Kare bellekte sayılır, diske yazılmaz.</p>
+      <p><strong>Ölçtük:</strong> 150 kare (367 MB) gönderdik, diske toplam 9 KB yazıldı. Sayım denemesinde 54 karenin 51’i tam doğruydu; karelerde en fazla 3 kişi vardı, kalabalık sınıfı henüz ölçmedik.</p>
+      <p class="fine">Prototipte kareler telefondan bilgisayara bir Cloudflare tüneliyle gelir; saklanmaz ama ağdan geçer. Hedefimiz sayımı odadaki cihazda yapmak.</p>
+    </div>
+    <figure>
+      <dl class="record">
+        <div><dt>Sınıf</dt><dd>B204</dd></div>
+        <div><dt>Kişi</dt><dd>26</dd></div>
+        <div><dt>Zaman</dt><dd>15:19:58</dd></div>
+      </dl>
+      <figcaption>Bir sayımdan geriye kalan kaydın tamamı</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="nerede" class="where" data-theme="light">
+  <div class="wrap">
+    <h2>Takvimi olan her binaya uyarlanabilir</h2>
+    <dl class="places">
+      <div><dt>Okul ve üniversite</dt><dd>Boş sınıfı kapatma, sınava hazır sınıf</dd><dd class="when">Bugün, prototip</dd></div>
+      <div><dt>Ofis</dt><dd>Boş toplantı odasını kapatma, toplantıya hazır salon</dd><dd class="when">Bugün, prototip</dd></div>
+      <div><dt>Otel ve kongre merkezi</dt><dd>Etkinlikten önce hazır salon</dd><dd class="when">Planlanıyor</dd></div>
+      <div><dt>Kamu binası</dt><dd>Mesai sonrası açık kalan cihaz</dd><dd class="when">Planlanıyor</dd></div>
+      <div><dt>Kütüphane</dt><dd>Boş yeri gösterme, boş katı kapatma</dd><dd class="when">Planlanıyor</dd></div>
+    </dl>
+
+    <h2 class="road-title" id="yol">Prototipten dünyaya dört adım</h2>
+    <ol class="road">
+      <li class="now"><h3>Prototip</h3><p>Dört sınıf. Sayımdan kapatmaya zincir uçtan uca çalışıyor.</p><p class="when">Bugün buradayız</p></li>
+      <li><h3>Pilot</h3><p>Bir bina, dört hafta: iki hafta sistem kapalı, iki hafta açık.</p><p class="when">Hedef: ölçülmüş tasarruf</p></li>
+      <li><h3>Ürün</h3><p>Odada sayım cihazı, gerçek röle ve priz, takvim bağlantıları.</p><p class="when">Hedef: sorunsuz bir dönem</p></li>
+      <li><h3>Dünya</h3><p>Avrupa’daki zorunluluğa uygun raporlar, ofis ve otel takvimleri.</p><p class="when">Hedef: ilk yurt dışı müşteri</p></li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer id="kaynaklar" class="sources" data-theme="light">
+  <div class="wrap sources-grid">
+    <h2>Kaynaklar</h2>
+    <ul>
+      <li>Bina otomasyonu zorunluluğu: <a href="https://build-up.ec.europa.eu/en/resources-and-tools/articles/what-makes-building-smart-technologies-driving-energy-efficiency">Avrupa Komisyonu, BUILD UP</a></li>
+      <li>Sınıf aydınlatmasında %19: <a href="https://www.osti.gov/biblio/6829375">OSTI 6829375</a>, Fort Riley’de 6 aylık saha ölçümü</li>
+      <li>İlkokullarda %12,4’e varan potansiyel: <a href="https://www.osti.gov/biblio/1922056">OSTI 1922056</a>, sonuçlar %1,79 ile %12,41 arasında</li>
+      <li>Elektrik fiyatı: <a href="https://www.epdk.gov.tr/Detay/DownloadDocument?id=pI%2BXZjfJIU0%3D">EPDK tarifesi</a>, 4 Nisan 2026</li>
+      <li>Emisyon katsayısı: <a href="https://enerji.gov.tr//Media/Dizin/EVCED/tr/ÇevreVeİklim/İklimDeğişikliği/EmisyonFaktorleri/2022_Uretim_Tuketim_EF.pdf">Enerji ve Tabii Kaynaklar Bakanlığı</a>, 2022</li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>

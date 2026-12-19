@@ -58,15 +58,17 @@ Yeni kurulumda fiyat ve emisyon için 3 ve 0,44 yer tutucuları durur; ilk iş o
 
 | Özellik | Ne yapar |
 |---|---|
-| Enerji paneli | Önlenen kWh, TL ve CO₂, sınıf sınıf; hesapta kullanılan bütün varsayımlar aynı sayfada |
+| Enerji paneli | Önlenen kWh, TL ve CO₂, sınıf sınıf; hesapta kullanılan bütün varsayımlar aynı sayfada. Ana ekranda bu ayın TL karşılığı |
 | Boş sınıfı kapatma | Işık ve klima için ayrı bekleme süreleri. Kamera susarsa sayı "bilinmiyor" olur ve hiçbir şey kapatılmaz |
 | Kademeli klima | Kademe ve hedef sıcaklık, sınıfın doluluk yüzdesine göre ayarlanır |
 | Ön soğutma ve ısıtma | Klima dersten önce açılır; süre dış sıcaklığa ve beklenen kişi sayısına göre hesaplanır. İptal edilen ders için açılmaz |
 | Sınav modu | Sınavdan önce daha erken ve bir kademe güçlü hazırlık |
 | Telegram botu | Görevliye "Yapıldı" butonlu görev, yöneticiye uyarı, öğrenciye `/bos` ile boş sınıf sorgusu |
+| Haftalık rapor | Yöneticiye Telegram'dan: önlenen tüketim ve en çok boş kalan sınıflar. Günü ve saati panelden seçilir, `/rapor` ile hemen istenir |
 | Boş sınıf bulucu | Şu an boş olan ve seçilen süre boyunca dersi başlamayacak sınıflar |
 | Okul ve ofis | Tek ayarla panelin ve Telegram botunun dili değişir: sınıf ve ders yerine oda ve toplantı, B204 yerine Toplantı Salonu. Kurallar ve ölçümler aynı kalır |
 | Yönetim paneli | Bütün eşikler, sınıflar, dersler ve sınavlar; değişiklik yeniden başlatmadan uygulanır |
+| Dil ve görünüm | Türkçe ve İngilizce, açık ve koyu tema, telefon ve bilgisayar |
 
 ![Ön soğutma planı: klimanın kaçta ve neden açılacağı](docs/images/on-sogutma.jpg)
 
@@ -93,13 +95,21 @@ flowchart LR
 | [`backend/`](backend/README.md) | API, karar motoru, ön soğutma, enerji hesabı, Telegram botu |
 | `simulator/` | MQTT üzerinden çalışan sanal ışık ve klimalar |
 | [`frontend/`](frontend/README.md) | Panel ve telefonun kamera sayfası: React, Vite, TypeScript |
+| `site/` | Tanıtım sitesi; `site/index.html` çift tıklanınca açılır |
 | [`docs/contracts.md`](docs/contracts.md) | Servisler arasındaki arayüz sözleşmeleri |
 
-Üç tasarım kararı:
+## Tasarım kararları
 
-- **Karar motoru saf bir fonksiyon:** durum, ayarlar ve saat girer; eylemler çıkar. Veritabanına ve ağa dokunmadığı için her kural ayrı ayrı test edilir.
-- **Kodda sabit eşik yok:** süreler, kademeler ve enerji varsayımları veritabanında durur, yönetim panelinden değişir.
-- **Cihazlar simüle, protokol gerçek:** gerçek cihaza geçişte yalnızca simülatörün yerine röle ya da akıllı priz köprüsü gelir.
+| Karar | Neden | Kanıt / sonuç |
+|---|---|---|
+| **Yapay zekâ sayar, kararı açık kurallar verir** | Her kapatmanın tek cümlelik bir nedeni olmalı; öğrenen bir model aylarca veri isterdi | Her kapatma gerekçesiyle veritabanına, diğer komutlar sunucu günlüğüne yazılır |
+| **Sistem ışığı kendisi açmaz** | Açma kararı insanda kalsın; sistem yalnızca unutulanı kapatır | Bilinçli tasarım kararı, otomatik testle korunuyor |
+| **Kamera kesilip dönünce bekleme baştan başlar** | Kesinti süresi boş sayılıyor, ışık hemen kapanıyordu | Çalışan sistemde denendi ve düzeltildi |
+| **Bekleme, sınıfın boşaldığı ya da cihazın açıldığı andan sayılır** (hangisi sonraysa) | Uzun süredir boş sınıfta elle açılan ışık birkaç saniyede geri kapanıyordu | Otomatik testle doğrulandı |
+| **Hava tahmini anahtarsız Open-Meteo'dan gelir; servis düşerse son tahmin kullanılır** | Dışarıya yalnızca konum gider; kararların tek dış bağımlılığı sistemi durdurmasın | Otomatik testlerde servis kapalıyken sistem durmadı, eldeki tahminle sürdü; servis açılınca tahmin kendiliğinden yenilendi |
+| **Karar motoru saf bir fonksiyon:** durum, ayarlar ve saat girer, eylemler çıkar | Veritabanına ve ağa dokunmadığı için her kural tek tek doğrulanabilir | Karar, kademe ve ön soğutma için 92 otomatik test |
+| **Kodda sabit eşik yok** | Her binanın süresi, kademesi ve tarifesi farklı | Hepsi veritabanında durur, yönetim panelinden değişir |
+| **Cihazlar simüle, protokol gerçek** | Gerçek cihaza geçerken sistemin geri kalanı değişmesin | Geçişte yalnızca simülatörün yerine röle ya da akıllı priz köprüsü gelir |
 
 ## Kurulum
 

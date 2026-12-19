@@ -164,7 +164,7 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 - [ ] Z-01 · YOLO ince ayarı (Kişi 1): etiketli veri 20. saate kadar hazırsa eğit; `eval/` sonucu daha iyiyse yeni ağırlığa geç
 - [ ] Z-02 · Sınav modu için görevliye sabah görev listesi (Kişi 2)
 - [ ] Z-03 · Sınıf detayında doluluk geçmişi grafiği (Kişi 3)
-- [ ] Z-04 · Tek sayfalık tanıtım sitesi, README içeriğinden (Kişi 3)
+- [ ] Z-04 · Tek sayfalık tanıtım sitesi, README içeriğinden (Kişi 3) — sürüyor (Kişi 3): kalan: yayın
 
 ## Kayıt
 
@@ -234,6 +234,9 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 3
 
+- 2026-12-19 20:09 · K3-11 · README güncellendi: "Tasarım kararları" tablosu (karar, neden, kanıt) eklendi ve kodla karşılaştırıldı (karar motoru testleri 84 değil 92). Haftalık rapor, dil ve tema, tanıtım sitesi satırları eklendi; üç ekran görüntüsü yeni tasarımla yeniden çekildi (örnek veri).
+- 2026-12-19 18:33 · Z-04 · Tanıtım sitesi uygulamanın yeni hâline göre güncellendi (`ui-update`, 9c41139): "Panel" bölümünde okul, ofis, koyu tema ve İngilizce ekran görüntüleri (`site/img/`, örnek veriyle, geçici bir kopyada çekildi), özellik listesi, gizlilik ve doğruluk ölçümleri. 290 kW (2024) solda, 70 kW (2029) sağda. Üstte EcoSpace yazısı var; kaydırınca yerine uygulamanın logosu geliyor. Pilot çağrısı kaldırıldı, sayfa yol haritası ve kaynaklarla bitiyor. Eksik: demo videosu, yönetim paneli görüntüleri
+- 2026-12-19 16:20 · Z-04 · `site/` içinde tek sayfalık tanıtım sitesi: düz HTML, CSS ve JS, backend'e bağlanmaz, `site/index.html` çift tıklanınca açılır. Açılış "kampüsten dünyaya" PDF'inin kapağı; 290 kW → 70 kW geçişi, boşalan sınıf canlandırması ve tasarruf hesaplayıcısı var. Masaüstü ve telefon genişliğinde denendi. PDF'teki %12,4 araştırmada üst sınır (%1,79–%12,41), sitede "%12,4'e varan" yazıyor; sunumda da düzeltilmeli
 - 2026-12-19 10:37 · K3-11, K3-12 · Öne çıkan mesaj artık enerji tasarrufu: README'de "Enerji tasarrufu" bölümü en üste alındı (örnek hesap, resmî fiyat ve emisyon kaynakları, sınırlar), kapak slaydına "Boş sınıfa enerji harcatmaz" ve 7 kWh, 42 TL örneği eklendi. Enerji ekran görüntüsü resmî değerlerle yeniden çekildi
 - 2026-12-19 10:28 · K3-12 · 13 slaytlık sunum hazır (11 slayt + demo çalışmazsa 2 yedek), K1-12 ve K2-16 metinleri konuşma notu olarak içinde; dosya Emir'de, ekip paylaşılan bağlantıdan ya da PDF'ten açacak. Demo adımları, roller, hazırlık listesi ve sorun tablosu `docs/demo-akisi.md` içinde. Akış gerçek backend, MQTT ve simülatörle denendi: ışık 34 sn, klima ve C302 görevi 64 sn sonra. Telefon, tünel ve Telegram bu denemede yoktu (K1-11 ve O-03'te denenmeli)
 - 2026-12-19 10:17 · K2-16 · Kullanıcı istedi, Kişi 3 yaptı. `docs/sunum-karar-motoru.md`: üç slaytın metni, konuşma notları, jüri soruları ve sayıların kaynağı (K3-12 slaytları için hazır, K1-12 ile aynı biçimde). Örnekler gerçek karar motoruna hesaplatıldı. Yer tutucular için resmî kaynak bulundu: 5,93 TL/kWh (EPDK, 4 Nisan 2026, vergisiz) ve 0,474 kg CO₂/kWh (Enerji Bakanlığı, 2022); kod varsayılanları değişmedi, demodan önce panele girilmeli. Bölümü anlatacak Kişi 2 notları okusun
