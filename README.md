@@ -1,6 +1,8 @@
 # EcoSpace
 
-**Sınıfların ışığını ve klimasını içerideki kişi sayısına, ders programına ve hava durumuna göre yöneten sistem.**
+**Boş sınıfa enerji harcatmayan sistem.**
+
+EcoSpace sınıfta kaç kişi olduğunu sayar; kimse yoksa ışığı ve klimayı kapatır, ders yaklaşıyorsa sınıfı hava durumuna göre önceden hazırlar. Önlediği tüketimi de kWh, TL ve CO₂ olarak gösterir.
 
 Outliers takımı, CampusHack 2026
 
@@ -8,10 +10,45 @@ Outliers takımı, CampusHack 2026
 
 ## Sorun
 
-- Boş sınıfta ışık ve klima açık kalıyor; görevli bunu ancak sınıf sınıf dolaşarak fark ediyor.
+- **Boş sınıfta enerji harcanıyor:** ışık ve klima açık kalıyor; görevli bunu ancak sınıf sınıf dolaşarak fark ediyor.
 - Ders ya da sınav başladığında sınıf hâlâ sıcak (ya da soğuk) oluyor.
 - Klima, içeride 3 kişi de olsa 80 kişi de olsa aynı ayarda çalışıyor.
 - Öğrenci boş sınıf ararken zaman kaybediyor.
+
+## Enerji tasarrufu
+
+Örnek: B204'te son ders 15:20'de bitti ve kimse gelmedi. Sistem olmasaydı ışık ve klima, bina 18:00'de kapanana kadar açık kalacaktı.
+
+| | Sistem kapattı | Önlenen süre | Önlenen tüketim |
+|---|---|---|---|
+| Işık, 400 W | 15:30 | 2 sa 30 dk | 1,0 kWh |
+| Klima, 2.500 W | 15:35 | 2 sa 25 dk | 6,0 kWh |
+| **Tek sınıf, tek öğleden sonra** | | | **7 kWh, 42 TL, 3,3 kg CO₂** |
+
+Bir okul kendi rakamını bu örnekten çıkarabilir: 7 kWh × sınıf sayısı × bunun haftada kaç kez yaşandığı.
+
+![Enerji paneli: sınıf sınıf önlenen kWh, TL ve CO₂ (demo için üretilmiş örnek veriyle)](docs/images/enerji.jpg)
+
+- **Ölçülebilir:** sistem kapattığı her cihazı kaydeder; panel bunları sınıf sınıf kWh, TL ve CO₂ olarak toplar.
+- **Eski binada da işe yarar:** akıllı cihaz yoksa görevliye Telegram'dan "kapat" görevi gider. Bu sınıflar tasarruf hesabına katılmaz.
+- **Konfordan kısmaz:** klima, dolu sınıfta kalabalığa göre ayarlanır ve dersten önce açılır. Kamera susarsa hiçbir şey kapatılmaz.
+
+### Nasıl hesaplanıyor
+
+```
+kWh = önlenen süre × cihaz gücü
+TL  = kWh × birim fiyat
+CO₂ = kWh × şebeke emisyon faktörü
+```
+
+Bu bir **hesaptır, ölçüm değildir**; varsayımların hepsi enerji sayfasında sonucun altında yazar ve yönetim panelinden değişir.
+
+- **Birim fiyat, 5,93 TL/kWh:** [EPDK tarifesi](https://www.epdk.gov.tr/Detay/DownloadDocument?id=pI%2BXZjfJIU0%3D), 4 Nisan 2026, kamu ve özel hizmetler, alçak gerilim, günde 30 kWh üstü, vergiler hariç.
+- **Emisyon faktörü, 0,474 kg CO₂/kWh:** [Enerji ve Tabii Kaynaklar Bakanlığı](https://enerji.gov.tr//Media/Dizin/EVCED/tr/ÇevreVeİklim/İklimDeğişikliği/EmisyonFaktorleri/2022_Uretim_Tuketim_EF.pdf), dağıtım hattına bağlı tüketici, 2022 verisi.
+- **Cihaz güçleri ve 18:00** bizim varsayımımız. Klima sürekli tam güç çekmediği için sonuç üst sınıra yakındır.
+- Elle kapatılan cihazlar sayılmaz; dersten önce açılan klimanın harcadığı enerji de düşülmez.
+
+Yeni kurulumda fiyat ve emisyon için 3 ve 0,44 yer tutucuları durur; ilk iş olarak Yönetim → Enerji varsayımları sayfasından yukarıdaki değerleri girin.
 
 ## Nasıl çalışıyor
 
@@ -21,18 +58,16 @@ Outliers takımı, CampusHack 2026
 
 | Özellik | Ne yapar |
 |---|---|
+| Enerji paneli | Önlenen kWh, TL ve CO₂, sınıf sınıf; hesapta kullanılan bütün varsayımlar aynı sayfada |
 | Boş sınıfı kapatma | Işık ve klima için ayrı bekleme süreleri. Kamera susarsa sayı "bilinmiyor" olur ve hiçbir şey kapatılmaz |
 | Kademeli klima | Kademe ve hedef sıcaklık, sınıfın doluluk yüzdesine göre ayarlanır |
 | Ön soğutma ve ısıtma | Klima dersten önce açılır; süre dış sıcaklığa ve beklenen kişi sayısına göre hesaplanır. İptal edilen ders için açılmaz |
 | Sınav modu | Sınavdan önce daha erken ve bir kademe güçlü hazırlık |
 | Telegram botu | Görevliye "Yapıldı" butonlu görev, yöneticiye uyarı, öğrenciye `/bos` ile boş sınıf sorgusu |
 | Boş sınıf bulucu | Şu an boş olan ve seçilen süre boyunca dersi başlamayacak sınıflar |
-| Enerji paneli | Önlenen kWh, TL ve CO₂; hesapta kullanılan bütün varsayımlar aynı sayfada |
 | Yönetim paneli | Bütün eşikler, sınıflar, dersler ve sınavlar; değişiklik yeniden başlatmadan uygulanır |
 
-| Ön soğutma planı | Enerji paneli |
-|---|---|
-| ![Ön soğutma planı](docs/images/on-sogutma.jpg) | ![Enerji paneli (örnek veriyle)](docs/images/enerji.jpg) |
+![Ön soğutma planı: klimanın kaçta ve neden açılacağı](docs/images/on-sogutma.jpg)
 
 Görüntülerdeki veriler demo için üretilmiş örnek verilerdir.
 
@@ -168,18 +203,6 @@ Testler geçici bir veritabanı kullanır; ekran kartı, broker ve internet gere
 - **Ölçtük:** çalışan servise 150 kare (367 MB) gönderildi; servis diske toplam 9 KB yazdı ve yeni dosya oluşmadı. Otomatik test de bunu denetler.
 - **Prototipin sınırı:** tünel açıkken kareler telefondan bilgisayara Cloudflare üzerinden gelir. Saklanmazlar ama ağdan geçerler. Gerçek kurulumda kamera ve sayım aynı yerel ağda olur ya da sayım kamera cihazında yapılır.
 - Hava durumu için dışarıya yalnızca kampüsün konumu gider. Şifre ve bot anahtarı `.env` dosyasındadır, repoya girmez.
-
-## Enerji hesabı
-
-Sistem boş sınıfta bir cihazı kapattığında, o cihazın biri yeniden açana kadar, en geç de bina kapanış saatine (18:00) kadar açık kalacağı varsayılır.
-
-```
-kWh = önlenen süre × cihaz gücü
-TL  = kWh × birim fiyat
-CO₂ = kWh × şebeke emisyon faktörü
-```
-
-Elle kapatılan cihazlar ve IoT'siz sınıflar hesaba katılmaz. Birim fiyat (3 TL/kWh), emisyon faktörü (0,44 kg/kWh) ve cihaz güçleri şu an **yer tutucudur**; yönetim panelinden değiştirilir ve enerji sayfasında açıkça gösterilir.
 
 ## Ölçeklenebilirlik
 
