@@ -2,9 +2,9 @@
 
 **Durum: TASLAK.** Üç kişi de onaylayınca kilitlenir; sonrasında bu dosyayı değiştiren PR için üç kişinin de onayı gerekir.
 
-- [ ] Kişi 1 (vision)
-- [ ] Kişi 2 (backend, simulator)
-- [ ] Kişi 3 (frontend)
+- [x] Kişi 1 (vision)
+- [x] Kişi 2 (backend, simulator)
+- [x] Kişi 3 (frontend)
 
 **(öneri)** ile işaretli maddeler geliştirme planında yoktu, bu taslakta eklendi. Onaylarken özellikle bunlara bakın.
 

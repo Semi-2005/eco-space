@@ -1,10 +1,26 @@
 # EcoSpace — ortak proje notları
 
+## İlerleme takibi (`progress.md`) — her oturumda uygula
+
+Proje üç kişiyle, her biri kendi Claude oturumunda geliştiriliyor. Görev dağılımı ve ilerleme `progress.md` dosyasında tutulur ve tüm oturumlar onu ortak kaynak olarak kullanır.
+
+1. **Oturum başında** `progress.md` dosyasını oku: aktif blok, kapılar, engeller ve çalıştığın kişinin görevleri. Çalıştığın kişiyi (Kişi 1/2/3) `git config user.name` değerini Ekip tablosuyla eşleştirerek bul. Tabloda yoksa kullanıcıya bir kez sor ve tabloya yaz.
+2. **Bir göreve başlarken** satırın sonuna `— sürüyor (Kişi N): <kısa not>` ekle.
+3. **Görev bitince** satırı `[x]` yap, `— sürüyor …` notunu sil ve yerine `— bitti YYYY-MM-DD HH:MM` yaz (saat için `date "+%Y-%m-%d %H:%M"`). Bunu yalnızca görev gerçekten çalışıyorsa yap: kodu çalıştırdın ya da ilgili test geçti. Kısmen bittiyse işaretleme; notu `— sürüyor (Kişi N): kalan: …` olarak güncelle.
+4. **Kendi bölümüne kayıt düş:** `## Kayıt` altında kendi kişinin başlığına, en üste bir satır ekle: `YYYY-MM-DD HH:MM · görev kimliği · ne oldu`.
+5. **Commit:** `progress.md` değişikliğini işi yapan kodla aynı commit'e koy ve commit mesajına görev kimliğini yaz (örn. `K2-06: decision.py bekleme süreleri`).
+6. **Yalnızca kendi satırlarına dokun.** Başka kişinin görevini, kullanıcı açıkça söylemedikçe işaretleme. Böylece üç kişinin aynı dosyayı değiştirmesi git çakışması üretmez. Push etmeden önce `git pull --rebase` yap. `progress.md` içinde çakışma çıkarsa iki tarafın işaretlerini de koru.
+7. **Plan dışı iş** çıkarsa ilgili bloğa, o kişinin sıradaki boş kimliğiyle yeni satır ekle ve sonuna `(yeni)` yaz.
+8. **Başka birini bekliyorsan** `## Engeller` altına kimi, neyi beklediğini yaz. Engel çözülünce satırı sil.
+9. **Kapılar:** Bir bloğun tüm görevleri bitince kapı tablosunda durumu `Hazır, denenecek` yap. `Geçti` yalnızca kullanıcı, üç kişinin birlikte denediğini söyleyince yazılır. Aktif blok satırını da o zaman bir sonraki bloğa geçir.
+10. Kullanıcı ilerlemeyi sorarsa cevabı `progress.md` dosyasından ver. Dosya, son commit'lerle çelişiyorsa bunu söyle.
+
 ## Dizin yapısı
 
 ```
 /
 ├─ CLAUDE.md                 # bu dosya (ortak)
+├─ progress.md               # görev dağılımı ve ilerleme (tüm Claude oturumları günceller)
 ├─ README.md                 # jüri için kapsamlı README (Kişi 3, herkes katkı)
 ├─ .env.example              # gizli değerler için şablon (gerçek .env commit'lenmez)
 ├─ docker-compose.yml        # opsiyonel: mosquitto
