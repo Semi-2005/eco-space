@@ -49,7 +49,7 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 
 **Kişi 2**
 
-- [ ] K2-01 · FastAPI iskeleti, `.env` okuma, SQLite modelleri
+- [x] K2-01 · FastAPI iskeleti, `.env` okuma, SQLite modelleri — bitti 2026-12-19 04:18
 - [ ] K2-02 · Mosquitto'yu `docker-compose` ile çalıştır
 
 **Kişi 3**
@@ -163,5 +163,7 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 - 2026-12-19 03:50 · O-01, K1-01 · `docs/contracts.md` taslağı, `detector.py`, `eval/count_image.py` ve `vision/requirements.txt` eklendi (commit 90bf3a2)
 
 ### Kişi 2
+
+- 2026-12-19 04:18 · K2-01 · FastAPI iskeleti (`GET /api/health`), `.env` okuma, SQLite modelleri (Room, Device, OccupancyReading, Schedule, Setting, Task), UTC saklama; 13 test geçiyor
 
 ### Kişi 3

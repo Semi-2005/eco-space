@@ -1,1 +1,53 @@
-""".env okuma / ayarlar."""
+""".env okuma / ayarlar.
+
+Ayarlar repo kökündeki `.env` dosyasından ve ortam değişkenlerinden okunur;
+ortam değişkeni `.env` değerini ezer. Backend hangi klasörden başlatılırsa
+başlatılsın göreli SQLite yolu repo köküne göre çözülür.
+
+Karar motorunun eşikleri burada DEĞİL, veritabanındaki `settings`
+tablosunda durur; bu dosya yalnızca altyapı ayarlarını tutar.
+"""
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ROOT_DIR = Path(__file__).resolve().parents[2]
+
+_SQLITE_RELATIVE = "sqlite:///./"
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=ROOT_DIR / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    database_url: str = "sqlite:///./data/ecospace.db"
+    secret_key: str = "change-me"
+
+    vision_url: str = "http://localhost:8001"
+
+    mqtt_host: str = "localhost"
+    mqtt_port: int = 1883
+
+    telegram_bot_token: str = ""
+    telegram_chat_id: str = ""
+
+    # Panelin çalıştığı adresler (Vite varsayılanı 5173).
+    cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+
+    @property
+    def resolved_database_url(self) -> str:
+        """Göreli SQLite yolunu repo köküne göre mutlak yola çevirir."""
+        if self.database_url.startswith(_SQLITE_RELATIVE):
+            relative = self.database_url.removeprefix(_SQLITE_RELATIVE)
+            return f"sqlite:///{(ROOT_DIR / relative).as_posix()}"
+        return self.database_url
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
