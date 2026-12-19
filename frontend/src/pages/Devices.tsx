@@ -1,4 +1,7 @@
-import { getDevices, getHealth, getRooms, type Device } from '../api/client'
+import { Link } from 'react-router'
+import { getDevices, getHealth, getRooms, type Device, type Room } from '../api/client'
+import Icon from '../components/Icon'
+import { AIR_CONDITIONER, BULB, FLAME, SNOWFLAKE } from '../components/icons'
 import PageShell from '../components/PageShell'
 import { formatMoment, formatNumber } from '../format'
 import { usePolling } from '../hooks/usePolling'
@@ -11,16 +14,64 @@ function stateText({ kind, state }: Device) {
   if (!state) return 'Bilgi yok'
   if (!state.on) return 'Kapalı'
   if (kind !== 'ac' || typeof state.target_c !== 'number') return 'Açık'
-  return `Açık, ${formatNumber(state.target_c)} °C, kademe ${String(state.tier)}`
+  return `${formatNumber(state.target_c)} °C, kademe ${String(state.tier)}`
+}
+
+/** Açık cihazın rengi kartlardakiyle aynı: ışık sarı, ısıtan klima turuncu, soğutan mavi. */
+function look({ kind, state }: Device, room: Room) {
+  if (kind === 'light') return { icon: BULB, tone: state?.on ? 'light-on' : '' }
+  if (!state?.on) return { icon: AIR_CONDITIONER, tone: '' }
+  if (room.ac_mode === 'ısıtma') return { icon: FLAME, tone: 'heating-on' }
+  if (room.ac_mode === 'soğutma') return { icon: SNOWFLAKE, tone: 'cooling-on' }
+  return { icon: AIR_CONDITIONER, tone: 'ac-on' }
+}
+
+function DeviceRow({ device, room }: { device: Device; room: Room }) {
+  const { icon, tone } = look(device, room)
+  return (
+    <li className={`device-row ${tone}`}>
+      <span className="device-icon">
+        <Icon size={22}>{icon}</Icon>
+      </span>
+      <strong>{device.kind === 'light' ? 'Işık' : 'Klima'}</strong>
+      <span className="device-state">{stateText(device)}</span>
+      <span className="hint">
+        {formatNumber(device.power_w)} W, {device.state_ts ? `son bildirim ${formatMoment(device.state_ts)}` : 'henüz bildirim yok'}
+      </span>
+    </li>
+  )
+}
+
+function RoomDevices({ rooms, devices }: { rooms: Room[]; devices: Device[] }) {
+  if (rooms.length === 0) return <div className="placeholder">IoT'li sınıf yok.</div>
+  return (
+    <ul className="cards device-cards">
+      {rooms.map((room) => (
+        <li key={room.id} className="card">
+          <h2>
+            <Link to={`/siniflar/${encodeURIComponent(room.id)}`}>{room.name}</Link>
+          </h2>
+          <ul className="device-list">
+            {devices
+              .filter((device) => device.room_id === room.id)
+              .sort((a, b) => b.kind.localeCompare(a.kind)) // önce ışık, sonra klima
+              .map((device) => (
+                <DeviceRow key={device.id} device={device} room={room} />
+              ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 export default function Devices() {
   const { data, failed } = usePolling(load, POLL_MS)
   const [devices, rooms, health] = data ?? [[], [], null]
-  const withIot = new Map(rooms.filter((room) => room.has_iot).map((room) => [room.id, room.name]))
-  const rows = devices
-    .filter((device) => withIot.has(device.room_id))
-    .sort((a, b) => a.room_id.localeCompare(b.room_id, 'tr') || b.kind.localeCompare(a.kind)) // önce ışık, sonra klima
+  const withIot = rooms.filter((room) => room.has_iot)
+  const managed = devices.filter((device) => withIot.some((room) => room.id === device.room_id))
+  const running = managed.filter((device) => device.state?.on)
+  const power = running.reduce((sum, device) => sum + device.power_w, 0)
 
   return (
     <PageShell
@@ -38,39 +89,13 @@ export default function Devices() {
         </p>
       )}
       {!data && !failed && <div className="placeholder">Yükleniyor…</div>}
-      {data && (
-        <div className="panel table-wrap">
-          <table className="table">
-            <thead>
-              <tr>
-                <th scope="col">Sınıf</th>
-                <th scope="col">Cihaz</th>
-                <th scope="col">Durum</th>
-                <th scope="col">Güç</th>
-                <th scope="col">Son bildirim</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.length === 0 && (
-                <tr>
-                  <td colSpan={5} className="muted-text">
-                    IoT'li sınıf yok.
-                  </td>
-                </tr>
-              )}
-              {rows.map((device) => (
-                <tr key={device.id}>
-                  <th scope="row">{withIot.get(device.room_id)}</th>
-                  <td>{device.kind === 'light' ? 'Işık' : 'Klima'}</td>
-                  <td className={device.state?.on ? 'on' : undefined}>{stateText(device)}</td>
-                  <td>{formatNumber(device.power_w)} W</td>
-                  <td>{device.state_ts ? formatMoment(device.state_ts) : 'Henüz yok'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      {data && managed.length > 0 && (
+        <p className="device-summary">
+          {managed.length} cihazın <strong>{running.length}</strong> tanesi açık, açık olanların toplam gücü{' '}
+          <strong>{formatNumber(power)} W</strong>.
+        </p>
       )}
+      {data && <RoomDevices rooms={withIot} devices={managed} />}
     </PageShell>
   )
 }

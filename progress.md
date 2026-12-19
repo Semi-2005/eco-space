@@ -127,7 +127,7 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 - [x] K1-15 · Ana ekranda aylık kazanç göstergesi ve arayüzün ortak renk şablonu (yeni) — bitti 2026-12-19 14:01
 - [ ] K1-16 · İngilizce arayüz seçeneği (yeni)
 - [x] K1-17 · Koyu tema seçeneği (yeni) — bitti 2026-12-19 14:17
-- [ ] K1-18 · Genel arayüz iyileştirmeleri (yeni)
+- [x] K1-18 · Genel arayüz iyileştirmeleri (yeni) — bitti 2026-12-19 14:41
 - [x] K1-19 · Sınıf kartlarında ısıtma, soğutma ve ışık efektleri (yeni) — bitti 2026-12-19 14:22
 - [x] K1-20 · Köşede hava durumu, tarih ve saat göstergesi (yeni) — bitti 2026-12-19 14:35
 - [x] K1-12 · Sunumun görüntü işleme ve gizlilik bölümü — bitti 2026-12-19 10:02
@@ -167,6 +167,7 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 1
 
+- 2026-12-19 14:41 · K1-18 · Takımın seçtikleri: sayfa geçişi (`PageTransition.tsx`, menüdeki yöne göre yandan kayma), menülerde seçili öğeye kayan vurgu (`SlidingHighlight.tsx`), menü simgeleri (`Icon.tsx`, `icons.tsx`), Sınıflar sayfasında filtreler (dolu, boş, ışığı açık, kliması açık), Cihazlar sayfası sınıf sınıf kartlar ve toplam açık güç, yönetim menüsü tek satır (adlar kısaldı: "Enerji varsayımları" menüde "Enerji"; sayfa başlıkları aynı). README ve slaytlardaki ekran görüntüleri eski tasarımda, arayüz bitince yeniden çekilmeli
 - 2026-12-19 14:35 · K1-20 · Üst menünün sağında her sayfada hava simgesi ve sıcaklık, tarih, İstanbul saati (`StatusInfo.tsx`). Yeni uç `GET /api/weather`: klimanın kullandığı sıcaklığın aynısı ve gökyüzü (Open-Meteo `weather_code`, `is_day`). Sıcaklık elle girildiyse termometre simgesi çıkıyor. Backend'de 268 test geçiyor
 - 2026-12-19 14:22 · K1-19 · Işık kartın içini, klima çevresini boyuyor: ısıtırken alttan yükselen turuncu, soğuturken üstten inen mavi hava dalgası (parçacıklı hâli denendi, takım sadesini seçti); kartın köşesinde simgeli "Isıtıyor" ya da "Soğutuyor" etiketi var. `GET /api/rooms` yanıtına `ac_mode` eklendi (`engine/precool.py`, `ac_direction`; sözleşmeye yazıldı): ön soğutma eşiklerine, arada hedef sıcaklığa bakıyor. Elle dış sıcaklık 35 yazınca kartlar maviye dönüyor. Backend'de 258 test geçiyor
 - 2026-12-19 14:17 · K1-17 · Üst menüde koyu/açık tema düğmesi (`ThemeToggle.tsx`, `src/theme.ts`). Seçim yapılmadıysa cihazın temasına uyuyor, seçim tarayıcıda hatırlanıyor. Renkler `index.css` başında iki temaya ayrıldı; yeni renk eklerken ikisine de yazılmalı. Işığı açık sınıf koyu temada parlıyor. Bütün sayfalara iki temada, masaüstü ve telefon genişliğinde bakıldı

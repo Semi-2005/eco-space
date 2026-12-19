@@ -1,6 +1,9 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { Room } from '../api/client'
 import { formatMoment, formatNumber } from '../format'
+import Icon from './Icon'
+import { FLAME, SNOWFLAKE } from './icons'
 import LightSwitch from './LightSwitch'
 
 function acText(ac: NonNullable<Room['ac']>) {
@@ -14,21 +17,9 @@ function acText(ac: NonNullable<Room['ac']>) {
 
 type Air = 'heating' | 'cooling'
 
-const AC_MODES: Record<NonNullable<Room['ac_mode']>, { air: Air; label: string }> = {
-  ısıtma: { air: 'heating', label: 'Isıtıyor' },
-  soğutma: { air: 'cooling', label: 'Soğutuyor' },
-}
-
-function AirIcon({ air }: { air: Air }) {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {air === 'heating' ? (
-        <path d="M12 3c.5 3.5 5 5.5 5 10.5a5 5 0 0 1-10 0c0-1.8.8-3 1.8-4 .3 1.5 1 2.3 1.9 2.5C10.5 9 10.5 6 12 3Z" />
-      ) : (
-        <path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9 4l3 3 3-3M9 20l3-3 3 3M3.5 11l4-1-1-4M20.5 13l-4 1 1 4M3.5 13l4 1-1 4M20.5 11l-4-1 1-4" />
-      )}
-    </svg>
-  )
+const AC_MODES: Record<NonNullable<Room['ac_mode']>, { air: Air; label: string; icon: ReactNode }> = {
+  ısıtma: { air: 'heating', label: 'Isıtıyor', icon: FLAME },
+  soğutma: { air: 'cooling', label: 'Soğutuyor', icon: SNOWFLAKE },
 }
 
 function StatusRow({ label, on, text }: { label: string; on?: boolean; text: string }) {
@@ -61,7 +52,7 @@ export default function RoomCard({ room }: { room: Room }) {
         {!room.has_iot && <span className="badge">IoT yok</span>}
         {mode && (
           <span className="air-badge">
-            <AirIcon air={mode.air} />
+            <Icon size={16}>{mode.icon}</Icon>
             {mode.label}
           </span>
         )}

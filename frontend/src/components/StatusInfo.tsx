@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { getWeather, type Weather } from '../api/client'
 import { formatClock, formatDate, formatNumber, formatShortDate } from '../format'
 import { usePolling } from '../hooks/usePolling'
+import Icon from './Icon'
 
 const WEATHER_POLL_MS = 10_000
 
@@ -36,14 +37,6 @@ const CONDITIONS: Record<NonNullable<Weather['condition']>, { label: string; ico
 const THERMOMETER = <path d="M14 14.5V5a2 2 0 1 0-4 0v9.5a4 4 0 1 0 4 0ZM12 9v8" />
 const CALENDAR = <path d="M4 6.5h16V20H4ZM4 10.5h16M8 4v4M16 4v4" />
 const CLOCK = <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7.5V12l3 2" />
-
-function Icon({ className = '', children }: { className?: string; children: ReactNode }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {children}
-    </svg>
-  )
-}
 
 function WeatherNow() {
   const { data } = usePolling(getWeather, WEATHER_POLL_MS)

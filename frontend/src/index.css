@@ -86,16 +86,42 @@ a {
 }
 
 .nav {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
 }
 
 .nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   padding: 0.4rem 0.75rem;
   border-radius: 0.5rem;
   color: var(--muted);
   text-decoration: none;
+  transition: color 0.25s;
+}
+
+/* Seçili öğenin arkasındaki vurgu (SlidingHighlight.tsx); öğeler üstünde durur. */
+.highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 0.5rem;
+  background: var(--accent-soft);
+  transition:
+    transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1),
+    width 0.32s cubic-bezier(0.2, 0.7, 0.2, 1),
+    height 0.32s;
+}
+
+.highlight ~ * {
+  position: relative;
+}
+
+.topbar .highlight {
+  background: rgb(255 255 255 / 0.1);
 }
 
 .nav a:hover {
@@ -104,8 +130,6 @@ a {
 
 .nav a.active {
   color: var(--accent);
-  background: var(--accent-soft);
-  font-weight: 600;
 }
 
 /* Üst menü koyu zeminde: seçili sayfa sarı yazılır. */
@@ -118,7 +142,6 @@ a {
 }
 
 .topbar .nav a.active {
-  background: rgb(255 255 255 / 0.1);
   color: var(--lamp);
 }
 
@@ -216,6 +239,157 @@ a {
   max-width: 72rem;
   margin: 0 auto;
   padding: 1.5rem 1.25rem;
+  overflow-x: clip; /* sayfa yandan gelirken kaydırma çubuğu çıkmasın */
+}
+
+/* Sayfa geçişi (PageTransition.tsx): menüdeki yöne göre yandan gelir. */
+.page.from-right {
+  animation: page-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.page.from-left {
+  --page-from: -2rem;
+  animation: page-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--page-from, 2rem));
+  }
+}
+
+.filters {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.filters .highlight {
+  border-radius: 2rem;
+  background: var(--brand);
+}
+
+.filters button {
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 2rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition:
+    color 0.25s,
+    border-color 0.25s;
+}
+
+.filters button:hover {
+  border-color: var(--accent);
+}
+
+.filters button span {
+  margin-left: 0.15rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.filters [aria-pressed='true'] {
+  border-color: transparent;
+  background: none;
+  color: var(--on-brand);
+}
+
+.filters [aria-pressed='true'] span {
+  color: var(--lamp);
+}
+
+/* Cihazlar */
+.device-summary {
+  margin: 0 0 1rem;
+}
+
+.card h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.card h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.card h2 a:hover {
+  text-decoration: underline;
+}
+
+.device-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.device-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0 0.75rem;
+  align-items: center;
+  padding: 0.7rem 0;
+}
+
+.device-row + .device-row {
+  border-top: 1px solid var(--border);
+}
+
+.device-row .hint {
+  grid-column: 2 / -1;
+}
+
+.cards.device-cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+}
+
+.device-icon {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--muted);
+}
+
+.device-state {
+  color: var(--muted);
+  text-align: right;
+}
+
+.light-on .device-icon {
+  background: var(--lamp);
+  color: #17211d;
+}
+
+.heating-on .device-icon {
+  background: #c24e00;
+  color: #ffffff;
+}
+
+.cooling-on .device-icon {
+  background: #0b69b0;
+  color: #ffffff;
+}
+
+.ac-on .device-icon {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.device-row[class*='-on'] .device-state {
+  color: var(--text);
+  font-weight: 600;
 }
 
 .muted {
@@ -448,6 +622,14 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .page {
+    animation: none !important;
+  }
+
+  .highlight {
+    transition: none;
+  }
+
   .air::before {
     animation: none;
     opacity: 1;
@@ -895,10 +1077,21 @@ fieldset.panel legend + * {
   border-bottom: 1px solid var(--border);
 }
 
+.subnav-row {
+  flex-wrap: nowrap;
+}
+
+/* Dar ekranda menü yana kayar, çıkış düğmesi yerinde kalır. */
 .subnav-row .subnav {
+  flex: 1;
+  flex-wrap: nowrap;
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
 }
 
 /* relative: tablodaki gizli başlıklar kaydırma alanının dışına taşıp sayfayı genişletmesin. */

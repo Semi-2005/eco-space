@@ -1,17 +1,22 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { checkToken, getToken, LOGOUT_EVENT, logout } from '../../api/admin'
+import PageTransition from '../../components/PageTransition'
+import SlidingHighlight from '../../components/SlidingHighlight'
 import Login from './Login'
 
+// Menü tek satıra sığsın diye adlar kısa; sayfa başlıkları uzun hâliyle durur.
 const links = [
   { to: '/yonetim', label: 'Kurallar' },
-  { to: '/yonetim/siniflar', label: 'Sınıflar ve cihazlar' },
-  { to: '/yonetim/program', label: 'Ders programı' },
-  { to: '/yonetim/sinavlar', label: 'Sınav takvimi' },
+  { to: '/yonetim/siniflar', label: 'Sınıf ve cihaz' },
+  { to: '/yonetim/program', label: 'Program' },
+  { to: '/yonetim/sinavlar', label: 'Sınavlar' },
   { to: '/yonetim/on-sogutma', label: 'Ön soğutma' },
-  { to: '/yonetim/enerji', label: 'Enerji varsayımları' },
-  { to: '/yonetim/rapor', label: 'Haftalık rapor' },
+  { to: '/yonetim/enerji', label: 'Enerji' },
+  { to: '/yonetim/rapor', label: 'Rapor' },
 ]
+
+const order = links.map(({ to }) => to)
 
 type Auth = 'checking' | 'in' | 'out'
 
@@ -39,6 +44,7 @@ export default function AdminLayout() {
     <>
       <div className="subnav-row">
         <nav className="nav subnav" aria-label="Yönetim menüsü">
+          <SlidingHighlight />
           {links.map(({ to, label }) => (
             <NavLink key={to} to={to} end={to === '/yonetim'}>
               {label}
@@ -49,7 +55,9 @@ export default function AdminLayout() {
           Çıkış
         </button>
       </div>
-      <Outlet />
+      <PageTransition order={order}>
+        <Outlet />
+      </PageTransition>
     </>
   )
 }
