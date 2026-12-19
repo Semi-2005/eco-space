@@ -97,12 +97,7 @@ export default function RoomDetail() {
       {!room && !failed && <div className="placeholder">{t('Yükleniyor…', 'Loading…')}</div>}
       {room && (
         <div className="room-detail">
-          <div>
-            <RoomCard room={room} />
-            <p className="after-form">
-              <Link to={`/kamera?sinif=${encodeURIComponent(room.id)}`}>{t('Bu sınıfı telefonla say', 'Count this room with a phone')}</Link>
-            </p>
-          </div>
+          <RoomCard room={room} linked={false} />
           {data && (
             <div>
               <section className="panel">

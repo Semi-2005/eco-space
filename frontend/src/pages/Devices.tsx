@@ -1,5 +1,5 @@
-import { Link } from 'react-router'
 import { getDevices, getHealth, getRooms, type Device, type Room } from '../api/client'
+import CardLink from '../components/CardLink'
 import Icon from '../components/Icon'
 import { AIR_CONDITIONER, BULB, FLAME, SNOWFLAKE } from '../components/icons'
 import PageShell from '../components/PageShell'
@@ -48,9 +48,9 @@ function RoomDevices({ rooms, devices }: { rooms: Room[]; devices: Device[] }) {
   return (
     <ul className="cards device-cards">
       {rooms.map((room) => (
-        <li key={room.id} className="card">
+        <li key={room.id} className="card clickable">
           <h2>
-            <Link to={`/siniflar/${encodeURIComponent(room.id)}`}>{room.name}</Link>
+            <CardLink to={`/siniflar/${encodeURIComponent(room.id)}`}>{room.name}</CardLink>
           </h2>
           <ul className="device-list">
             {devices

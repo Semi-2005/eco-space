@@ -181,7 +181,7 @@ a {
   }
 }
 
-@media (max-width: 30rem) {
+@media (max-width: 40rem) {
   .topbar {
     column-gap: 0.25rem;
     padding-inline: 0.875rem;
@@ -298,7 +298,9 @@ a {
   cursor: pointer;
   transition:
     color 0.25s,
-    border-color 0.25s;
+    border-color 0.25s,
+    background-color 0.15s,
+    transform 0.15s;
 }
 
 .filters button:hover {
@@ -329,15 +331,6 @@ a {
 .card h2 {
   margin: 0 0 0.5rem;
   font-size: 1.125rem;
-}
-
-.card h2 a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.card h2 a:hover {
-  text-decoration: underline;
 }
 
 .device-list {
@@ -494,7 +487,9 @@ a {
   color: var(--text);
   transition:
     background-color 0.6s,
-    color 0.6s;
+    color 0.6s,
+    transform 0.18s,
+    border-color 0.18s;
 }
 
 .room.lit {
@@ -636,7 +631,138 @@ a {
   }
 }
 
+/*
+ * Tıklanabilirlik: tıklanan her şey imleci değiştirir, üstüne gelince canlanır, basınca çöker.
+ * Dokunmatik ekranda üstüne gelme yoktur; efekt takılı kalmasın diye orada yalnızca basma çalışır.
+ */
+.clickable {
+  position: relative;
+  transition:
+    transform 0.18s,
+    border-color 0.18s;
+}
+
+.card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.card-link svg {
+  color: var(--accent);
+  transition: transform 0.18s;
+}
+
+.card-link::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: 0.5rem;
+}
+
+.card-link:focus-visible {
+  outline: none;
+}
+
+.card-link:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Karttaki düğmeler kartı kaplayan bağlantının üstünde. */
+.clickable .button {
+  position: relative;
+  z-index: 2;
+}
+
+.clickable:active:not(:has(.button:active)) {
+  transform: scale(0.985);
+}
+
+.button,
+.icon-button {
+  transition:
+    transform 0.15s,
+    background-color 0.15s,
+    filter 0.15s;
+}
+
+.button:not(:disabled):active,
+.icon-button:active,
+.filters button:active {
+  transform: scale(0.96);
+}
+
+select:not(:disabled),
+input[type='checkbox']:not(:disabled),
+.field.checkbox {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .clickable:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+  }
+
+  .room.heating.clickable:hover,
+  .room.cooling.clickable:hover {
+    border-color: rgb(var(--air));
+  }
+
+  .clickable:hover .card-link svg {
+    transform: translateX(4px);
+  }
+
+  .button:not(:disabled):hover {
+    filter: brightness(1.2);
+    transform: translateY(-1px);
+  }
+
+  .button.secondary:not(:disabled):hover {
+    background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+    filter: none;
+  }
+
+  .button.danger:not(:disabled):hover {
+    background: color-mix(in srgb, var(--error) 16%, var(--surface));
+  }
+
+  .button:not(:disabled):active {
+    transform: scale(0.96);
+  }
+
+  .nav a:not(.active):hover {
+    background: color-mix(in srgb, currentColor 9%, transparent);
+  }
+
+  .filters button[aria-pressed='false']:hover {
+    background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  }
+
+  :root select:not(:disabled):hover,
+  :root input:not(:disabled, [aria-invalid='true']):hover {
+    border-color: var(--accent);
+  }
+
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .clickable,
+  .clickable:hover,
+  .button,
+  .button:hover,
+  .card-link svg {
+    transform: none !important;
+    transition: none;
+  }
+
   .page {
     animation: none !important;
   }
@@ -744,15 +870,6 @@ a {
 .room h2 {
   margin: 0;
   font-size: 1.125rem;
-}
-
-.room h2 a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.room h2 a:hover {
-  text-decoration: underline;
 }
 
 .badge {
@@ -1077,6 +1194,7 @@ fieldset.panel legend + * {
 
 .inline-field {
   display: flex;
+  white-space: nowrap;
   align-items: center;
   gap: 0.5rem;
 }

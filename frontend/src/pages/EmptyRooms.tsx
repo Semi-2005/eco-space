@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { getUpcomingLessons, type Lesson, type Room } from '../api/client'
+import CardLink from '../components/CardLink'
 import PageShell from '../components/PageShell'
 import { formatClock, formatDate, formatDuration } from '../format'
 import { usePolling } from '../hooks/usePolling'
@@ -39,8 +40,10 @@ function RoomList({ items, now }: { items: FreeRoom[]; now: number }) {
   return (
     <ul className="cards">
       {items.map((item) => (
-        <li key={item.room.id} className="card">
-          <h3>{item.room.name}</h3>
+        <li key={item.room.id} className="card clickable">
+          <h3>
+            <CardLink to={`/siniflar/${encodeURIComponent(item.room.id)}`}>{item.room.name}</CardLink>
+          </h3>
           <p>{untilText(item, now)}</p>
           <p className="muted-text">{t(`${item.room.capacity} kişilik`, `Seats ${item.room.capacity}`)}</p>
         </li>

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router'
 import type { Room } from '../api/client'
 import { formatMoment, formatNumber } from '../format'
+import CardLink from './CardLink'
 import Icon from './Icon'
 import { FLAME, SNOWFLAKE } from './icons'
 import LightSwitch from './LightSwitch'
@@ -35,20 +35,20 @@ function StatusRow({ label, on, text }: { label: string; on?: boolean; text: str
 /**
  * Sınıfın kendisi gibi görünür: ışık açıkken aydınlık ve tavan lambası yanık, kapalıyken
  * karanlık. Çalışan klima havasını da gösterir: ısıtırken yükselen sıcak, soğuturken inen soğuk dalga.
- * Hepsi yazıyla da yazar.
+ * Hepsi yazıyla da yazar. `linked`: tıklanınca sınıf detayını açar (detay sayfasının kendisinde kapalı).
  */
-export default function RoomCard({ room }: { room: Room }) {
+export default function RoomCard({ room, linked = true }: { room: Room; linked?: boolean }) {
   const { count, capacity, light, ac } = room
   const known = count !== null
   const lighting = light ? (light.on ? 'lit' : 'dark') : ''
   const mode = room.ac_mode && AC_MODES[room.ac_mode]
 
   return (
-    <article className={`room ${lighting} ${mode ? mode.air : ''}`}>
+    <article className={`room ${lighting} ${mode ? mode.air : ''} ${linked ? 'clickable' : ''}`}>
       {mode && <span className="air" aria-hidden="true" />}
       <header className="card-head">
         <h2>
-          <Link to={`/siniflar/${encodeURIComponent(room.id)}`}>{room.name}</Link>
+          {linked ? <CardLink to={`/siniflar/${encodeURIComponent(room.id)}`}>{room.name}</CardLink> : room.name}
         </h2>
         {!room.has_iot && <span className="badge">{t('IoT yok', 'No IoT')}</span>}
         {mode && (
