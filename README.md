@@ -143,6 +143,8 @@ Windows'ta `.venv/bin/` yerine `.venv\Scripts\` yazın.
 
 ## Çalıştırma
 
+**Windows'ta tek adım:** `demo-baslat.cmd` dosyasına çift tıklayın. Bütün servisleri ve telefon tünelini açar, demo verisini kurar, çökeni yeniden başlatır; **var olan sınıf ve ders verisini siler** (ayrıntı: [docs/demo-akisi.md](docs/demo-akisi.md)). Elle başlatmak için:
+
 Her biri ayrı terminalde, sırayla:
 
 ```bash

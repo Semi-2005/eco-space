@@ -134,6 +134,7 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 - [x] K1-22 · Ofise geçince ders adları toplantı, sınıf kodları oda adı olur; okula dönünce geri gelir (yeni) — bitti 2026-12-19 17:02
 - [x] K1-23 · Yeni arayüzle uçtan uca deneme ve bulunan hatanın düzeltilmesi (yeni) — bitti 2026-12-19 17:36
 - [x] K1-24 · Sahnedeki demoyu 1,5 dakikaya indir, kalan özelliklerin slayt ve sitedeki yerini belirle (yeni) — bitti 2026-12-19 18:06
+- [x] K1-25 · Demoyu çift tıklayarak açan başlatıcı (yeni) — bitti 2026-12-19 19:19
 - [x] K1-12 · Sunumun görüntü işleme ve gizlilik bölümü — bitti 2026-12-19 10:02
 
 **Kişi 2**
@@ -171,6 +172,7 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 1
 
+- 2026-12-19 19:19 · K1-25 · `demo-baslat.cmd` (`demo_baslat.py`): Docker'ı, bütün servisleri ve tüneli açar, demoyu başa alır, çökeni yeniden başlatır, pencere kapanınca hepsini kapatır; `b` başa al, `y` telefonsuz yedek. Denendi: Docker kapalıyken açılış, sayım ve backend'i öldürme, telefonsuz yedek (ışık 17, klima 32, görev 36 sn), pencereyi kapatma. Panel 50 sn'de hazır; Cloudflare adresi 1–3 dakikada açılıyor, QR o zaman gösteriliyor. Bilgisayar yeniden başlatıldıktan sonra ve gerçek telefonla denenmedi
 - 2026-12-19 18:42 · K1-24 · Yeni sürelerle gerçek telefon, tünel ve Telegram'la ikinci deneme: B204 sıfıra indikten sonra ışık 16, klima 30, görev Telegram'da 37 sn; "Yapıldı" 3 sn sonra. Sayım başından görevin kapanmasına 52 sn, kare hatası yok
 - 2026-12-19 18:29 · K1-24 · Görevli görevi klimadan 5–6 sn sonra geliyor (önce 15 sn'ydi): demo beklemeleri 15/30/35 sn, demo bilgisayarının `.env` dosyasında `DECISION_INTERVAL_SEC=1`. Ayrı kopyada dört kez ölçüldü
 - 2026-12-19 18:24 · K1-24 · Kısa akış gerçek telefon, tünel ve Telegram'la denendi: B204 sıfıra indikten sonra ışık 17, klima 32, C302 görevi 47 sn'de geldi, "Yapıldı" 5 sn sonra kapattı; 39 karenin hepsi ulaştı. Görev Telegram'a 1 sn içinde gitti, beklenen süre bizim 45 sn ayarımız

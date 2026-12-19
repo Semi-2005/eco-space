@@ -24,6 +24,7 @@ Proje üç kişiyle, her biri kendi Claude oturumunda geliştiriliyor. Görev da
 ├─ README.md                 # jüri için kapsamlı README (Kişi 3, herkes katkı)
 ├─ .env.example              # gizli değerler için şablon (gerçek .env commit'lenmez)
 ├─ docker-compose.yml        # opsiyonel: mosquitto
+├─ demo-baslat.cmd           # sunum: çift tıklayınca her şeyi açar (demo_baslat.py)
 ├─ mosquitto/config/         # Kişi 2 — broker yapılandırması (mosquitto.conf)
 ├─ vision/                   # Kişi 1 — kamera karesi → kişi sayısı
 │  ├─ app/main.py            # FastAPI :8001, POST /frame
