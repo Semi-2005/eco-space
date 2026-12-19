@@ -13,7 +13,7 @@ Projenin görev dağılımı ve ilerlemesi burada tutulur; tek doğru kaynak bu 
 |---|---|---|---|
 | Kişi 1 | Görüntü işleme, Telegram botu | `vision/`, `backend/app/services/telegram_bot.py` | YigithanErken16 |
 | Kişi 2 | Backend ve IoT | `backend/`, `simulator/`, `docker-compose.yml` | _(doldurun)_ |
-| Kişi 3 | Arayüz ve sunum | `frontend/`, `site/`, `README.md`, `docs/` | _(doldurun)_ |
+| Kişi 3 | Arayüz ve sunum | `frontend/`, `site/`, `README.md`, `docs/` | Emir Ozer |
 
 ## Kapılar
 
@@ -54,7 +54,7 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 
 **Kişi 3**
 
-- [ ] K3-01 · Vite + React + TypeScript iskeleti ve boş sayfa kabukları
+- [x] K3-01 · Vite + React + TypeScript iskeleti ve boş sayfa kabukları — bitti 2026-12-19 04:24
 
 ### Saat 2–8 · Yürüyen iskelet
 
@@ -170,3 +170,5 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 - 2026-12-19 04:18 · K2-01 · FastAPI iskeleti (`GET /api/health`), `.env` okuma, SQLite modelleri (Room, Device, OccupancyReading, Schedule, Setting, Task), UTC saklama; 13 test geçiyor
 
 ### Kişi 3
+
+- 2026-12-19 04:24 · K3-01 · `frontend/` iskeleti kuruldu (Vite, React, TypeScript, react-router). Panel, yönetim ve kamera sayfalarının kabukları hazır; derleme ve lint temiz, tüm adresler tarayıcıda açılıyor
