@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet } from 'react-router'
+import ThemeToggle from './ThemeToggle'
 
 const links = [
   { to: '/', label: 'Sınıflar' },
@@ -23,6 +24,7 @@ export default function AppLayout() {
             </NavLink>
           ))}
         </nav>
+        <ThemeToggle />
       </header>
       <main className="content">
         <Outlet />
