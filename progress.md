@@ -11,7 +11,7 @@ Projenin görev dağılımı ve ilerlemesi burada tutulur; tek doğru kaynak bu 
 
 | Kişi | Alan | Klasörler | Git kullanıcı adı |
 |---|---|---|---|
-| Kişi 1 | Görüntü işleme, Telegram botu | `vision/`, `backend/app/services/telegram_bot.py` | _(doldurun)_ |
+| Kişi 1 | Görüntü işleme, Telegram botu | `vision/`, `backend/app/services/telegram_bot.py` | YigithanErken16 |
 | Kişi 2 | Backend ve IoT | `backend/`, `simulator/`, `docker-compose.yml` | _(doldurun)_ |
 | Kişi 3 | Arayüz ve sunum | `frontend/`, `site/`, `README.md`, `docs/` | _(doldurun)_ |
 
@@ -40,12 +40,12 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 
 **Ortak**
 
-- [x] O-01 · Arayüz sözleşmelerini yaz ve üç kişi onaylasın — sürüyor: taslak `docs/contracts.md` içinde, üç onay bekleniyor
+- [x] O-01 · Arayüz sözleşmelerini yaz ve üç kişi onaylasın — bitti 2026-12-19 04:05
 - [x] O-02 · Demo sınıflarını seç: dört sınıf, biri IoT'siz
 
 **Kişi 1**
 
-- [ ] K1-01 · YOLO nano'yu RTX 4060'ta CUDA ile çalıştır, örnek bir karede kişi say — sürüyor: `vision/app/detector.py` ve `vision/eval/count_image.py` yazıldı, GPU'da çalıştığı henüz kaydedilmedi
+- [x] K1-01 · YOLO nano'yu RTX 4060'ta CUDA ile çalıştır, örnek bir karede kişi say — bitti 2026-12-19 04:11
 
 **Kişi 2**
 
@@ -159,6 +159,7 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 1
 
+- 2026-12-19 04:11 · K1-01 · YOLO26n RTX 4060'ta `cuda:0` ile çalışıyor, kare başına yaklaşık 47 ms. Örnek karede 4/4, salon fotoğrafında 3/3 kişi doğru sayıldı
 - 2026-12-19 03:50 · O-01, K1-01 · `docs/contracts.md` taslağı, `detector.py`, `eval/count_image.py` ve `vision/requirements.txt` eklendi (commit 90bf3a2)
 
 ### Kişi 2

@@ -1,6 +1,6 @@
 # Arayüz sözleşmeleri
 
-**Durum: TASLAK.** Üç kişi de onaylayınca kilitlenir; sonrasında bu dosyayı değiştiren PR için üç kişinin de onayı gerekir.
+**Durum: ONAYLANDI (2026-12-19).** Sözleşme kilitli; bu dosyayı değiştiren PR için üç kişinin de onayı gerekir.
 
 - [x] Kişi 1 (vision)
 - [x] Kişi 2 (backend, simulator)
