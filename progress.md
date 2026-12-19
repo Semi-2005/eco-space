@@ -3,7 +3,7 @@
 Projenin görev dağılımı ve ilerlemesi burada tutulur; tek doğru kaynak bu dosyadır. Claude oturumları bu dosyayı `CLAUDE.md` içindeki "İlerleme takibi" kurallarına göre okur ve günceller.
 
 - **Saat 0 (hackathon başlangıcı):** _(doldurun, örn. 2027-01-10 10:00)_
-- **Aktif blok:** Saat 20–34 · Akıllı özellikler
+- **Aktif blok:** Saat 34–42 · Sağlamlaştırma
 
 İşaretler: `[ ]` yapılacak · `[x]` bitti · satır sonunda `— sürüyor (Kişi N): …` üzerinde çalışılıyor.
 
@@ -24,7 +24,7 @@ Bir kapı yalnızca üç kişi zinciri birlikte denedikten sonra "Geçti" olur.
 | 2 | Herkes kendi servisini çalıştırıyor, sözleşmeler `docs/contracts.md` içinde ve onaylı | Geçti |
 | 8 | Telefonun önünden çekilince simüle ışık kapanıyor ve dashboard'da görünüyor | Geçti |
 | 20 | Panelden değiştirilen bir eşik yeniden başlatmadan karara yansıyor, karar motoru testleri geçiyor | Geçti |
-| 34 | Ön soğutma hava tahminine göre hesaplanıyor; IoT'siz sınıf için Telegram görevi gelip "Yapıldı" ile kapanıyor | Hazır, denenecek |
+| 34 | Ön soğutma hava tahminine göre hesaplanıyor; IoT'siz sınıf için Telegram görevi gelip "Yapıldı" ile kapanıyor | Geçti |
 | 42 | Kod donar; bundan sonra yalnızca hata düzeltilir | Bekliyor |
 | 48 | Demo senaryosu üç kez sorunsuz oynatıldı, yedek video hazır | Bekliyor |
 
@@ -160,6 +160,7 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 1
 
+- 2026-12-19 09:04 · Kapı 34 · Denendi ve geçti: yarın 10:00'daki A101 dersi için Open-Meteo tahminiyle (12,7 °C) klima açılışı 09:45 hesaplandı. C302 telefonla boş görününce 30 sn sonra görevliye görev gitti, "Yapıldı" ile 6 sn'de kapandı. Süreler varsayılana döndü
 - 2026-12-19 08:53 · K1-08 · Bota `/bos` (ya da "boş sınıf var mı") yazan herkes boş sınıfları görüyor, süre butonla seçiliyor; kural K3-07 ile aynı (`backend/app/services/empty_rooms.py`). Yöneticiye (`TELEGRAM_ADMIN_CHAT_ID`) kamera susunca, geri gelince ve görev gecikince uyarı; süreler Kurallar sayfasından (`alert_camera_min`, `alert_task_min`). Backend'de 211 test geçiyor, sorgu ve üç uyarı gerçek telefonda denendi
 - 2026-12-19 08:09 · K1-10 · Çalışan vision servisine 150 kare (367 MB) gönderildi; süreç toplam 9 KB yazdı, proje ve geçici klasörlerde bize ait yeni dosya yok. Veritabanında yalnızca sınıf, sayı ve zaman var, git'te görüntü yok. Not: tünel açıkken kareler Cloudflare üzerinden geçiyor (saklanmıyor ama cihaz dışına çıkıyor), sunumda doğru anlatılmalı
 - 2026-12-19 08:09 · K1-09 · Sayı bayatlayınca "bilinmiyor" oluyor ve kapatma yapılmıyordu; kamera geri dönünce ise kapalı kaldığı süre boş sayılıp ışık hemen kapanıyordu. Düzeltildi (`backend/app/services/state.py`): kesintiden sonra bekleme baştan başlıyor. Çalışan sistemde denendi, backend'de 155 test geçiyor. Test verileri için `backend/tests/helpers.py` eklendi
