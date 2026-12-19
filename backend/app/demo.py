@@ -47,8 +47,8 @@ HISTORY_DAYS = 30  # ana ekrandaki "bu ay" ve "bu hafta" rakamları birbirinden 
 CLOSING = time(18)
 
 # Sahnede dakikalarca beklenmesin diye kısa süreler; panelden değiştirilebilir.
-# 15, 30 ve 45 saniye: ışık, klima ve görev sırayla gelsin, anlatan her birini gösterebilsin.
-DEMO_SETTINGS = {"light_off_after_min": 0.25, "ac_off_after_min": 0.5, "task_after_min": 0.75}
+# 15, 30 ve 35 saniye: ışık, klima ve görev sırayla gelsin, görev klimadan hemen sonra.
+DEMO_SETTINGS = {"light_off_after_min": 0.25, "ac_off_after_min": 0.5, "task_after_min": 0.58}
 # Takımın panelden girdiği gerçek değerler (birim fiyat, emisyon), uyarı süreleri ve rapor zamanı korunur.
 KEPT_SETTINGS = ("energy_", "alert_", "report_")
 
@@ -323,7 +323,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     with SessionLocal() as db:
         added = reset_demo(db, utcnow(), "office" if args.ofis else "school")
     print(f"Demo sıfırlandı ({'ofis' if args.ofis else 'okul'}): {', '.join(f'{count} {name}' for name, count in added.items())}.")
-    print("Bekleme süreleri: ışık 15 sn, klima 30 sn, görevli görevi 45 sn.")
+    print("Bekleme süreleri: ışık 15 sn, klima 30 sn, görevli görevi 35 sn.")
     # paho, komutlar onaylanıp bağlantı düzgün kapandıktan sonra da "not connected" hatası yazıyor.
     logging.getLogger("paho.mqtt.client").setLevel(logging.CRITICAL)
     settings = get_settings()

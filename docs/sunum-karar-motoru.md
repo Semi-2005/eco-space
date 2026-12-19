@@ -107,7 +107,7 @@ Karar, kademe ve ön soğutma kuralları için 84 otomatik test var, hepsi geçi
 
 | Sayı | Nereden |
 |---|---|
-| 10 dk, 15 dk, kademeler | `backend/app/settings_catalog.py` varsayılanları. `python -m app.demo` bekleme sürelerini 15, 30 ve 45 saniyeye indirir |
+| 10 dk, 15 dk, kademeler | `backend/app/settings_catalog.py` varsayılanları. `python -m app.demo` bekleme sürelerini 15, 30 ve 35 saniyeye indirir |
 | 30/40 kişi → kademe 3, 23 °C | `tiers.py`: %75 doluluk; 3. kademe %67'den başlar |
 | 10 + 20 + 9 = 39 dk, × 1,5 = 58,5 dk | `plan_precool(32 °C, 72 kişi, kapasite 80, sınav)`. Sıcaklık eki: 24 °C'nin üstündeki 8 derece, 2 derecede 5 dk |
 | 1,0 ve 6,0 kWh, toplam 7,0 | `energy.py`: 2 sa 30 dk × 0,4 kW ve 2 sa 25 dk × 2,5 kW. Güçler demo değeri, ölçülmedi |

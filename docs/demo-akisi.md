@@ -1,6 +1,6 @@
 # Demo akışı
 
-Sunumda "Şimdi canlı gösterelim" slaytı açıkken yapılır, **yaklaşık 1,5 dakika** sürer. Canlıda tek bir hikâye anlatılır:
+Sunumda "Şimdi canlı gösterelim" slaytı açıkken yapılır, **1,5 dakikadan kısa** sürer. Canlıda tek bir hikâye anlatılır:
 
 > Kamera sayar → herkes çıkar → ışık ve klima kendiliğinden kapanır → akıllı cihazı olmayan sınıf için görevliye mesaj gider → tek tıkla aynı sistem ofis olur.
 
@@ -19,7 +19,7 @@ Kalan özellikler demoyu uzatmasın diye slaytta ya da sitede gösterilir: [Canl
 Komutlar repo kökündeki `.venv` ile verildi. Windows'ta `../.venv/bin/python` yerine `..\.venv\Scripts\python` yazın.
 
 1. Demo bilgisayarında gereksiz her şeyi kapatın: oyun, müzik, fazla tarayıcı sekmesi, ikinci bir sayım servisi. Bellek dolunca sayım durur.
-2. `.env` içinde `ADMIN_PASSWORD`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (Semi), `TELEGRAM_ADMIN_CHAT_ID` (Yiğit) dolu olsun. Bot anahtarı yalnızca demo bilgisayarında bulunsun; iki bilgisayar aynı anda kullanamaz.
+2. `.env` içinde `ADMIN_PASSWORD`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (Semi), `TELEGRAM_ADMIN_CHAT_ID` (Yiğit) dolu, `DECISION_INTERVAL_SEC=1` yazılı olsun (yoksa kapatmalar 5 saniyeye kadar gecikir). Bot anahtarı yalnızca demo bilgisayarında bulunsun; iki bilgisayar aynı anda kullanamaz.
 3. Servisleri [README](../README.md#çalıştırma) sırasıyla başlatın: broker, backend, simülatör, vision, arayüz. `http://localhost:8001/health` adresi `ok` demiyorsa vision'ı yeniden başlatın. Sonra `vision/tunnel.py` ile tüneli açın.
 4. Panelde Yönetim'e giriş yapın. Enerji varsayımları sayfasına fiyat **5,93**, emisyon **0,474** girin (bir kez yeter, sıfırlama silmez).
 5. Tarayıcıda iki sekme hazır dursun: **Sınıflar** ve **Yönetim → Kurallar**. Tema ve dil seçili, "Kullanım yeri" **Okul** olsun.
@@ -36,7 +36,7 @@ cd backend && ../.venv/bin/python -m app.demo --sahne
 
 Yaklaşık 35 saniye sonra panel şöyle görünmeli: A101 karanlık, B204 ve B205 aydınlık, B204'te "?", C302'de 14 kişi.
 
-Bekleme süreleri sahne için kısalır: ışık 15, klima 30, görev 45 saniye (normalde 10, 15 ve 15 dakika). Üçü sırayla gelir, her birini göstermeye vakit kalır. B204 boşalınca C302 de kendiliğinden boşalır, sahnede komut yazılmaz.
+Bekleme süreleri sahne için kısalır: ışık 15, klima 30, görev 35 saniye (normalde 10, 15 ve 15 dakika). Görev klimadan yaklaşık 5 saniye sonra gelir. B204 boşalınca C302 de kendiliğinden boşalır, sahnede komut yazılmaz.
 
 ## Sahnede
 
@@ -45,12 +45,12 @@ Bekleme süreleri sahne için kısalır: ışık 15, klima 30, görev 45 saniye 
 | 0:00 | **Emir** telefonu Semi ile Yiğit'e tutar, "Sayımı başlat"a basar | B204'te **2** yazar | "Bu telefon şu an sınıf kamerası. Panele görüntü değil, yalnızca sayı geliyor." |
 | 0:15 | **Semi** kadrajdan çıkar, **Emir** telefonu boş duvara çevirir | 5 saniye içinde **0** | "Ders bitti, herkes çıktı, ışık ve klima açık kaldı. Normalde 10 dakika bekler; sahne için 15 saniyeye indirdik." |
 | 0:36 | Kimse bir şeye dokunmaz | **B204 kararır** | "Kimse düğmeye basmadı." |
-| 0:51 | | B204'ün **kliması kapanır** | "Ardından klima. Kamera susarsa sistem tahmin yürütmüyor, hiçbir şeyi kapatmıyor." |
-| 1:06 | **Semi** telefonunu jüriye tutar, görevi okur, "Yapıldı"ya basar | Telegram'da C302 görevi, sonra ✅ | "Her sınıfta akıllı cihaz yok. Orada aynı karar görevliye mesaj oluyor." |
-| 1:20 | **Yiğit** Kurallar sekmesinde **Ofis**'e basar, üst menüden Odalar'a geçer | B204 → Toplantı Salonu, dersler → toplantı | "Bu yalnızca okul için değil: tek tıkla aynı sistem ofiste." |
-| 1:30 | Slaytlara dönülür | Kapanış slaytı | |
+| 0:50 | | B204'ün **kliması kapanır** | "Ardından klima. Kamera susarsa sistem tahmin yürütmüyor, hiçbir şeyi kapatmıyor." |
+| 0:56 | **Semi** telefonunu jüriye tutar, görevi okur, "Yapıldı"ya basar | Telegram'da C302 görevi, sonra ✅ | "Her sınıfta akıllı cihaz yok. Orada aynı karar görevliye mesaj oluyor." |
+| 1:10 | **Yiğit** Kurallar sekmesinde **Ofis**'e basar, üst menüden Odalar'a geçer | B204 → Toplantı Salonu, dersler → toplantı | "Bu yalnızca okul için değil: tek tıkla aynı sistem ofiste." |
+| 1:20 | Slaytlara dönülür | Kapanış slaytı | |
 
-Ölçülen süreler, kadraj boşaldıktan sonra: sayı 5, ışık 21, klima 36, görev 51 saniye (2026-12-19, ayrı bir kopyada, gerçek sayım servisine fotoğraf göndererek). Telefonun ağ gecikmesi birkaç saniye ekleyebilir.
+Ölçülen süreler, B204 sıfıra indikten sonra: ışık 15, klima 30, görev 36 saniye (2026-12-19, ayrı bir kopyada dört deneme; görev her seferinde klimadan 5–6 saniye sonra geldi). Kadraj boşalınca sayının sıfıra inmesi yaklaşık 5 saniye sürer. Gerçek telefon, tünel ve Telegram'la denemede: ışık 16, klima 30, görev 37 saniye.
 
 Prova bitince Yönetim → Kurallar'dan **Okul**'a dönün ya da `--sahne` komutunu yeniden çalıştırın; o da okula döndürür.
 
