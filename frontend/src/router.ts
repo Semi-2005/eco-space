@@ -4,6 +4,7 @@ import AdminLayout from './pages/Admin/AdminLayout'
 import AdminEnergy from './pages/Admin/Energy'
 import AdminExams from './pages/Admin/Exams'
 import AdminPrecool from './pages/Admin/Precool'
+import AdminReport from './pages/Admin/Report'
 import AdminRooms from './pages/Admin/Rooms'
 import AdminRules from './pages/Admin/Rules'
 import AdminSchedule from './pages/Admin/Schedule'
@@ -35,6 +36,7 @@ export const router = createBrowserRouter([
           { path: 'sinavlar', Component: AdminExams },
           { path: 'on-sogutma', Component: AdminPrecool },
           { path: 'enerji', Component: AdminEnergy },
+          { path: 'rapor', Component: AdminReport },
         ],
       },
       { path: '*', Component: NotFound },

@@ -1,7 +1,8 @@
-"""Telegram botu (K1-07, K1-08).
+"""Telegram botu (K1-07, K1-08, K1-14).
 
 - Görevliye görev gönderir, "Yapıldı" butonuyla kapatır.
 - Yöneticiye uyarı gönderir: kamera kesildi, görev gecikti (süreler ayarlardan).
+- Yöneticiye haftalık enerji raporu gönderir; yönetici `/rapor` yazınca da (`app.services.report`).
 - Yazan herkese boş sınıfları söyler: `/bos` ya da "boş sınıf var mı".
 
 Görevleri karar döngüsü açar (`app.services.control`). Bot açık görevleri
@@ -24,10 +25,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.db import SessionLocal, utcnow
-from app.models import Room, Task
+from app.models import Room, Setting, Task
 from app.services.empty_rooms import ISTANBUL, FreeRoom, duration_text, find_empty_rooms, until_text
+from app.services.report import last_due, report_period, report_text
 from app.services.state import load_settings, room_occupancy
 from app.services.tasks import complete_task, open_tasks
+from app.services.wording import Say, wording
 
 logger = logging.getLogger("uvicorn.error")
 logging.getLogger("httpx2").setLevel(logging.WARNING)  # INFO düzeyinde token'lı adresi yazar
@@ -36,6 +39,9 @@ POLL_TIMEOUT_SEC = 25
 DONE_PREFIX = "done:"
 FREE_PREFIX = "free:"
 DEFAULT_FREE_MIN = 60
+REPORT_CHECK_SEC = 30
+# Son otomatik raporun gittiği an; panelde ayar değildir, yeniden başlayınca ikinci kez gitmesin diye saklanır.
+REPORT_SENT_KEY = "telegram_report_sent_at"
 FREE_DURATIONS = (30, 60, 120, 180)  # paneldeki boş sınıf bulucuyla aynı seçenekler
 
 
@@ -56,8 +62,8 @@ def _done_text(text: str, done_at: datetime | None) -> str:
     return f"✅ Yapıldı{at}\n{text}"
 
 
-def _room_lines(rooms: list[FreeRoom], now: datetime) -> str:
-    return "\n".join(f"• {room.name} ({room.capacity} kişilik): {until_text(room, now)}" for room in rooms)
+def _room_lines(rooms: list[FreeRoom], now: datetime, say: Say) -> str:
+    return "\n".join(f"• {room.name} ({room.capacity} kişilik): {until_text(room, now, say)}" for room in rooms)
 
 
 class TelegramBot:
@@ -94,17 +100,30 @@ class TelegramBot:
         if not self._admin_chat_id:
             logger.warning("TELEGRAM_ADMIN_CHAT_ID boş: yöneticiye uyarı gönderilmeyecek")
         try:
-            try:
-                await self._call("setMyCommands", commands=[{"command": "bos", "description": "Şu an boş sınıflar"}])
-            except TelegramError as exc:
-                logger.info("Telegram komut menüsü ayarlanamadı: %s", exc)
+            await self._set_menu()
             await asyncio.gather(
                 self._forever("görev gönderimi", self.sync_tasks, self._interval_sec),
                 self._forever("mesaj alma", self.poll_updates, 0),
                 self._forever("yönetici uyarısı", self.check_alerts, self._interval_sec),
+                self._forever("haftalık rapor", self.check_report, REPORT_CHECK_SEC),
             )
         finally:
             await self._client.aclose()
+
+    async def _set_menu(self) -> None:
+        """Komut menüsü: `/rapor` yalnızca yöneticinin sohbetinde görünür.
+
+        Menü yalnızca açılışta yazılır; kullanım yeri sonradan değişebildiği için metni ikisine de uyar.
+        """
+        commands = [{"command": "bos", "description": "Şu an nereler boş"}]
+        try:
+            await self._call("setMyCommands", commands=commands)
+            if self._admin_chat_id:
+                commands = [*commands, {"command": "rapor", "description": "Son 7 günün enerji raporu"}]
+                scope = {"type": "chat", "chat_id": self._admin_chat_id}
+                await self._call("setMyCommands", commands=commands, scope=scope)
+        except TelegramError as exc:
+            logger.info("Telegram komut menüsü ayarlanamadı: %s", exc)
 
     async def _forever(self, name: str, step, pause_sec: float) -> None:
         last_error: str | None = None
@@ -228,7 +247,7 @@ class TelegramBot:
                     silent = duration_text((now - occupancy.count_ts).total_seconds() / 60)
                     text = (
                         f"⚠️ {room.name}: kameradan {silent} süredir sayı gelmiyor. "
-                        "Kişi sayısı bilinmediği için bu sınıfta otomatik kapatma yapılmıyor."
+                        f"Kişi sayısı bilinmediği için bu {wording(settings)('sınıfta', 'odada')} otomatik kapatma yapılmıyor."
                     )
                     alerts.append((text, self._silent_cameras, room.id, True))
 
@@ -239,6 +258,39 @@ class TelegramBot:
                     text = f"⚠️ Görev {late} süredir yapılmadı:\n{task.message}"
                     alerts.append((text, self._late_tasks, task.id, True))
         return alerts
+
+    # --- Haftalık rapor ---
+
+    async def check_report(self) -> None:
+        """Günü ve saati gelince raporu yöneticiye bir kez gönderir."""
+        if not self._admin_chat_id:
+            return
+        now = utcnow()
+        if await asyncio.to_thread(self._report_due, now):
+            await self.send_report(include_today=False)
+            await asyncio.to_thread(self._save_report_sent, now)
+            logger.info("Haftalık rapor yöneticiye gönderildi")
+
+    def _report_due(self, now: datetime) -> bool:
+        with self._session_factory() as db:
+            settings = load_settings(db)
+            due = last_due(settings, now)
+            sent = settings.get(REPORT_SENT_KEY)
+            return due is not None and (sent is None or datetime.fromisoformat(sent) < due)
+
+    def _save_report_sent(self, now: datetime) -> None:
+        with self._session_factory() as db:
+            db.merge(Setting(key=REPORT_SENT_KEY, value=now.isoformat(), description="Son haftalık raporun gittiği an"))
+            db.commit()
+
+    async def send_report(self, include_today: bool = True) -> None:
+        text = await asyncio.to_thread(self._report_text, include_today)
+        await self._call("sendMessage", chat_id=self._admin_chat_id, text=text)
+
+    def _report_text(self, include_today: bool) -> str:
+        now = utcnow()
+        with self._session_factory() as db:
+            return report_text(db, load_settings(db), *report_period(now, include_today), now)
 
     # --- Gelen mesajlar ve butonlar ---
 
@@ -264,22 +316,38 @@ class TelegramBot:
         command, _, argument = text.partition(" ")
         command = command.split("@")[0]  # grupta komut "/bos@bot_adi" biçiminde gelir
         if command == "/start":
-            await self._call("sendMessage", chat_id=chat_id, text=self._welcome(chat_id))
+            await self._call("sendMessage", chat_id=chat_id, text=self._welcome(chat_id, await self._say()))
         elif command == "/bos":
             need_min = int(argument) if argument.isdecimal() and len(argument) <= 4 else DEFAULT_FREE_MIN
             await self._send_empty_rooms(chat_id, need_min)
+        elif command == "/rapor":
+            if self._admin_chat_id and str(chat_id) == self._admin_chat_id:
+                await self.send_report()
+            else:
+                await self._call("sendMessage", chat_id=chat_id, text="Raporu yalnızca yönetici görebilir.")
         elif message["chat"].get("type", "private") == "private" and text:
             if "boş" in text or "bos" in text:
                 await self._send_empty_rooms(chat_id, DEFAULT_FREE_MIN)
             else:
-                await self._call("sendMessage", chat_id=chat_id, text="Şu an boş sınıfları görmek için /bos yazın.")
+                await self._call("sendMessage", chat_id=chat_id, text=self._prompt(await self._say()))
 
-    def _welcome(self, chat_id: int) -> str:
-        lines = ["Merhaba! Şu an boş sınıfları görmek için /bos yazın."]
+    async def _say(self) -> Say:
+        def load() -> Say:
+            with self._session_factory() as db:
+                return wording(load_settings(db))
+
+        return await asyncio.to_thread(load)
+
+    @staticmethod
+    def _prompt(say: Say) -> str:
+        return say("Şu an boş sınıfları görmek için /bos yazın.", "Şu an boş odaları görmek için /bos yazın.")
+
+    def _welcome(self, chat_id: int, say: Say) -> str:
+        lines = [f"Merhaba! {self._prompt(say)}"]
         if str(chat_id) == self._chat_id:
-            lines.append("Boş kalan sınıfların görevleri bu sohbete gelecek.")
+            lines.append(f"Boş kalan {say('sınıfların', 'odaların')} görevleri bu sohbete gelecek.")
         if str(chat_id) == self._admin_chat_id:
-            lines.append("Yönetici uyarıları bu sohbete gelecek.")
+            lines.append("Yönetici uyarıları ve haftalık rapor bu sohbete gelecek. Raporu şimdi görmek için /rapor yazın.")
         if str(chat_id) not in (self._chat_id, self._admin_chat_id):
             lines.append(
                 f"\nBu sohbetin numarası: {chat_id}\n"
@@ -298,10 +366,12 @@ class TelegramBot:
         now = utcnow()
         with self._session_factory() as db:
             empty, unknown = find_empty_rooms(db, now, need_min)
-        parts = [f"Şu an boş sınıflar (en az {duration_text(need_min)}) · {now.astimezone(ISTANBUL):%H:%M}"]
-        parts.append(_room_lines(empty, now) if empty else "Bu süre boyunca boş kalacak sınıf yok.")
+            say = wording(load_settings(db))
+        parts = [f"Şu an boş {say('sınıflar', 'odalar')} (en az {duration_text(need_min)}) · {now.astimezone(ISTANBUL):%H:%M}"]
+        parts.append(_room_lines(empty, now, say) if empty else f"Bu süre boyunca boş kalacak {say('sınıf', 'oda')} yok.")
         if unknown:
-            parts.append(f"Dersi yok ama içeride biri olabilir (kişi sayısı bilinmiyor):\n{_room_lines(unknown, now)}")
+            title = f"{say('Dersi', 'Toplantısı')} yok ama içeride biri olabilir (kişi sayısı bilinmiyor):"
+            parts.append(f"{title}\n{_room_lines(unknown, now, say)}")
         return "\n\n".join(parts)
 
     @staticmethod

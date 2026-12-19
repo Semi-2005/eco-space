@@ -1,4 +1,4 @@
-"""Hava durumu (K2-11): Open-Meteo saatlik sıcaklık tahmini, bellekte önbellekli.
+"""Hava durumu (K2-11): Open-Meteo saatlik sıcaklık ve gökyüzü tahmini, bellekte önbellekli.
 
 Open-Meteo ücretsizdir ve API anahtarı istemez. İstekte yalnızca kampüsün
 konumu (`.env`: `WEATHER_LATITUDE`, `WEATHER_LONGITUDE`) gider.
@@ -12,9 +12,9 @@ alınan tahmin kullanılmaya devam eder; hiç tahmin yoksa sıcaklık "bilinmiyo
 import logging
 import threading
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Any, Literal
 
 import httpx2
 
@@ -25,15 +25,48 @@ logger = logging.getLogger("uvicorn.error")
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 
 
+Condition = Literal["clear", "partly", "cloudy", "fog", "rain", "snow", "storm"]
+
+
+@dataclass(frozen=True)
+class Sky:
+    """Panelde gösterilen gökyüzü; kararlara girmez."""
+
+    condition: Condition
+    is_day: bool
+
+
+def condition_from_code(code: int) -> Condition:
+    """Open-Meteo'nun WMO hava kodunu paneldeki simgelere indirger."""
+    if code <= 1:
+        return "clear"
+    if code == 2:
+        return "partly"
+    if code in (45, 48):
+        return "fog"
+    if code in (71, 73, 75, 77, 85, 86):
+        return "snow"
+    if code >= 95:
+        return "storm"
+    return "rain" if code >= 51 else "cloudy"
+
+
+def _hour(when: datetime) -> datetime:
+    return when.astimezone(UTC).replace(minute=0, second=0, microsecond=0)
+
+
 @dataclass(frozen=True)
 class Forecast:
     hourly_c: dict[datetime, float]  # saat başı (UTC) → °C
     fetched_at: datetime
+    hourly_sky: dict[datetime, Sky] = field(default_factory=dict)
 
     def temperature_at(self, when: datetime) -> float | None:
         """`when` anının içinde bulunduğu saatin tahmini; tahmin aralığı dışındaysa None."""
-        hour = when.astimezone(UTC).replace(minute=0, second=0, microsecond=0)
-        return self.hourly_c.get(hour)
+        return self.hourly_c.get(_hour(when))
+
+    def sky_at(self, when: datetime) -> Sky | None:
+        return self.hourly_sky.get(_hour(when))
 
 
 def parse_forecast(data: dict[str, Any], fetched_at: datetime) -> Forecast:
@@ -46,7 +79,12 @@ def parse_forecast(data: dict[str, Any], fetched_at: datetime) -> Forecast:
         temps[datetime.fromisoformat(time_text).replace(tzinfo=UTC)] = float(value)
     if not temps:
         raise ValueError("tahminde sıcaklık yok")
-    return Forecast(hourly_c=temps, fetched_at=fetched_at)
+    sky: dict[datetime, Sky] = {}
+    # Gökyüzü eksikse tahmin yine geçerlidir: kararlar yalnızca sıcaklığı kullanır.
+    for time_text, code, is_day in zip(hourly["time"], hourly.get("weather_code") or [], hourly.get("is_day") or []):
+        if code is not None:
+            sky[datetime.fromisoformat(time_text).replace(tzinfo=UTC)] = Sky(condition_from_code(int(code)), bool(is_day))
+    return Forecast(hourly_c=temps, fetched_at=fetched_at, hourly_sky=sky)
 
 
 def fetch_open_meteo(latitude: float, longitude: float, timeout_sec: float = 5.0) -> dict[str, Any]:
@@ -55,7 +93,7 @@ def fetch_open_meteo(latitude: float, longitude: float, timeout_sec: float = 5.0
         params={
             "latitude": latitude,
             "longitude": longitude,
-            "hourly": "temperature_2m",
+            "hourly": "temperature_2m,weather_code,is_day",
             "timezone": "UTC",
             "past_days": 1,
             "forecast_days": 3,
@@ -111,3 +149,7 @@ class WeatherService:
     def temperature_at(self, when: datetime) -> float | None:
         forecast = self.forecast()
         return forecast.temperature_at(when) if forecast else None
+
+    def sky_at(self, when: datetime) -> Sky | None:
+        forecast = self.forecast()
+        return forecast.sky_at(when) if forecast else None

@@ -39,7 +39,7 @@ Slaytta az yazı durur, asıl anlatım konuşma notundadır. Sayıların kaynağ
 
 > Yazın sınava girdiğinizde sınıf hâlâ sıcaksa klima geç açılmış demektir. Biz ne kadar erken açılacağını hesaplıyoruz. 10 dakika temel süre var. Dışarısı 24 derecenin üstüne çıktıkça süre uzuyor, beklenen kişi sayısı arttıkça da uzuyor. Sınavsa bir buçukla çarpıyoruz. Bu örnekte klima sınavdan yaklaşık bir saat önce açılıyor. Hava tahmini internetten, kişi sayısı ders programından geliyor. Ders iptal edilirse klima hiç açılmıyor. Kışın aynı hesap ısıtma için çalışıyor.
 
-**Demoda göster (20 sn):** Yönetim → Ön soğutma. "Elle dış sıcaklık" alanına 35 yazıp kaydedin; üstteki planda A101 sınavının süresi uzar ve dökümü değişir. Sonra alanı boşaltıp yeniden kaydedin.
+**Canlı demoda yok:** demo kısa kalsın diye yalnızca bu slaytta anlatılıyor. Jüri görmek isterse: Yönetim → Ön soğutma, "Elle dış sıcaklık" alanına 35 yazıp kaydedin; A101 sınavının süresi uzar. Sonra alanı boşaltıp yeniden kaydedin.
 
 ## Slayt 3 · Tasarrufu varsayımlarıyla birlikte gösteriyoruz
 
@@ -98,7 +98,7 @@ Karar, kademe ve ön soğutma kuralları için 84 otomatik test var, hepsi geçi
 
 ## Söylemeyin
 
-- "Bir haftada 256 kWh tasarruf ettik": Enerji sayfasındaki 7 günlük geçmiş demo için üretildi
+- "Bir haftada 256 kWh tasarruf ettik": Enerji sayfasındaki ve ana ekrandaki geçmiş demo için üretildi
 - "Yapay zekâ karar veriyor": yapay zekâ sayıyor, kararı kurallar veriyor
 - "Tasarrufu ölçtük": hesapladık
 - "Sınavda klima her zaman bir kademe güçlü çalışır": kalabalık sınıf zaten en üst kademedeyse değişmez
@@ -107,7 +107,7 @@ Karar, kademe ve ön soğutma kuralları için 84 otomatik test var, hepsi geçi
 
 | Sayı | Nereden |
 |---|---|
-| 10 dk, 15 dk, kademeler | `backend/app/settings_catalog.py` varsayılanları. `python -m app.demo` bekleme sürelerini 30 sn ve 1 dk'ya indirir |
+| 10 dk, 15 dk, kademeler | `backend/app/settings_catalog.py` varsayılanları. `python -m app.demo` bekleme sürelerini 15, 30 ve 35 saniyeye indirir |
 | 30/40 kişi → kademe 3, 23 °C | `tiers.py`: %75 doluluk; 3. kademe %67'den başlar |
 | 10 + 20 + 9 = 39 dk, × 1,5 = 58,5 dk | `plan_precool(32 °C, 72 kişi, kapasite 80, sınav)`. Sıcaklık eki: 24 °C'nin üstündeki 8 derece, 2 derecede 5 dk |
 | 1,0 ve 6,0 kWh, toplam 7,0 | `energy.py`: 2 sa 30 dk × 0,4 kW ve 2 sa 25 dk × 2,5 kW. Güçler demo değeri, ölçülmedi |

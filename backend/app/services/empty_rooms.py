@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Room, Schedule
 from app.services.state import load_settings, room_occupancy
+from app.services.wording import Say
 
 ISTANBUL = timezone(timedelta(hours=3))  # Türkiye 2016'dan beri yaz saati uygulamıyor
 LOOKAHEAD = timedelta(hours=24)
@@ -38,11 +39,11 @@ def duration_text(minutes: float) -> str:
     return f"{hours} sa {rest} dk" if rest else f"{hours} sa"
 
 
-def until_text(room: FreeRoom, now: datetime) -> str:
+def until_text(room: FreeRoom, now: datetime, say: Say) -> str:
     start = room.next_starts_at
     if start is None or start.astimezone(ISTANBUL).date() != now.astimezone(ISTANBUL).date():
-        return "bugün başka dersi yok"
-    return f"sıradaki ders {start.astimezone(ISTANBUL):%H:%M}, {duration_text(room.free_min)} var"
+        return say("bugün başka dersi yok", "bugün başka toplantısı yok")
+    return f"sıradaki {say('ders', 'toplantı')} {start.astimezone(ISTANBUL):%H:%M}, {duration_text(room.free_min)} var"
 
 
 def find_empty_rooms(db: Session, now: datetime, need_min: float) -> tuple[list[FreeRoom], list[FreeRoom]]:

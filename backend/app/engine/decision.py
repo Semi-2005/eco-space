@@ -64,6 +64,7 @@ class RoomState:
     last_task_at: datetime | None = None  # sınıfa verilen son görevin zamanı
     lesson: Lesson | None = None  # şu anki ya da sıradaki ders
     outside_c: float | None = None  # dersin başladığı saat için dış sıcaklık; bilinmiyorsa None
+    name: str | None = None  # görev metnindeki ad; verilmezse sınıf kodu
 
 
 @dataclass(frozen=True)
@@ -141,7 +142,7 @@ def _staff_task(state: RoomState, settings: dict[str, Any], now: datetime) -> li
     if state.last_task_at is not None and state.empty_since is not None and state.last_task_at >= state.empty_since:
         return []
     assert elapsed is not None
-    message = f"{state.room_id} {_duration_text(elapsed)} boş. Işık ve klima açıksa kapatın."
+    message = f"{state.name or state.room_id} {_duration_text(elapsed)} boş. Işık ve klima açıksa kapatın."
     return [Action(room_id=state.room_id, device="task", payload={"message": message}, reason="IoT yok, sınıf boş")]
 
 

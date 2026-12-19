@@ -24,6 +24,7 @@ Proje üç kişiyle, her biri kendi Claude oturumunda geliştiriliyor. Görev da
 ├─ README.md                 # jüri için kapsamlı README (Kişi 3, herkes katkı)
 ├─ .env.example              # gizli değerler için şablon (gerçek .env commit'lenmez)
 ├─ docker-compose.yml        # opsiyonel: mosquitto
+├─ demo-baslat.cmd           # sunum: çift tıklayınca her şeyi açar (demo_baslat.py)
 ├─ mosquitto/config/         # Kişi 2 — broker yapılandırması (mosquitto.conf)
 ├─ vision/                   # Kişi 1 — kamera karesi → kişi sayısı
 │  ├─ app/main.py            # FastAPI :8001, POST /frame
@@ -43,7 +44,7 @@ Proje üç kişiyle, her biri kendi Claude oturumunda geliştiriliyor. Görev da
 │  ├─ app/settings_catalog.py # karar motoru ayarları: varsayılan, açıklama, doğrulama
 │  ├─ app/api/               # rooms.py, occupancy.py, schedule.py, settings.py, tasks.py, devices.py, precool.py, energy.py, auth.py, public.py
 │  ├─ app/engine/            # decision.py, precool.py, tiers.py
-│  ├─ app/services/          # weather.py, mqtt_client.py, telegram_bot.py, energy.py, state.py (sınıf durumu), empty_rooms.py (boş sınıflar), control.py (karar döngüsü), tasks.py (görevli görevleri)
+│  ├─ app/services/          # weather.py, mqtt_client.py, telegram_bot.py, energy.py, state.py (sınıf durumu), empty_rooms.py (boş sınıflar), control.py (karar döngüsü), tasks.py (görevli görevleri), wording.py (okul/ofis metinleri), venue_names.py (okul/ofis oda ve ders adları)
 │  ├─ app/seed.py            # demo sınıfları, varsayılan ayarlar
 │  ├─ app/demo.py            # demo gününü tek komutla sıfırlar; --canli örnek sayım gönderir
 │  └─ tests/

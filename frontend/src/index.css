@@ -1,17 +1,42 @@
 :root {
-  --bg: #f6f8f7;
+  --bg: #f3f8f5;
   --surface: #ffffff;
   --text: #17211d;
   --muted: #55645d;
   --border: #d9e0dc;
-  --accent: #0b6b4b;
-  --accent-soft: #e2f1ea;
+  /* Marka renkleri: koyu yeşil zemin, lamba sarısı vurgu. */
+  --brand: #0a4f39;
+  --on-brand: #ffffff;
+  --on-brand-muted: #c6e6d8;
+  --lamp: #ffc93c;
+  --accent: var(--brand);
+  --accent-soft: #dcefe6;
+  --success-border: #a9d6c2;
+  --error: #8a2f12;
+  --error-soft: #fdf1ec;
+  --error-border: #e3b7a8;
 
   color-scheme: light;
   font-family: 'Lexend Variable', system-ui, sans-serif;
   line-height: 1.5;
   color: var(--text);
   background: var(--bg);
+}
+
+:root[data-theme='dark'] {
+  --bg: #0d1613;
+  --surface: #15221d;
+  --text: #e9f1ed;
+  --muted: #a3b5ad;
+  --border: #35483f;
+  --accent: #7dd3ae;
+  --accent-soft: #17392c;
+  --success-border: #2f6b54;
+  --error: #ffb49d;
+  --error-soft: #38190f;
+  --error-border: #7c3d29;
+
+  color-scheme: dark;
 }
 
 * {
@@ -46,31 +71,57 @@ a {
   align-items: center;
   gap: 0.5rem 1.5rem;
   padding: 0.75rem 1.25rem;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: var(--text);
+  color: inherit;
   font-size: 1.125rem;
   font-weight: 700;
   text-decoration: none;
 }
 
 .nav {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
 }
 
 .nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   padding: 0.4rem 0.75rem;
   border-radius: 0.5rem;
   color: var(--muted);
   text-decoration: none;
+  transition: color 0.25s;
+}
+
+/* Seçili öğenin arkasındaki vurgu (SlidingHighlight.tsx); öğeler üstünde durur. */
+.highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 0.5rem;
+  background: var(--accent-soft);
+  transition:
+    transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1),
+    width 0.32s cubic-bezier(0.2, 0.7, 0.2, 1),
+    height 0.32s;
+}
+
+.highlight ~ * {
+  position: relative;
+}
+
+.topbar .highlight {
+  background: rgb(255 255 255 / 0.14);
 }
 
 .nav a:hover {
@@ -79,20 +130,268 @@ a {
 
 .nav a.active {
   color: var(--accent);
-  background: var(--accent-soft);
+}
+
+/* Üst menü koyu zeminde: seçili sayfa sarı yazılır. */
+.topbar .nav a {
+  color: var(--on-brand-muted);
+}
+
+.topbar .nav a:hover {
+  color: var(--on-brand);
+}
+
+.topbar .nav a.active {
+  color: var(--lamp);
+}
+
+.topbar-info {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin-left: auto;
+  color: var(--on-brand);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.info-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.info-item svg {
+  color: var(--on-brand-muted);
+}
+
+.info-item .weather-icon {
+  color: var(--lamp);
+}
+
+.info-short {
+  display: none;
+}
+
+@media (max-width: 64rem) {
+  .topbar .nav {
+    order: 1;
+    width: 100%;
+  }
+}
+
+@media (max-width: 40rem) {
+  .topbar {
+    column-gap: 0.25rem;
+    padding-inline: 0.875rem;
+  }
+
+  .topbar .icon-button {
+    width: 2.25rem;
+  }
+
+  /* İki düğme sığsın: telefonda adı yalnızca ekran okuyucu okur, logo görünür. */
+  .brand span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .topbar-info {
+    gap: 0.6rem;
+    font-size: 0.8125rem;
+  }
+
+  .info-extra {
+    display: none;
+  }
+
+  .info-short {
+    display: inline;
+  }
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--on-brand-muted);
+  cursor: pointer;
+}
+
+.icon-button.lang {
+  font: inherit;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
-.subnav {
-  margin-bottom: 1.5rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--border);
+.topbar .icon-button:hover {
+  background: rgb(255 255 255 / 0.1);
+  color: var(--on-brand);
+}
+
+.topbar a:focus-visible,
+.icon-button:focus-visible,
+.savings a:focus-visible {
+  outline-color: var(--lamp);
 }
 
 .content {
   max-width: 72rem;
   margin: 0 auto;
   padding: 1.5rem 1.25rem;
+  overflow-x: clip; /* sayfa yandan gelirken kaydırma çubuğu çıkmasın */
+}
+
+/* Sayfa geçişi (PageTransition.tsx): menüdeki yöne göre yandan gelir. */
+.page.from-right {
+  animation: page-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.page.from-left {
+  --page-from: -2rem;
+  animation: page-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--page-from, 2rem));
+  }
+}
+
+.filters {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.filters .highlight {
+  border-radius: 2rem;
+  background: var(--brand);
+}
+
+.filters button {
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 2rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition:
+    color 0.25s,
+    border-color 0.25s,
+    background-color 0.15s,
+    transform 0.15s;
+}
+
+.filters button:hover {
+  border-color: var(--accent);
+}
+
+.filters button span {
+  margin-left: 0.15rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.filters [aria-pressed='true'] {
+  border-color: transparent;
+  background: none;
+  color: var(--on-brand);
+}
+
+.filters [aria-pressed='true'] span {
+  color: var(--lamp);
+}
+
+/* Cihazlar */
+.device-summary {
+  margin: 0 0 1rem;
+}
+
+.card h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.device-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.device-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0 0.75rem;
+  align-items: center;
+  padding: 0.7rem 0;
+}
+
+.device-row + .device-row {
+  border-top: 1px solid var(--border);
+}
+
+.device-row .hint {
+  grid-column: 2 / -1;
+}
+
+.cards.device-cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+}
+
+.device-icon {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--muted);
+}
+
+.device-state {
+  color: var(--muted);
+  text-align: right;
+}
+
+.light-on .device-icon {
+  background: var(--lamp);
+  color: #17211d;
+}
+
+.heating-on .device-icon {
+  background: #c24e00;
+  color: #ffffff;
+}
+
+.cooling-on .device-icon {
+  background: #0b69b0;
+  color: #ffffff;
+}
+
+.ac-on .device-icon {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.device-row[class*='-on'] .device-state {
+  color: var(--text);
+  font-weight: 600;
 }
 
 .muted {
@@ -117,15 +416,53 @@ a {
 .alert {
   margin: 0 0 1.25rem;
   padding: 0.75rem 1rem;
-  border: 1px solid #e3b7a8;
+  border: 1px solid var(--error-border);
   border-radius: 0.5rem;
-  background: #fdf1ec;
-  color: #8a2f12;
+  background: var(--error-soft);
+  color: var(--error);
+}
+
+/* Kazanç şeridi: rakam, sınıf kartlarındaki lambanın sarısıyla yanar. */
+.savings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 0.5rem;
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.savings p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  margin: 0;
+}
+
+.savings strong {
+  color: var(--lamp);
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.savings .savings-more {
+  gap: 0 1.25rem;
+  color: var(--on-brand-muted);
+  font-size: 0.8125rem;
+}
+
+.savings a {
+  color: inherit;
 }
 
 /*
- * Sınıf kartı sınıfın kendisi gibi: ışık açıkken aydınlık ve tavan lambası (::before) yanık,
- * kapalıyken karanlık. Işık bilgisi yoksa lambasız, nötr.
+ * Sınıf kartı sınıfın kendisi gibi (RoomScene.tsx): ışık açıkken lamba yanar ve kart aydınlanır,
+ * kapalıyken kararır. Işık bilgisi yoksa lambasız, nötr. Çizimin renkleri kartın durumundan gelir.
  */
 .rooms {
   display: grid;
@@ -134,59 +471,375 @@ a {
 }
 
 .room {
+  --track: var(--border);
+  --fixture: #4a5963;
+
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 1.75rem 1.25rem 1rem;
   border: 1px solid var(--border);
-  border-radius: 0.5rem;
+  border-radius: 1.125rem;
   background: var(--surface);
   color: var(--text);
+  overflow: hidden;
   transition:
     background-color 0.6s,
-    color 0.6s;
-}
-
-.room.lit,
-.room.dark {
-  --lamp: #ffc93c;
+    color 0.6s,
+    transform 0.18s,
+    border-color 0.18s;
 }
 
 .room.lit {
-  --surface: #fff4c9;
-  --border: #e5cd7c;
-  --muted: #5d5636;
-  --accent: #0b6b4b;
-  box-shadow: 0 0 1.5rem rgb(255 201 60 / 0.35);
+  --surface: #f3dc93;
+  --border: #d9bd66;
+  --track: #dcc06a;
+  --fixture: #ffffff;
+  --text: #17211d;
+  --muted: #5a5230;
+  --accent: #0a4f39;
 }
 
 .room.dark {
   --surface: #27323b;
   --border: #43515c;
+  --track: #43525d;
+  --fixture: #55636e;
   --text: #eef2f5;
   --muted: #b3bfc9;
   --accent: #8fd6b6;
-  --lamp: #55636e;
 }
 
-.room.lit::before,
-.room.dark::before {
+[data-theme='dark'] .room.dark {
+  --surface: #19242b;
+  --border: #2c3840;
+  --track: #33424c;
+  --fixture: #3f4f59;
+  --muted: #a7b5be;
+}
+
+/* Klimanın rengi: ısıtırken turuncu, soğuturken mavi. `--air-text` yazı için daha okunaklı tonu. */
+.room.heating {
+  --air: #e0701c;
+  --air-text: #9a4300;
+}
+
+.room.cooling {
+  --air: #2c8fe0;
+  --air-text: #0a5c94;
+}
+
+.room.dark.heating {
+  --air-text: #ffb477;
+}
+
+.room.dark.cooling {
+  --air-text: #8bcdff;
+}
+
+.room.heating,
+.room.cooling {
+  border-color: var(--air);
+  box-shadow: 0 0 0 1px var(--air);
+}
+
+.scene {
+  display: block;
+  width: 100%;
+}
+
+.beam {
+  fill: #fff4c9;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.lit .beam {
+  opacity: 1;
+}
+
+.scene .lamp {
+  fill: var(--fixture);
+  transition: fill 0.6s;
+}
+
+.lit .scene .lamp {
+  fill: var(--lamp);
+}
+
+.unit {
+  fill: var(--fixture);
+}
+
+.unit-slot {
+  stroke: var(--track);
+  stroke-width: 1.5;
+}
+
+.breeze,
+.tier,
+.track,
+.people {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.breeze {
+  stroke: var(--air, var(--accent));
+  stroke-width: 2.6;
+  animation: breeze 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes breeze {
+  from {
+    opacity: 0.55;
+    transform: translateY(-1.5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(2.5px);
+  }
+}
+
+.tier {
+  stroke: var(--track);
+  stroke-width: 5;
+  transition: stroke 0.6s;
+}
+
+.tier.on {
+  stroke: var(--air, var(--accent));
+}
+
+.track,
+.people {
+  stroke: var(--track);
+  stroke-width: 11;
+}
+
+.track.unknown {
+  stroke-width: 4;
+  stroke-dasharray: 2 11;
+}
+
+.people {
+  stroke: var(--accent);
+  transition:
+    stroke-dasharray 0.8s,
+    opacity 0.3s;
+}
+
+.scene-count,
+.scene-capacity {
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.scene-count {
+  fill: var(--text);
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.scene-capacity {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+.room-head {
+  position: absolute;
+  top: 0.9rem;
+  left: 1rem;
+  /* Çizimdeki klima kartın sağ çeyreğinde: uzun oda adı üstüne binmesin, alt satıra geçsin. */
+  max-width: calc(75% - 1.4rem);
+}
+
+.room h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.2;
+}
+
+.ac-line {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.ac-line.on {
+  color: var(--air-text, var(--text));
+  font-weight: 600;
+}
+
+.room-foot {
+  margin: 0 1rem;
+  padding: 0.6rem 0 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.room-foot dl {
+  margin: 0;
+}
+
+/*
+ * Tıklanabilirlik: tıklanan her şey imleci değiştirir, üstüne gelince canlanır, basınca çöker.
+ * Dokunmatik ekranda üstüne gelme yoktur; efekt takılı kalmasın diye orada yalnızca basma çalışır.
+ */
+.clickable {
+  position: relative;
+  transition:
+    transform 0.18s,
+    border-color 0.18s;
+}
+
+.card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.card-link svg {
+  color: var(--accent);
+  transition: transform 0.18s;
+}
+
+.card-link::after {
   content: '';
   position: absolute;
-  top: 0;
-  left: 50%;
-  width: 45%;
-  height: 0.375rem;
-  border-radius: 0 0 0.25rem 0.25rem;
-  background: var(--lamp);
-  transform: translateX(-50%);
-  transition: background-color 0.6s;
+  z-index: 1;
+  inset: 0;
+  border-radius: 0.5rem;
+}
+
+.card-link:focus-visible {
+  outline: none;
+}
+
+.card-link:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Karttaki düğmeler kartı kaplayan bağlantının üstünde. */
+.clickable .button {
+  position: relative;
+  z-index: 2;
+}
+
+.clickable:active:not(:has(.button:active)) {
+  transform: scale(0.985);
+}
+
+.button,
+.icon-button {
+  transition:
+    transform 0.15s,
+    background-color 0.15s,
+    filter 0.15s;
+}
+
+.button:not(:disabled):active,
+.icon-button:active,
+.filters button:active {
+  transform: scale(0.96);
+}
+
+select:not(:disabled),
+input[type='checkbox']:not(:disabled),
+.field.checkbox {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .clickable:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+  }
+
+  .room.heating.clickable:hover,
+  .room.cooling.clickable:hover {
+    border-color: var(--air);
+  }
+
+  .clickable:hover .card-link svg {
+    transform: translateX(4px);
+  }
+
+  .button:not(:disabled):hover {
+    filter: brightness(1.2);
+    transform: translateY(-1px);
+  }
+
+  .button.secondary:not(:disabled):hover {
+    background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+    filter: none;
+  }
+
+  .button.danger:not(:disabled):hover {
+    background: color-mix(in srgb, var(--error) 16%, var(--surface));
+  }
+
+  .button:not(:disabled):active {
+    transform: scale(0.96);
+  }
+
+  /* Seçili öğenin vurgusundan belirgin biçimde soluk; ikisi karışmasın. */
+  .nav a:not(.active):hover {
+    background: color-mix(in srgb, currentColor 4%, transparent);
+  }
+
+  .venues button[aria-pressed='false']:hover {
+    border-color: var(--accent);
+  }
+
+  .filters button[aria-pressed='false']:hover {
+    background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  }
+
+  :root select:not(:disabled):hover,
+  :root input:not(:disabled, [aria-invalid='true']):hover {
+    border-color: var(--accent);
+  }
+
+  .row-menu .icon-button:not(:disabled):hover,
+  .table .icon-button:hover,
+  .row-menu-list button:hover {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .clickable,
+  .clickable:hover,
+  .button,
+  .button:hover,
+  .card-link svg {
+    transform: none !important;
+    transition: none;
+  }
+
+  .page {
+    animation: none !important;
+  }
+
+  .highlight {
+    transition: none;
+  }
+
+  .breeze {
+    animation: none;
+  }
+
   .room,
-  .room::before,
-  .bar span {
+  .scene * {
     transition: none;
   }
 }
@@ -259,27 +912,6 @@ a {
   background: var(--surface);
 }
 
-.card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.room h2 {
-  margin: 0;
-  font-size: 1.125rem;
-}
-
-.room h2 a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.room h2 a:hover {
-  text-decoration: underline;
-}
-
 .badge {
   padding: 0.1rem 0.5rem;
   border: 1px solid var(--border);
@@ -293,49 +925,6 @@ a {
   background: var(--accent-soft);
   color: var(--accent);
   font-weight: 600;
-}
-
-.count {
-  display: flex;
-  align-items: baseline;
-  gap: 0.35rem;
-  min-height: 3.5rem;
-  margin: 0.25rem 0 0.5rem;
-  color: var(--muted);
-}
-
-.count strong {
-  color: var(--text);
-  font-size: 3rem;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-.count .unknown {
-  color: var(--muted);
-  font-size: 1.25rem;
-}
-
-.bar {
-  height: 0.375rem;
-  margin-bottom: 0.5rem;
-  border-radius: 1rem;
-  background: var(--border);
-  overflow: hidden;
-}
-
-.bar span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--accent);
-  transition: width 0.3s;
-}
-
-.devices {
-  margin: 1rem 0 0;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--border);
 }
 
 .device {
@@ -433,16 +1022,17 @@ a {
 .button {
   width: 100%;
   padding: 0.85rem 1rem;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--brand);
   border-radius: 0.5rem;
-  background: var(--accent);
-  color: #fff;
+  background: var(--brand);
+  color: var(--on-brand);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
 .button.secondary {
+  border-color: var(--accent);
   background: var(--surface);
   color: var(--accent);
 }
@@ -453,8 +1043,134 @@ a {
 }
 
 /* Yönetim paneli */
-.narrow {
+.login {
   max-width: 24rem;
+  margin: clamp(1rem, 9vh, 6rem) auto 2rem;
+  text-align: center;
+}
+
+.login img {
+  display: block;
+  margin: 0 auto 1rem;
+}
+
+.login form {
+  text-align: left;
+}
+
+/* Açılış ekranı (Splash.tsx): önce karanlık sınıf, sonra lamba, ad ve panel. */
+.splash {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #062e21;
+  color: #ffffff;
+  cursor: pointer;
+  animation: splash-out 0.45s ease-in 2.55s forwards;
+}
+
+.splash svg {
+  border-radius: 1.4rem;
+  animation: splash-glow 0.7s ease-out 0.45s both;
+}
+
+.splash-room {
+  fill: #24323a;
+  animation: splash-room 0.5s 0.45s forwards;
+}
+
+.splash-lamp {
+  fill: #5b6b75;
+  animation: splash-lamp 0.5s 0.45s forwards;
+}
+
+.splash-beam {
+  fill: #fff6d5;
+  opacity: 0;
+  animation: splash-beam 0.5s 0.45s forwards;
+}
+
+.splash p {
+  margin: 0;
+}
+
+.splash .splash-name {
+  margin-top: 1.5rem;
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  animation: splash-rise 0.5s ease-out 0.75s both;
+}
+
+.splash .splash-tagline {
+  color: var(--lamp);
+  font-size: 1.0625rem;
+  animation: splash-rise 0.5s ease-out 0.95s both;
+}
+
+/* Lamba yanarken bir kez kırpışır. */
+@keyframes splash-room {
+  30% {
+    fill: #ffe08a;
+  }
+  50% {
+    fill: #6b6a4a;
+  }
+  100% {
+    fill: #ffe08a;
+  }
+}
+
+@keyframes splash-lamp {
+  30% {
+    fill: #ffffff;
+  }
+  50% {
+    fill: #8a949b;
+  }
+  100% {
+    fill: #ffffff;
+  }
+}
+
+@keyframes splash-beam {
+  30% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 0.1;
+  }
+  100% {
+    opacity: 0.75;
+  }
+}
+
+@keyframes splash-glow {
+  from {
+    box-shadow: 0 0 0 rgb(255 201 60 / 0);
+  }
+  to {
+    box-shadow: 0 0 5rem rgb(255 201 60 / 0.45);
+  }
+}
+
+@keyframes splash-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@keyframes splash-out {
+  to {
+    opacity: 0;
+    transform: scale(1.06);
+    visibility: hidden;
+  }
 }
 
 .panel {
@@ -516,7 +1232,7 @@ fieldset.panel legend + * {
 }
 
 .field input[aria-invalid='true'] {
-  border-color: #c0522e;
+  border-color: var(--error);
 }
 
 .field input:disabled,
@@ -548,7 +1264,7 @@ fieldset.panel legend + * {
 
 .error-text {
   margin: 0;
-  color: #8a2f12;
+  color: var(--error);
   font-size: 0.875rem;
   font-weight: 400;
 }
@@ -556,7 +1272,7 @@ fieldset.panel legend + * {
 .success {
   margin: 0 0 1.25rem;
   padding: 0.75rem 1rem;
-  border: 1px solid #a9d6c2;
+  border: 1px solid var(--success-border);
   border-radius: 0.5rem;
   background: var(--accent-soft);
   color: var(--accent);
@@ -568,14 +1284,12 @@ fieldset.panel legend + * {
 }
 
 .button.danger {
-  border-color: #c0522e;
-  color: #8a2f12;
+  border-color: var(--error);
+  color: var(--error);
 }
 
 .actions,
-.row-actions,
-.toolbar,
-.subnav-row {
+.toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -584,10 +1298,6 @@ fieldset.panel legend + * {
 
 .actions {
   margin-top: 0.75rem;
-}
-
-.row-actions {
-  flex-wrap: nowrap;
 }
 
 .toolbar {
@@ -601,6 +1311,7 @@ fieldset.panel legend + * {
 
 .inline-field {
   display: flex;
+  white-space: nowrap;
   align-items: center;
   gap: 0.5rem;
 }
@@ -609,17 +1320,509 @@ fieldset.panel legend + * {
   padding: 0.4rem 0.6rem;
 }
 
-.subnav-row {
-  justify-content: space-between;
-  margin-bottom: 1.5rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--border);
+/* Satırın ya da çubuğun sağına iter. */
+.push {
+  margin-left: auto;
 }
 
-.subnav-row .subnav {
+/* Yönetim: geniş ekranda menü solda sabit, dar ekranda üstte yana kayar. */
+.admin {
+  display: grid;
+  grid-template-columns: 13.5rem minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.admin-side {
+  position: sticky;
+  top: 1.5rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.subnav {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 0.15rem;
+}
+
+.subnav-title {
+  padding: 0.9rem 0.75rem 0.2rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.highlight + .subnav-title {
+  padding-top: 0;
+}
+
+.admin-side .button {
+  justify-self: start;
+  margin-left: 0.75rem;
+}
+
+@media (max-width: 60rem) {
+  .admin {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .admin-side {
+    position: static;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .admin-side .button {
+    margin-left: 0;
+  }
+
+  .subnav {
+    flex-direction: row;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+
+  .subnav a {
+    flex: none;
+  }
+
+  .subnav-title {
+    display: none;
+  }
+}
+
+/* Ayar satırı: solda adı ve açıklaması, sağda değeri. */
+.setting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 2rem;
+  align-items: start;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.setting:last-child {
+  padding-bottom: 0;
+}
+
+fieldset .muted-text + .setting,
+fieldset legend + .setting {
+  margin-top: 0.75rem;
+}
+
+.setting label {
+  font-weight: 600;
+}
+
+.setting label .hint {
+  display: block;
+  max-width: 34rem;
+  margin-top: 0.1rem;
+}
+
+.setting-value {
+  display: grid;
+  gap: 0.2rem;
+  justify-items: start;
+  width: 10.5rem;
+}
+
+.setting input,
+.setting select {
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.setting input {
+  width: 5.5rem;
+}
+
+.setting select {
+  width: 100%;
+}
+
+.setting.changed input,
+.setting.changed select {
+  border-color: var(--accent);
+}
+
+.setting input[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+.setting input:focus-visible,
+.setting select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.setting .error-text {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 34rem) {
+  .setting {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.save-bar {
+  position: sticky;
+  z-index: 3;
+  bottom: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  padding: 0.6rem 0.75rem 0.6rem 1.25rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.25);
+}
+
+.save-bar p {
+  flex: 1;
   margin: 0;
-  padding: 0;
+  min-height: 2.4rem;
+  align-content: center;
+}
+
+.save-bar.ok {
+  border-color: var(--success-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.save-bar.failed {
+  border-color: var(--error-border);
+  background: var(--error-soft);
+  color: var(--error);
+}
+
+/* Kullanım yeri seçimi */
+.venues {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.venues button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 0.85rem;
+  align-items: center;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.venues svg {
+  grid-row: span 2;
+  color: var(--muted);
+}
+
+.venues span {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.venues [aria-pressed='true'] {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-brand);
+  cursor: default;
+}
+
+.venues [aria-pressed='true'] span {
+  color: var(--on-brand-muted);
+}
+
+.venues [aria-pressed='true'] svg {
+  color: var(--lamp);
+}
+
+.tier-strip {
+  display: flex;
+  gap: 3px;
+  height: 2rem;
+  margin: 1rem 0 0.5rem;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.tier-strip span {
+  display: grid;
+  flex-basis: 0;
+  place-items: center;
+  min-width: 0;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow: hidden;
+}
+
+.table.tiers {
+  width: auto;
+}
+
+.table.tiers input {
+  width: 5.5rem;
+  background: var(--bg);
+}
+
+.table.tiers th,
+.table.tiers td {
+  padding-right: 1.5rem;
+}
+
+/* Okunur liste (sınıflar, dersler): satırın ayrıntısı düz yazı, işlemler sağda. */
+.list {
+  padding: 0 1.25rem;
+  list-style: none;
+}
+
+.list > li {
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.list > li:first-child {
+  border-top: 0;
+}
+
+.list-row {
+  display: grid;
+  gap: 0.25rem 1rem;
+  align-items: center;
+}
+
+.list-row .hint {
+  display: block;
+}
+
+.room-row {
+  grid-template-columns: minmax(4rem, 1.2fr) 1fr 1fr 1.2fr 5rem 6rem;
+}
+
+.room-row .badge {
+  justify-self: start;
+}
+
+.room-row .button {
+  justify-self: end;
+}
+
+.lesson-row {
+  grid-template-columns: 6.75rem minmax(0, 1fr) 8rem 4.5rem 3.5rem auto;
+}
+
+.list-edit {
+  margin: 0.75rem 0 0.35rem;
+  padding: 0.25rem 1.25rem 1.25rem;
+  border-radius: 0.5rem;
+  background: var(--bg);
+}
+
+.lesson-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.5rem;
+}
+
+.list .cancelled .lesson-time,
+.list .cancelled .lesson-title {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.day h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+@media (max-width: 48rem) {
+  .room-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .room-row .button {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .lesson-row {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+  }
+
+  .lesson-row .lesson-time {
+    grid-column: 1 / 4;
+  }
+
+  .lesson-row .row-menu {
+    grid-row: 1 / 3;
+    grid-column: 4;
+  }
+
+  .lesson-row .lesson-name {
+    grid-column: 1 / 4;
+  }
+}
+
+.row-menu {
+  position: relative;
+}
+
+.row-menu .icon-button,
+.table .icon-button {
+  color: var(--muted);
+}
+
+.row-menu-list {
+  position: absolute;
+  z-index: 4;
+  top: 100%;
+  right: 0;
+  display: grid;
+  min-width: 10rem;
+  padding: 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--surface);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.3);
+}
+
+.row-menu-list button {
+  padding: 0.5rem 0.75rem;
   border: 0;
+  border-radius: 0.4rem;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row-menu-list .danger {
+  color: var(--error);
+}
+
+/* Ön soğutma planı */
+.plans-section h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.125rem;
+}
+
+.plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.plan {
+  margin: 0;
+}
+
+.plan header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.plan h3 {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+/* Sınıf, ders ve rozetler ayrı satırda: uzun adlar bölünmesin, kartlar hizalı kalsın. */
+.plan h3 span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.plan-times {
+  display: flex;
+  align-items: end;
+  gap: 0.75rem;
+  margin: 0.9rem 0 0.25rem;
+}
+
+.plan-times .hint {
+  display: block;
+}
+
+.plan-times strong {
+  font-size: 1.75rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-line {
+  flex: 1;
+  padding-bottom: 0.2rem;
+  border-bottom: 2px solid var(--accent);
+  margin-bottom: 0.7rem;
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.plan p {
+  margin: 0;
+}
+
+.plan dl {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0.9rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.875rem;
+}
+
+.plan dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.plan dt {
+  color: var(--muted);
+}
+
+.plan dd {
+  margin: 0;
+  text-align: right;
 }
 
 /* relative: tablodaki gizli başlıklar kaydırma alanının dışına taşıp sayfayı genişletmesin. */
@@ -655,16 +1858,6 @@ fieldset.panel {
 
 .table td.on {
   font-weight: 600;
-}
-
-.table tr.cancelled td {
-  color: var(--muted);
-  text-decoration: line-through;
-}
-
-.table tr.cancelled td.row-actions,
-.table tr.cancelled td:nth-child(6) {
-  text-decoration: none;
 }
 
 .visually-hidden {
@@ -703,20 +1896,22 @@ dl.cards {
 }
 
 dl.tiles {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   margin-bottom: 1.25rem;
 }
 
-.tile dt {
-  color: var(--muted);
+.tile {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-brand-muted);
 }
 
 .tile dd {
   margin: 0;
-  color: var(--muted);
 }
 
 .tile strong {
-  color: var(--text);
+  color: var(--lamp);
   font-size: 2rem;
 }
 
@@ -762,4 +1957,15 @@ dl.tiles {
 
 .after-form {
   margin-top: 1.25rem;
+}
+
+/* Haftalık rapor: Telegram'da görüneceği satır düzeniyle. */
+.message-preview {
+  max-width: 32rem;
+  margin: 0.75rem 0 0;
+  padding: 1rem 1.25rem;
+  border-radius: 0.25rem 1rem 1rem;
+  background: var(--accent-soft);
+  color: var(--text);
+  white-space: pre-line;
 }

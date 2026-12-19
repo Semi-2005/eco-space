@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { errorText, login } from '../../api/admin'
+import { t } from '../../i18n'
 
 /** Tek şifreyle yönetici girişi (K3-06). Şifre backend'deki `.env` içindeki `ADMIN_PASSWORD`. */
 export default function Login({ expired, onSuccess }: { expired: boolean; onSuccess: () => void }) {
@@ -21,17 +22,18 @@ export default function Login({ expired, onSuccess }: { expired: boolean; onSucc
   }
 
   return (
-    <section className="narrow">
-      <h1>Yönetici girişi</h1>
-      <p className="muted">Kuralları, sınıfları ve ders programını değiştirmek için giriş yapın.</p>
+    <section className="login">
+      <img src="/favicon.svg" alt="" width="56" height="56" />
+      <h1>{t('Yönetici girişi', 'Admin login')}</h1>
+      <p className="muted">{t('Kuralları, sınıfları ve ders programını değiştirmek için giriş yapın.', 'Log in to change the rules, rooms and schedule.', 'Kuralları, odaları ve toplantı takvimini değiştirmek için giriş yapın.', 'Log in to change the rules, rooms and meetings.')}</p>
       {expired && !error && (
         <p className="alert" role="status">
-          Oturum sona erdi; son değişiklik kaydedilmedi. Yeniden giriş yapın.
+          {t('Oturum sona erdi; son değişiklik kaydedilmedi. Yeniden giriş yapın.', 'Your session ended; the last change was not saved. Please log in again.')}
         </p>
       )}
       <form className="panel" onSubmit={(event) => void submit(event)}>
         <label className="field">
-          Şifre
+          {t('Şifre', 'Password')}
           <input
             type="password"
             autoComplete="current-password"
@@ -47,7 +49,7 @@ export default function Login({ expired, onSuccess }: { expired: boolean; onSucc
           </p>
         )}
         <button className="button" type="submit" disabled={busy || !password}>
-          {busy ? 'Giriş yapılıyor…' : 'Giriş yap'}
+          {busy ? t('Giriş yapılıyor…', 'Logging in…') : t('Giriş yap', 'Log in')}
         </button>
       </form>
     </section>

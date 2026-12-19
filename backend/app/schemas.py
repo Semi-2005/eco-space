@@ -1,7 +1,7 @@
 """API şemaları (Pydantic). Biçimler docs/contracts.md ile aynıdır."""
 
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -35,6 +35,9 @@ class RoomOut(BaseModel):
     count_ts: datetime | None = Field(description="Son sayının zamanı, UTC")
     light: LightState | None = Field(description="Cihazın bildirdiği son durum; IoT yoksa ya da henüz bildirmediyse null")
     ac: AcState | None = Field(description="Cihazın bildirdiği son durum; IoT yoksa ya da henüz bildirmediyse null")
+    ac_mode: Literal["ısıtma", "soğutma"] | None = Field(
+        description="Açık klimanın yönü, dış sıcaklıkla hedeften hesaplanır; klima kapalıysa ya da sıcaklık bilinmiyorsa null"
+    )
 
 
 class SettingOut(BaseModel):
@@ -125,7 +128,7 @@ class RoomInfo(BaseModel):
 
 class RoomIn(BaseModel):
     id: str = Field(pattern=ROOM_ID_PATTERN, examples=["B206"], description="Harf, rakam, - ve _; en fazla 16 karakter")
-    name: str | None = Field(default=None, min_length=1, max_length=64, description="Boşsa sınıf kodu kullanılır")
+    name: str | None = Field(default=None, min_length=1, max_length=64, description="Boşsa sınıf kodu kullanılır (ofiste \"Oda <kod>\")")
     capacity: int = Field(ge=1, le=10000)
     has_iot: bool = True
     light_w: float = Field(default=0, ge=0, le=100000, description="Işıkların toplam gücü, W")
@@ -181,14 +184,39 @@ class EnergyOut(BaseModel):
     assumptions: EnergyAssumptions
     total: EnergyTotals
     rooms: list[RoomEnergy]
+    has_demo_data: bool = Field(description="Aralıkta demo için üretilmiş örnek kayıt var mı")
 
     model_config = ConfigDict(populate_by_name=True, serialize_by_alias=True)
+
+
+class VenueOut(BaseModel):
+    """Kullanım yeri (K1-21): metinleri, oda ve ders adlarını belirler."""
+
+    venue: Literal["school", "office"]
+
+
+class WeatherOut(BaseModel):
+    """Panelin köşesindeki hava durumu (K1-20)."""
+
+    outside_c: float | None = Field(description="Bilinmiyorsa null")
+    outside_source: str = Field(description='"tahmin" (Open-Meteo), "elle" (weather_override_c) ya da "yok"')
+    condition: Literal["clear", "partly", "cloudy", "fog", "rain", "snow", "storm"] | None = Field(
+        description="Gökyüzü; sıcaklık elle girildiyse ya da bilinmiyorsa null"
+    )
+    is_day: bool | None
+
+
+class ReportOut(BaseModel):
+    """Haftalık Telegram raporu (K1-14)."""
+
+    text: str
 
 
 class PrecoolOut(BaseModel):
     """Bir sınıfın sıradaki dersi için ön soğutma planı (K2-12)."""
 
     room_id: str
+    room_name: str
     lesson_id: int
     title: str
     starts_at: datetime

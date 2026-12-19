@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.engine.precool import plan_precool, temperature_extra
+from app.engine.precool import ac_direction, plan_precool, temperature_extra
 from app.settings_catalog import SETTINGS_CATALOG
 
 S = {key: spec.default for key, spec in SETTINGS_CATALOG.items()}
@@ -67,3 +67,11 @@ def test_unknown_weather_uses_base_and_occupancy_only():
 def test_everything_comes_from_settings():
     custom = {**S, "precool_base_min": 0, "precool_occupancy_max_min": 0, "precool_hot_above_c": 30, "precool_temp_step_c": 1, "precool_temp_step_min": 3}
     assert plan_precool(32, 40, 40, False, custom).minutes == 6
+
+
+@pytest.mark.parametrize(
+    ("outside", "target", "mode"),
+    [(35, 24, "soğutma"), (5, 24, "ısıtma"), (18, 24, "ısıtma"), (23.5, 22, "soğutma"), (24.5, 25, "soğutma"), (24, 24, "yok"), (None, 24, "yok"), (20, None, "yok")],
+)
+def test_ac_direction(outside, target, mode):
+    assert ac_direction(outside, target, S) == mode

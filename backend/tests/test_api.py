@@ -68,11 +68,26 @@ def test_list_rooms_matches_contract(client):
         "count_ts": iso(ts),
         "light": {"on": True},
         "ac": {"on": True, "tier": 2, "target_c": 24},
+        "ac_mode": None,  # dış sıcaklık bilinmiyor
     }
     # Sayı ve cihaz durumu henüz gelmedi.
     assert rooms["B205"]["count"] is None and rooms["B205"]["light"] is None
     # IoT'siz sınıfta cihaz durumu yok.
     assert rooms["C302"]["has_iot"] is False and rooms["C302"]["light"] is None and rooms["C302"]["ac"] is None
+
+
+def test_ac_mode_follows_outside_temperature(client):
+    seed()
+    with SessionLocal() as db:
+        db.query(Device).filter_by(room_id="B204", kind="ac").one().state = {"on": True, "tier": 2, "target_c": 24}
+        db.query(Device).filter_by(room_id="A101", kind="ac").one().state = {"on": False, "tier": 1, "target_c": 25}
+        db.commit()
+    for outside, expected in ((35, "soğutma"), (5, "ısıtma")):
+        with SessionLocal() as db:
+            db.get(Setting, "weather_override_c").value = outside
+            db.commit()
+        modes = {room["id"]: room["ac_mode"] for room in client.get("/api/rooms").json()}
+        assert modes == {"A101": None, "B204": expected, "B205": None, "C302": None}  # kapalı klimanın yönü yok
 
 
 def test_stale_count_shows_null(client):

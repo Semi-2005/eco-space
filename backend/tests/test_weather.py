@@ -4,7 +4,10 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from app.services.weather import WeatherService, parse_forecast
+from app.db import SessionLocal, utcnow
+from app.main import app
+from app.models import Setting
+from app.services.weather import WeatherService, condition_from_code, parse_forecast
 
 NOW = datetime(2026, 12, 19, 10, 20, tzinfo=UTC)
 RESPONSE = {
@@ -106,3 +109,31 @@ def test_recovers_when_the_service_comes_back(monkeypatch):
     finally:
         server.shutdown()
         server.server_close()
+
+
+@pytest.mark.parametrize(
+    ("code", "condition"),
+    [(0, "clear"), (2, "partly"), (3, "cloudy"), (45, "fog"), (61, "rain"), (81, "rain"), (75, "snow"), (86, "snow"), (95, "storm")],
+)
+def test_weather_codes(code, condition):
+    assert condition_from_code(code) == condition
+
+
+def test_weather_api(client):
+    assert client.get("/api/weather").json() == {"outside_c": None, "outside_source": "yok", "condition": None, "is_day": None}
+
+    hour = utcnow().strftime("%Y-%m-%dT%H:00")
+    response = {"hourly": {"time": [hour], "temperature_2m": [9.4], "weather_code": [63], "is_day": [1]}}
+    app.state.weather = WeatherService(41.0, 29.0, fetch=lambda lat, lon: response)
+    try:
+        assert client.get("/api/weather").json() == {
+            "outside_c": 9.4, "outside_source": "tahmin", "condition": "rain", "is_day": True
+        }  # fmt: skip
+        with SessionLocal() as db:
+            db.get(Setting, "weather_override_c").value = 35
+            db.commit()
+        assert client.get("/api/weather").json() == {
+            "outside_c": 35, "outside_source": "elle", "condition": None, "is_day": None
+        }  # fmt: skip
+    finally:
+        app.state.weather = None

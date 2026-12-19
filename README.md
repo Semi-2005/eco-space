@@ -65,6 +65,7 @@ Yeni kurulumda fiyat ve emisyon için 3 ve 0,44 yer tutucuları durur; ilk iş o
 | Sınav modu | Sınavdan önce daha erken ve bir kademe güçlü hazırlık |
 | Telegram botu | Görevliye "Yapıldı" butonlu görev, yöneticiye uyarı, öğrenciye `/bos` ile boş sınıf sorgusu |
 | Boş sınıf bulucu | Şu an boş olan ve seçilen süre boyunca dersi başlamayacak sınıflar |
+| Okul ve ofis | Tek ayarla panelin ve Telegram botunun dili değişir: sınıf ve ders yerine oda ve toplantı, B204 yerine Toplantı Salonu. Kurallar ve ölçümler aynı kalır |
 | Yönetim paneli | Bütün eşikler, sınıflar, dersler ve sınavlar; değişiklik yeniden başlatmadan uygulanır |
 
 ![Ön soğutma planı: klimanın kaçta ve neden açılacağı](docs/images/on-sogutma.jpg)
@@ -142,6 +143,8 @@ Windows'ta `.venv/bin/` yerine `.venv\Scripts\` yazın.
 
 ## Çalıştırma
 
+**Windows'ta tek adım:** `demo-baslat.cmd` dosyasına çift tıklayın. Bütün servisleri ve telefon tünelini açar, demo verisini kurar, çökeni yeniden başlatır; **var olan sınıf ve ders verisini siler** (ayrıntı: [docs/demo-akisi.md](docs/demo-akisi.md)). Elle başlatmak için:
+
 Her biri ayrı terminalde, sırayla:
 
 ```bash
@@ -170,7 +173,7 @@ Panel `http://localhost:5173` adresinde açılır. İlk açılışta sınıf yok
 cd backend && ../.venv/bin/python -m app.demo
 ```
 
-Bu komut sınıfları, dersleri ve geçmişi silip demoyu başlangıç hâline getirir, her provadan önce yeniden çalıştırılabilir. Kamerası olmayan sınıflara örnek sayım göndermek için `python -m app.demo --canli` (ayrıntı: [backend/README.md](backend/README.md)).
+Bu komut sınıfları, dersleri ve geçmişi silip demoyu başlangıç hâline getirir, her provadan önce yeniden çalıştırılabilir. Kamerası olmayan sınıflara örnek sayım göndermek için `python -m app.demo --canli` (ayrıntı: [backend/README.md](backend/README.md)). Demoyu ofis olarak kurmak için `python -m app.demo --ofis`, sunumdaki akış için `python -m app.demo --sahne` ([docs/demo-akisi.md](docs/demo-akisi.md)).
 
 **Telefonu kamera olarak kullanma:** telefon tarayıcısı kamerayı yalnızca HTTPS'te açar. `vision/tunnel.py` bir Cloudflare tüneli açar ve telefonla okutulacak QR kodu basar (ayrıntı: [vision/README.md](vision/README.md)).
 

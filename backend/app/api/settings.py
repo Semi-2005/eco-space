@@ -16,21 +16,25 @@ from app.api.auth import require_admin
 from app.db import get_db
 from app.models import Setting
 from app.schemas import SettingOut
+from app.services.venue_names import apply_venue_names
+from app.services.wording import VENUE_KEY, venue_of
 from app.settings_catalog import SETTINGS_CATALOG
 
 router = APIRouter(prefix="/api/settings", tags=["settings"])
 
 
 def _all(db: Session) -> list[SettingOut]:
+    settings = list(db.scalars(select(Setting).order_by(Setting.key)))
+    office = venue_of({setting.key: setting.value for setting in settings}) == "office"
     result = []
-    for setting in db.scalars(select(Setting).order_by(Setting.key)):
+    for setting in settings:
         spec = SETTINGS_CATALOG.get(setting.key)
         result.append(
             SettingOut(
                 key=setting.key,
                 value=setting.value,
                 default=spec.default if spec else None,
-                description=setting.description,
+                description=(office and spec and spec.office_description) or setting.description,
                 updated_at=setting.updated_at,
             )
         )
@@ -107,5 +111,7 @@ def update_settings(
             setting = Setting(key=key, description=SETTINGS_CATALOG[key].description)
             db.add(setting)
         setting.value = value
+    if VENUE_KEY in validated:
+        apply_venue_names(db, validated[VENUE_KEY])
     db.commit()
     return _all(db)

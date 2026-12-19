@@ -100,12 +100,13 @@ npx openapi-typescript http://localhost:8000/openapi.json -o src/api/schema.d.ts
     "count": 12,
     "count_ts": "2026-12-19T09:30:00Z",
     "light": {"on": true},
-    "ac": {"on": true, "tier": 2, "target_c": 24}
+    "ac": {"on": true, "tier": 2, "target_c": 24},
+    "ac_mode": "ısıtma"
   }
 ]
 ```
 
-`count` bilinmiyorsa `null`. `has_iot` `false` ise `light` ve `ac` `null`.
+`count` bilinmiyorsa `null`. `has_iot` `false` ise `light` ve `ac` `null`. `ac_mode`, açık klimanın yönüdür (`"ısıtma"` ya da `"soğutma"`); cihaz bildirmez, backend dış sıcaklıkla hedeften bulur. Klima kapalıysa ya da sıcaklık bilinmiyorsa `null`.
 
 ## 5. Karar motoru (Kişi 2)
 

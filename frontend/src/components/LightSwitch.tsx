@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { setLight, type Room } from '../api/client'
+import { t } from '../i18n'
 
 const CONFIRM_MS = 8000
 
@@ -17,7 +18,7 @@ export default function LightSwitch({ room, on }: { room: Room; on: boolean }) {
     if (!waiting) return
     const timer = window.setTimeout(() => {
       setTarget(null)
-      setError('Cihaz yanıt vermedi.')
+      setError(t('Cihaz yanıt vermedi.', 'The device did not respond.'))
     }, CONFIRM_MS)
     return () => window.clearTimeout(timer)
   }, [waiting])
@@ -29,23 +30,23 @@ export default function LightSwitch({ room, on }: { room: Room; on: boolean }) {
       await setLight(room.id, !on)
     } catch (cause) {
       setTarget(null)
-      setError(cause instanceof TypeError ? 'Sunucuya bağlanılamıyor.' : (cause as Error).message)
+      setError(cause instanceof TypeError ? t('Sunucuya bağlanılamıyor.', 'Cannot connect to the server.') : (cause as Error).message)
     }
   }
 
   return (
     <div className="device">
-      <dt>Işık</dt>
-      <dd className={on ? 'on' : undefined}>{on ? 'Açık' : 'Kapalı'}</dd>
+      <dt>{t('Işık', 'Light')}</dt>
+      <dd className={on ? 'on' : undefined}>{on ? t('Açık', 'On') : t('Kapalı', 'Off')}</dd>
       <dd>
         <button
           type="button"
           className="button secondary inline"
-          aria-label={`${room.name} ışığını ${on ? 'kapat' : 'aç'}`}
+          aria-label={t(`${room.name} ışığını ${on ? 'kapat' : 'aç'}`, `Turn ${on ? 'off' : 'on'} the light in ${room.name}`)}
           disabled={waiting}
           onClick={() => void toggle()}
         >
-          {waiting ? 'Bekleniyor…' : on ? 'Kapat' : 'Aç'}
+          {waiting ? t('Bekleniyor…', 'Waiting…') : on ? t('Kapat', 'Turn off') : t('Aç', 'Turn on')}
         </button>
       </dd>
       {error && (
