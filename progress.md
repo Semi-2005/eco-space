@@ -1,0 +1,166 @@
+# İlerleme
+
+Projenin görev dağılımı ve ilerlemesi burada tutulur; tek doğru kaynak bu dosyadır. Claude oturumları bu dosyayı `CLAUDE.md` içindeki "İlerleme takibi" kurallarına göre okur ve günceller.
+
+- **Saat 0 (hackathon başlangıcı):** _(doldurun, örn. 2027-01-10 10:00)_
+- **Aktif blok:** Saat 0–2 · Kurulum ve sözleşmeler
+
+İşaretler: `[ ]` yapılacak · `[x]` bitti · satır sonunda `— sürüyor (Kişi N): …` üzerinde çalışılıyor.
+
+## Ekip
+
+| Kişi | Alan | Klasörler | Git kullanıcı adı |
+|---|---|---|---|
+| Kişi 1 | Görüntü işleme, Telegram botu | `vision/`, `backend/app/services/telegram_bot.py` | _(doldurun)_ |
+| Kişi 2 | Backend ve IoT | `backend/`, `simulator/`, `docker-compose.yml` | _(doldurun)_ |
+| Kişi 3 | Arayüz ve sunum | `frontend/`, `site/`, `README.md`, `docs/` | _(doldurun)_ |
+
+## Kapılar
+
+Bir kapı yalnızca üç kişi zinciri birlikte denedikten sonra "Geçti" olur.
+
+| Saat | Kapı kriteri | Durum |
+|---|---|---|
+| 2 | Herkes kendi servisini çalıştırıyor, sözleşmeler `docs/contracts.md` içinde ve onaylı | Bekliyor |
+| 8 | Telefonun önünden çekilince simüle ışık kapanıyor ve dashboard'da görünüyor | Bekliyor |
+| 20 | Panelden değiştirilen bir eşik yeniden başlatmadan karara yansıyor, karar motoru testleri geçiyor | Bekliyor |
+| 34 | Ön soğutma hava tahminine göre hesaplanıyor; IoT'siz sınıf için Telegram görevi gelip "Yapıldı" ile kapanıyor | Bekliyor |
+| 42 | Kod donar; bundan sonra yalnızca hata düzeltilir | Bekliyor |
+| 48 | Demo senaryosu üç kez sorunsuz oynatıldı, yedek video hazır | Bekliyor |
+
+## Engeller
+
+Kimi beklediğini yaz; çözülünce satırı sil.
+
+- _(yok)_
+
+## Görevler
+
+### Saat 0–2 · Kurulum ve sözleşmeler
+
+**Ortak**
+
+- [x] O-01 · Arayüz sözleşmelerini yaz ve üç kişi onaylasın — sürüyor: taslak `docs/contracts.md` içinde, üç onay bekleniyor
+- [x] O-02 · Demo sınıflarını seç: dört sınıf, biri IoT'siz
+
+**Kişi 1**
+
+- [ ] K1-01 · YOLO nano'yu RTX 4060'ta CUDA ile çalıştır, örnek bir karede kişi say — sürüyor: `vision/app/detector.py` ve `vision/eval/count_image.py` yazıldı, GPU'da çalıştığı henüz kaydedilmedi
+
+**Kişi 2**
+
+- [ ] K2-01 · FastAPI iskeleti, `.env` okuma, SQLite modelleri
+- [ ] K2-02 · Mosquitto'yu `docker-compose` ile çalıştır
+
+**Kişi 3**
+
+- [ ] K3-01 · Vite + React + TypeScript iskeleti ve boş sayfa kabukları
+
+### Saat 2–8 · Yürüyen iskelet
+
+**Kişi 1**
+
+- [ ] K1-02 · `detector.py` ve `main.py`: `POST /frame` sayıyı döndürsün ve backend'e iletsin
+- [ ] K1-03 · Kareler yalnızca bellekte işlensin, diske hiçbir şey yazılmasın
+- [ ] K1-04 · Cloudflare Tunnel: telefon kamera sayfasını HTTPS ile açabilsin
+
+**Kişi 2**
+
+- [ ] K2-03 · `POST /api/occupancy` ve `GET /api/rooms`
+- [ ] K2-04 · `sim.py`: sanal ışık ve klima `set` komutunu dinlesin, `state` yayınlasın
+- [ ] K2-05 · İlk kural: sınıf N dakika boşsa ışığı kapat; `seed.py` ile demo sınıfları
+
+**Kişi 3**
+
+- [ ] K3-02 · Kamera sayfası: telefon kamerasından belirli aralıkla kare gönder
+- [ ] K3-03 · Dashboard: sınıf kartları, kişi sayısı, simüle cihazların durumu
+
+### Saat 8–20 · Çekirdek kurallar ve yönetim
+
+**Kişi 1**
+
+- [ ] K1-05 · `smoothing.py`: medyan penceresiyle yumuşatma
+- [ ] K1-06 · `eval/`: 20–30 karede elle sayım ile model sayımını karşılaştır, hata payını not et
+- [ ] K1-07 · Telegram botu: görevliye görev ve "Yapıldı" butonu
+
+**Kişi 2**
+
+- [ ] K2-06 · `decision.py`: ışık ve klima için ayrı bekleme süreleri, saf fonksiyon olarak
+- [ ] K2-07 · `tiers.py`: doluluk yüzdesinden klima kademesi ve hedef sıcaklık
+- [ ] K2-08 · Ayarlar ve ders programı API'si; tüm eşikler veritabanında
+- [ ] K2-09 · IoT olmayan sınıflar için `tasks` API'si
+- [ ] K2-10 · Karar motoru için birim testleri
+
+**Kişi 3**
+
+- [ ] K3-04 · Yönetici paneli: bekleme süreleri ve doluluk kademeleri
+- [ ] K3-05 · Yönetici paneli: sınıflar, cihazlar, ders programı
+- [ ] K3-06 · Basit yönetici girişi (tek şifre, `.env` içinden)
+
+### Saat 20–34 · Akıllı özellikler
+
+**Kişi 1**
+
+- [ ] K1-08 · Telegram: yöneticiye uyarı, öğrenciye boş sınıf sorgusu
+- [ ] K1-09 · Kare gelmezse sayı "bilinmiyor" olsun ve buna göre kapatma kararı verilmesin
+- [ ] K1-10 · Gizlilik kontrolü: hiçbir karenin diske yazılmadığını doğrula
+
+**Kişi 2**
+
+- [ ] K2-11 · `weather.py`: Open-Meteo saatlik tahmini, önbellekli
+- [ ] K2-12 · `precool.py`: temel süre + sıcaklığa göre ek + doluluğa orantılı ek, üst sınırlı, sınav çarpanıyla
+- [ ] K2-13 · `energy.py`: önlenen açık kalma süresi × cihaz gücü → kWh, TL, CO₂
+
+**Kişi 3**
+
+- [ ] K3-07 · Boş sınıf bulucu: şu an boş ve yakında dersi olmayan sınıflar
+- [ ] K3-08 · Enerji paneli: kWh, TL, CO₂ ve kullanılan varsayımlar açıkça
+- [ ] K3-09 · Yönetici paneli: ön soğutma parametreleri, sınav takvimi, enerji varsayımları
+
+### Saat 34–42 · Sağlamlaştırma
+
+**Kişi 1**
+
+- [ ] K1-11 · Demo akışını telefondan, tünel üzerinden baştan sona dene
+- [ ] K1-12 · Sunumun görüntü işleme ve gizlilik bölümü
+
+**Kişi 2**
+
+- [ ] K2-14 · Anlamlı bir günlük demo verisi ve onu tek komutla sıfırlayan betik
+- [ ] K2-15 · MQTT ve hava durumu bağlantısı koparsa yeniden bağlanma
+- [ ] K2-16 · Sunumun karar motoru ve enerji hesabı bölümü
+
+**Kişi 3**
+
+- [ ] K3-10 · Arayüz cilası ve Türkçe metinlerin gözden geçirilmesi
+- [ ] K3-11 · README: kurulum, mimari, gizlilik, ölçeklenebilirlik
+- [ ] K3-12 · Sunum slaytları ve demo akışı
+
+### Saat 42–48 · Demo hazırlığı
+
+**Ortak**
+
+- [ ] O-03 · Demo senaryosunu üç kez prova et
+- [ ] O-04 · Yedek ekran kaydını al (Kişi 3)
+- [ ] O-05 · Sunum provası: her kişi kendi bölümünü anlatır
+
+### Zaman kalırsa
+
+Öncelik sırasıyla; yalnızca o kişinin olmazsa olmaz görevleri bittiyse başlar.
+
+- [ ] Z-01 · YOLO ince ayarı (Kişi 1): etiketli veri 20. saate kadar hazırsa eğit; `eval/` sonucu daha iyiyse yeni ağırlığa geç
+- [ ] Z-02 · Sınav modu için görevliye sabah görev listesi (Kişi 2)
+- [ ] Z-03 · Sınıf detayında doluluk geçmişi grafiği (Kişi 3)
+- [ ] Z-04 · Tek sayfalık tanıtım sitesi, README içeriğinden (Kişi 3)
+
+## Kayıt
+
+Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: `YYYY-MM-DD HH:MM · görev kimliği · ne oldu`.
+
+### Kişi 1
+
+- 2026-12-19 03:50 · O-01, K1-01 · `docs/contracts.md` taslağı, `detector.py`, `eval/count_image.py` ve `vision/requirements.txt` eklendi (commit 90bf3a2)
+
+### Kişi 2
+
+### Kişi 3
