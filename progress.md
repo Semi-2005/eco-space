@@ -66,9 +66,9 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 
 **Kişi 2**
 
-- [ ] K2-03 · `POST /api/occupancy` ve `GET /api/rooms`
-- [ ] K2-04 · `sim.py`: sanal ışık ve klima `set` komutunu dinlesin, `state` yayınlasın
-- [ ] K2-05 · İlk kural: sınıf N dakika boşsa ışığı kapat; `seed.py` ile demo sınıfları
+- [x] K2-03 · `POST /api/occupancy` ve `GET /api/rooms` — bitti 2026-12-19 05:02
+- [x] K2-04 · `sim.py`: sanal ışık ve klima `set` komutunu dinlesin, `state` yayınlasın — bitti 2026-12-19 05:02
+- [x] K2-05 · İlk kural: sınıf N dakika boşsa ışığı kapat; `seed.py` ile demo sınıfları — bitti 2026-12-19 05:02
 
 **Kişi 3**
 
@@ -168,6 +168,9 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 2
 
+- 2026-12-19 05:02 · K2-05 · `seed.py`: dört demo sınıfı ve cihazları, varsayılan ayarlar (açılışta eksikler eklenir). `decision.py`: boş kalan sınıfın ışığı `light_off_after_min` sonra kapanır; sayı bilinmiyorsa kapatma yok. Karar döngüsü 5 sn'de bir çalışıyor. Uçtan uca denendi (Mosquitto + backend + sim): B204 boşalınca tek komutla ışık kapandı, `GET /api/rooms` bunu gösterdi
+- 2026-12-19 05:02 · K2-04 · `simulator/sim.py`: B204, B205, A101 için ışık ve klima; `set` komutunu doğrulayıp uyguluyor, `state` retained yayınlıyor. 13 test geçiyor
+- 2026-12-19 05:02 · K2-03 · `POST /api/occupancy` (204/404/422) ve `GET /api/rooms` sözleşmedeki biçimde; cihaz durumları MQTT `state` konusundan okunuyor, broker kapalıyken backend çalışmaya devam ediyor. Backend'de 39 test geçiyor
 - 2026-12-19 04:29 · K2-02 · `docker-compose.yml` ve `mosquitto/config/mosquitto.conf` yazıldı (yalnızca 127.0.0.1, retained kalıcı). Yapılandırma Homebrew Mosquitto ile denendi: yayın/abonelik, retained, yeniden başlatmada koruma geçti. Bu Mac'te Docker yok, compose henüz çalıştırılmadı
 - 2026-12-19 04:18 · K2-01 · FastAPI iskeleti (`GET /api/health`), `.env` okuma, SQLite modelleri (Room, Device, OccupancyReading, Schedule, Setting, Task), UTC saklama; 13 test geçiyor
 

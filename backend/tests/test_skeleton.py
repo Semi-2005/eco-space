@@ -12,7 +12,7 @@ from app.models import Device, OccupancyReading, Room, Schedule, Setting, Task
 def test_health(client):
     response = client.get("/api/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "db": True}
+    assert response.json() == {"status": "ok", "db": True, "mqtt": None}
 
 
 def test_tables_created_on_startup(client):

@@ -7,6 +7,8 @@ from pathlib import Path
 # app modülleri içe aktarılmadan ÖNCE ayarlanmalı (motor içe aktarmada kurulur).
 _TMP_DIR = tempfile.mkdtemp(prefix="smartclass-test-")
 os.environ["DATABASE_URL"] = f"sqlite:///{Path(_TMP_DIR, 'test.db').as_posix()}"
+# MQTT köprüsü ve karar döngüsü testlerde çalışmaz; gerçek broker'a dokunulmaz.
+os.environ["BACKGROUND_SERVICES"] = "false"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

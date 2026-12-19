@@ -41,11 +41,12 @@ Proje üç kişiyle, her biri kendi Claude oturumunda geliştiriliyor. Görev da
 │  ├─ app/db.py, models.py, schemas.py
 │  ├─ app/api/               # rooms.py, occupancy.py, schedule.py, settings.py, tasks.py, energy.py, auth.py, public.py
 │  ├─ app/engine/            # decision.py, precool.py, tiers.py
-│  ├─ app/services/          # weather.py, mqtt_client.py, telegram_bot.py, energy.py
+│  ├─ app/services/          # weather.py, mqtt_client.py, telegram_bot.py, energy.py, state.py (sınıf durumu), control.py (karar döngüsü)
 │  ├─ app/seed.py            # demo verisi (sınıflar, program, varsayılan ayarlar)
 │  └─ tests/
 ├─ simulator/                # Kişi 2 — sanal ışık/klima cihazları (MQTT)
-│  └─ sim.py
+│  ├─ sim.py
+│  └─ tests/
 ├─ frontend/                 # Kişi 3
 │  └─ src/pages/             # Dashboard, RoomDetail, Admin/*, EmptyRooms, Camera, Devices
 ├─ site/                     # Kişi 3 — tanıtım sitesi

@@ -4,19 +4,45 @@
     uvicorn app.main:app --reload --port 8000
 """
 
+import asyncio
+import contextlib
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api import occupancy, rooms
 from app.config import get_settings
-from app.db import check_db, init_db
+from app.db import SessionLocal, check_db, init_db
+from app.seed import ensure_default_settings
+from app.services.control import Controller, record_device_state
+from app.services.mqtt_client import MqttBridge
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    settings = get_settings()
     init_db()
+    with SessionLocal() as db:
+        ensure_default_settings(db)
+
+    bridge = None
+    loop_task = None
+    if settings.background_services:
+        bridge = MqttBridge(settings.mqtt_host, settings.mqtt_port, on_state=record_device_state)
+        bridge.start()
+        controller = Controller(
+            publish=lambda action: bridge.publish_command(action.room_id, action.device, action.payload)
+        )
+        loop_task = asyncio.create_task(controller.run(settings.decision_interval_sec))
+    app.state.mqtt = bridge
     yield
+    if loop_task is not None:
+        loop_task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await loop_task
+    if bridge is not None:
+        bridge.stop()
 
 
 app = FastAPI(title="smartclass backend", version="0.1.0", lifespan=lifespan)
@@ -28,8 +54,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(occupancy.router)
+app.include_router(rooms.router)
+
 
 @app.get("/api/health", tags=["system"])
-def health() -> dict[str, str | bool]:
-    """Servis ve veritabanı ayakta mı."""
-    return {"status": "ok", "db": check_db()}
+def health() -> dict[str, str | bool | None]:
+    """Servis, veritabanı ve MQTT bağlantısı ayakta mı (MQTT kapalıysa null)."""
+    bridge = app.state.mqtt
+    return {"status": "ok", "db": check_db(), "mqtt": bridge.connected if bridge else None}

@@ -33,6 +33,11 @@ class Settings(BaseSettings):
     mqtt_host: str = "localhost"
     mqtt_port: int = 1883
 
+    # MQTT köprüsü ve karar döngüsü. Testler kapatır, böylece gerçek broker'a dokunmaz.
+    background_services: bool = True
+    # Karar döngüsünün kaç saniyede bir çalıştığı (bekleme süreleri ayarlardan gelir).
+    decision_interval_sec: float = 5.0
+
     telegram_bot_token: str = ""
     telegram_chat_id: str = ""
 
