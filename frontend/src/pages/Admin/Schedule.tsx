@@ -11,6 +11,7 @@ import {
   type RoomInfo,
 } from '../../api/admin'
 import PageShell from '../../components/PageShell'
+import RowMenu, { type RowAction } from '../../components/RowMenu'
 import { formatClock, formatDate, istanbulToday, istanbulToUtc } from '../../format'
 import { t } from '../../i18n'
 
@@ -24,6 +25,27 @@ const emptyForm = (isExam: boolean) => ({
   is_exam: isExam,
 })
 
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** "Bugün, 19 Aralık Cmt" gibi; listenin gün başlığı. */
+function dayTitle(startsAt: string, now: number) {
+  const day = formatDate(startsAt)
+  if (day === formatDate(new Date(now))) return t(`Bugün, ${day}`, `Today, ${day}`)
+  if (day === formatDate(new Date(now + DAY_MS))) return t(`Yarın, ${day}`, `Tomorrow, ${day}`)
+  return day
+}
+
+/** Başlangıca göre sıralı dersleri günlere ayırır. */
+function byDay(lessons: Lesson[]) {
+  const days: { key: string; lessons: Lesson[] }[] = []
+  for (const lesson of lessons) {
+    const key = formatDate(lesson.starts_at)
+    if (days.at(-1)?.key !== key) days.push({ key, lessons: [] })
+    days.at(-1)!.lessons.push(lesson)
+  }
+  return days
+}
+
 /** `examsOnly`: sınav takvimi; yalnızca sınavları listeler ve ekler. */
 export default function AdminSchedule({ examsOnly = false }: { examsOnly?: boolean }) {
   const noun = examsOnly ? t('Sınav', 'Exam') : t('Ders', 'Lesson')
@@ -36,6 +58,7 @@ export default function AdminSchedule({ examsOnly = false }: { examsOnly?: boole
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [busy, setBusy] = useState<number | 'new' | null>(null)
+  const [adding, setAdding] = useState(false)
 
   // "Geçmiş" dersler, listenin yüklendiği ana göre ayrılır.
   const [loadedAt, setLoadedAt] = useState(0)
@@ -89,6 +112,32 @@ export default function AdminSchedule({ examsOnly = false }: { examsOnly?: boole
     }
   }
 
+  const actions = (lesson: Lesson): RowAction[] => [
+    {
+      label: lesson.cancelled ? t('Geri al', 'Restore') : t('İptal et', 'Cancel'),
+      onSelect: () =>
+        change(
+          lesson,
+          { cancelled: !lesson.cancelled },
+          lesson.cancelled
+            ? t(`${noun} yeniden planlandı.`, `${noun} planned again.`)
+            : t(`${noun} iptal edildi; sınıf hazırlanmayacak.`, `${noun} cancelled; the room will not be prepared.`),
+        ),
+    },
+    {
+      label: lesson.is_exam ? t('Derse çevir', 'Make lesson') : t('Sınava çevir', 'Make exam'),
+      onSelect: () =>
+        change(
+          lesson,
+          { is_exam: !lesson.is_exam },
+          lesson.is_exam
+            ? t('Derse çevrildi.', 'Changed to a lesson.')
+            : t('Sınava çevrildi; sınıf daha erken hazırlanacak.', 'Changed to an exam; the room will be prepared earlier.'),
+        ),
+    },
+    { label: t('Sil', 'Delete'), danger: true, onSelect: () => remove(lesson) },
+  ]
+
   function add(event: FormEvent) {
     event.preventDefault()
     if (form.end <= form.start) {
@@ -108,6 +157,9 @@ export default function AdminSchedule({ examsOnly = false }: { examsOnly?: boole
           cancelled: false,
         })
         setForm({ ...emptyForm(examsOnly), room_id: form.room_id, date: form.date })
+        setAdding(false)
+        // Geçmiş saate eklenen ders süzgeçte kaybolmasın.
+        if (Date.parse(istanbulToUtc(form.date, form.end)) < Date.now()) setShowPast(true)
       },
       t(`"${form.title.trim()}" eklendi.`, `"${form.title.trim()}" added.`),
     )
@@ -149,149 +201,119 @@ export default function AdminSchedule({ examsOnly = false }: { examsOnly?: boole
           <input type="checkbox" checked={showPast} onChange={(event) => setShowPast(event.target.checked)} />
           {examsOnly ? t('Geçmiş sınavları da göster', 'Also show past exams') : t('Geçmiş dersleri de göster', 'Also show past lessons')}
         </label>
+        {!adding && (
+          <button type="button" className="button inline push" onClick={() => setAdding(true)}>
+            {t(`${noun} ekle`, `Add ${noun.toLowerCase()}`)}
+          </button>
+        )}
       </div>
 
       {!lessons && !error && <div className="placeholder">{t('Yükleniyor…', 'Loading…')}</div>}
-      {lessons && (
-        <div className="panel table-wrap">
-          <table className="table">
-            <thead>
-              <tr>
-                <th scope="col">{t('Tarih', 'Date')}</th>
-                <th scope="col">{t('Saat', 'Time')}</th>
-                <th scope="col">{t('Sınıf', 'Room')}</th>
-                <th scope="col">{t('Ders', 'Lesson')}</th>
-                <th scope="col">{t('Beklenen', 'Expected')}</th>
-                <th scope="col">{t('Durum', 'Status')}</th>
-                <th scope="col">
-                  <span className="visually-hidden">{t('İşlem', 'Action')}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {visible.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="muted-text">
-                    {examsOnly
-                      ? t('Gösterilecek sınav yok.', 'No exams to show.')
-                      : lessons.length === 0
-                        ? t('Henüz ders eklenmemiş.', 'No lessons added yet.')
-                        : t('Bu süzgece uyan ders yok.', 'No lessons match this filter.')}
-                  </td>
-                </tr>
-              )}
-              {visible.map((lesson) => (
-                <tr key={lesson.id} className={lesson.cancelled ? 'cancelled' : undefined}>
-                  <td>{formatDate(lesson.starts_at)}</td>
-                  <td>
-                    {formatClock(lesson.starts_at)}–{formatClock(lesson.ends_at)}
-                  </td>
-                  <td>{lesson.room_id}</td>
-                  <td>
-                    {lesson.title} {lesson.is_exam && <span className="badge">{t('Sınav', 'Exam')}</span>}
-                  </td>
-                  <td>{lesson.expected_count} {t('kişi', 'people')}</td>
-                  <td>{lesson.cancelled ? t('İptal', 'Cancelled') : t('Planlı', 'Planned')}</td>
-                  <td className="row-actions">
-                    <button
-                      type="button"
-                      className="button secondary inline"
-                      disabled={busy !== null}
-                      onClick={() =>
-                        change(
-                          lesson,
-                          { cancelled: !lesson.cancelled },
-                          lesson.cancelled ? t(`${noun} yeniden planlandı.`, `${noun} planned again.`) : t(`${noun} iptal edildi; sınıf hazırlanmayacak.`, `${noun} cancelled; the room will not be prepared.`),
-                        )
-                      }
-                    >
-                      {lesson.cancelled ? t('Geri al', 'Restore') : t('İptal et', 'Cancel')}
-                    </button>
-                    <button
-                      type="button"
-                      className="button secondary inline"
-                      disabled={busy !== null}
-                      onClick={() =>
-                        change(lesson, { is_exam: !lesson.is_exam }, lesson.is_exam ? t('Derse çevrildi.', 'Changed to a lesson.') : t('Sınava çevrildi; sınıf daha erken hazırlanacak.', 'Changed to an exam; the room will be prepared earlier.'))
-                      }
-                    >
-                      {lesson.is_exam ? t('Derse çevir', 'Make lesson') : t('Sınava çevir', 'Make exam')}
-                    </button>
-                    <button
-                      type="button"
-                      className="button secondary inline danger"
-                      disabled={busy !== null}
-                      onClick={() => remove(lesson)}
-                    >
-                      {t('Sil', 'Delete')}
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      {adding && (
+        <form className="panel" onSubmit={add}>
+          <h2>{t(`${noun} ekle`, `Add ${noun.toLowerCase()}`)}</h2>
+          <div className="form-grid">
+            <label className="field">
+              {t('Sınıf', 'Room')}
+              <select required value={form.room_id} onChange={(event) => setForm({ ...form, room_id: event.target.value })}>
+                <option value="" disabled>
+                  {t('Seçin', 'Choose')}
+                </option>
+                {rooms.map((room) => (
+                  <option key={room.id} value={room.id}>
+                    {room.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              {t('Ders', 'Lesson')}
+              <input
+                required
+                maxLength={128}
+                placeholder={t('Veri Yapıları', 'Data Structures')}
+                value={form.title}
+                onChange={(event) => setForm({ ...form, title: event.target.value })}
+              />
+            </label>
+            <label className="field">
+              {t('Tarih', 'Date')}
+              <input type="date" required value={form.date} onChange={(event) => setForm({ ...form, date: event.target.value })} />
+            </label>
+            <label className="field">
+              {t('Başlangıç', 'Start')}
+              <input type="time" required value={form.start} onChange={(event) => setForm({ ...form, start: event.target.value })} />
+            </label>
+            <label className="field">
+              {t('Bitiş', 'End')}
+              <input type="time" required value={form.end} onChange={(event) => setForm({ ...form, end: event.target.value })} />
+            </label>
+            <label className="field">
+              {t('Beklenen kişi sayısı', 'Expected number of people')}
+              <input
+                type="number"
+                min={0}
+                step={1}
+                value={form.expected_count}
+                onChange={(event) => setForm({ ...form, expected_count: event.target.value })}
+              />
+            </label>
+            {!examsOnly && (
+              <label className="field checkbox">
+                <input type="checkbox" checked={form.is_exam} onChange={(event) => setForm({ ...form, is_exam: event.target.checked })} />
+                {t('Sınav (daha erken ön soğutma)', 'Exam (earlier pre-cooling)')}
+              </label>
+            )}
+          </div>
+          <div className="actions">
+            <button className="button inline" type="submit" disabled={busy !== null}>
+              {busy === 'new' ? t('Ekleniyor…', 'Adding…') : t('Ekle', 'Add')}
+            </button>
+            <button className="button secondary inline" type="button" onClick={() => setAdding(false)} disabled={busy !== null}>
+              {t('Vazgeç', 'Cancel')}
+            </button>
+          </div>
+        </form>
       )}
 
-      <form className="panel" onSubmit={add}>
-        <h2>{t(`${noun} ekle`, `Add ${noun.toLowerCase()}`)}</h2>
-        <div className="form-grid">
-          <label className="field">
-            {t('Sınıf', 'Room')}
-            <select required value={form.room_id} onChange={(event) => setForm({ ...form, room_id: event.target.value })}>
-              <option value="" disabled>
-                {t('Seçin', 'Choose')}
-              </option>
-              {rooms.map((room) => (
-                <option key={room.id} value={room.id}>
-                  {room.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field">
-            {t('Ders', 'Lesson')}
-            <input
-              required
-              maxLength={128}
-              placeholder={t('Veri Yapıları', 'Data Structures')}
-              value={form.title}
-              onChange={(event) => setForm({ ...form, title: event.target.value })}
-            />
-          </label>
-          <label className="field">
-            {t('Tarih', 'Date')}
-            <input type="date" required value={form.date} onChange={(event) => setForm({ ...form, date: event.target.value })} />
-          </label>
-          <label className="field">
-            {t('Başlangıç', 'Start')}
-            <input type="time" required value={form.start} onChange={(event) => setForm({ ...form, start: event.target.value })} />
-          </label>
-          <label className="field">
-            {t('Bitiş', 'End')}
-            <input type="time" required value={form.end} onChange={(event) => setForm({ ...form, end: event.target.value })} />
-          </label>
-          <label className="field">
-            {t('Beklenen kişi sayısı', 'Expected number of people')}
-            <input
-              type="number"
-              min={0}
-              step={1}
-              value={form.expected_count}
-              onChange={(event) => setForm({ ...form, expected_count: event.target.value })}
-            />
-          </label>
-          {!examsOnly && (
-            <label className="field checkbox">
-              <input type="checkbox" checked={form.is_exam} onChange={(event) => setForm({ ...form, is_exam: event.target.checked })} />
-              {t('Sınav (daha erken ön soğutma)', 'Exam (earlier pre-cooling)')}
-            </label>
-          )}
+      {lessons && visible.length === 0 && (
+        <div className="placeholder">
+          {examsOnly
+            ? t('Gösterilecek sınav yok.', 'No exams to show.')
+            : lessons.length === 0
+              ? t('Henüz ders eklenmemiş.', 'No lessons added yet.')
+              : t('Bu süzgece uyan ders yok.', 'No lessons match this filter.')}
         </div>
-        <button className="button inline" type="submit" disabled={busy !== null}>
-          {busy === 'new' ? t('Ekleniyor…', 'Adding…') : t(`${noun} ekle`, `Add ${noun.toLowerCase()}`)}
-        </button>
-      </form>
+      )}
+      {byDay(visible).map((day) => (
+        <section key={day.key} className="day">
+          <h2>{dayTitle(day.lessons[0].starts_at, loadedAt)}</h2>
+          <ul className="panel list">
+            {day.lessons.map((lesson) => (
+              <li key={lesson.id} className={lesson.cancelled ? 'cancelled' : undefined}>
+                <div className="list-row lesson-row">
+                  <span className="lesson-time">
+                    {formatClock(lesson.starts_at)}–{formatClock(lesson.ends_at)}
+                  </span>
+                  <span className="lesson-name">
+                    <span className="lesson-title">{lesson.title}</span>
+                    {lesson.is_exam && <span className="badge strong">{t('Sınav', 'Exam')}</span>}
+                  </span>
+                  <span>{lesson.room_id}</span>
+                  <span>{t(`${lesson.expected_count} kişi`, `${lesson.expected_count} people`)}</span>
+                  <span className="muted-text">{lesson.cancelled ? t('İptal', 'Cancelled') : t('Planlı', 'Planned')}</span>
+                  <RowMenu
+                    label={t(`${lesson.title} işlemleri`, `Actions for ${lesson.title}`)}
+                    actions={actions(lesson)}
+                    disabled={busy !== null}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
     </PageShell>
   )
 }

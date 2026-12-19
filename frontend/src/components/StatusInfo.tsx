@@ -3,6 +3,7 @@ import { getWeather, type Weather } from '../api/client'
 import { formatClock, formatDate, formatNumber, formatShortDate } from '../format'
 import { usePolling } from '../hooks/usePolling'
 import Icon from './Icon'
+import { CALENDAR, THERMOMETER } from './icons'
 import { t } from '../i18n'
 
 const WEATHER_POLL_MS = 10_000
@@ -35,8 +36,6 @@ const CONDITIONS: Record<NonNullable<Weather['condition']>, { label: string; ico
   storm: { label: t('Fırtınalı', 'Stormy'), icon: <path d={`${CLOUD}M12.5 13.5l-2.5 4h4l-2.5 4`} transform="translate(0 -1)" /> },
 }
 
-const THERMOMETER = <path d="M14 14.5V5a2 2 0 1 0-4 0v9.5a4 4 0 1 0 4 0ZM12 9v8" />
-const CALENDAR = <path d="M4 6.5h16V20H4ZM4 10.5h16M8 4v4M16 4v4" />
 const CLOCK = <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7.5V12l3 2" />
 
 function WeatherNow() {

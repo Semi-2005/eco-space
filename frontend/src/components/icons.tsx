@@ -13,3 +13,9 @@ export const DOOR = <path d="M3 21h18M6 21V4h9v17M15 6h3v15M11.5 12.5h.01" />
 export const BOLT = <path d="M13 3 5 14h6l-1 7 8-11h-6Z" />
 export const PLUG = <path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0ZM12 17v4" />
 export const SLIDERS = <path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5" />
+
+export const THERMOMETER = <path d="M14 14.5V5a2 2 0 1 0-4 0v9.5a4 4 0 1 0 4 0ZM12 9v8" />
+export const CALENDAR = <path d="M4 6.5h16V20H4ZM4 10.5h16M8 4v4M16 4v4" />
+export const EXAM = <path d="M6 3h9l4 4v14H6ZM9.5 14l2 2 4-4.5M14 3v5h5" />
+export const CHART = <path d="M4 20h16M7 16v-5M12 16V6M17 16v-8" />
+export const TRASH = <path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5" />

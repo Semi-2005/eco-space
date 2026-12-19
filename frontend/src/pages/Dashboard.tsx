@@ -60,7 +60,7 @@ export default function Dashboard() {
         )}
         {!rooms && !failed && <div className="placeholder">{t('Yükleniyor…', 'Loading…')}</div>}
         {rooms?.length === 0 && (
-          <div className="placeholder">{t('Henüz sınıf yok. Yönetim bölümündeki "Sınıf ve cihaz" sayfasından ekleyin.', 'No rooms yet. Add them on the "Rooms and devices" page in Admin.')}</div>
+          <div className="placeholder">{t('Henüz sınıf yok. Yönetim bölümündeki "Sınıflar ve cihazlar" sayfasından ekleyin.', 'No rooms yet. Add them on the "Rooms and devices" page in Admin.')}</div>
         )}
         {rooms && rooms.length > 0 && <Rooms rooms={rooms} />}
       </PageShell>

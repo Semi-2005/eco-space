@@ -40,14 +40,10 @@ function breakdown(plan: PrecoolPlan) {
   return text
 }
 
-function outside(plan: PrecoolPlan) {
+function outsideText(plan: PrecoolPlan) {
   if (plan.outside_c === null) return t('Bilinmiyor', 'Unknown')
-  return (
-    <>
-      {formatNumber(plan.outside_c)} °C
-      <div className="hint">{plan.outside_source === 'elle' ? t('elle girildi', 'entered by hand') : t('tahmin', 'forecast')}</div>
-    </>
-  )
+  const source = plan.outside_source === 'elle' ? t('elle girildi', 'entered by hand') : t('tahmin', 'forecast')
+  return `${formatNumber(plan.outside_c)} °C (${source})`
 }
 
 function statusText(plan: PrecoolPlan, now: number) {
@@ -55,51 +51,59 @@ function statusText(plan: PrecoolPlan, now: number) {
   return Date.parse(plan.starts_at) <= now ? t('Ders sürüyor', 'In progress') : t('Bekliyor', 'Waiting')
 }
 
+/** Bir dersin hazırlığı: klima kaçta açılıyor, ders kaçta başlıyor ve aradaki süre nasıl hesaplandı. */
+function PlanCard({ plan, now }: { plan: PrecoolPlan; now: number }) {
+  return (
+    <li className="panel plan">
+      <header>
+        <h3>
+          {plan.room_id} <span>{plan.title}</span>
+        </h3>
+        {plan.is_exam && <span className="badge">{t('Sınav', 'Exam')}</span>}
+        <span className={plan.active ? 'badge strong' : 'badge'}>{statusText(plan, now)}</span>
+      </header>
+      <div className="plan-times">
+        <div>
+          <span className="hint">{t('Klima açılışı', 'AC starts')}</span>
+          <strong>{formatClock(plan.precool_starts_at)}</strong>
+        </div>
+        <span className="plan-line">{t(`${formatNumber(plan.minutes)} dk`, `${formatNumber(plan.minutes)} min`)}</span>
+        <div>
+          <span className="hint">{t('Ders', 'Lesson')}</span>
+          <strong>{formatClock(plan.starts_at)}</strong>
+        </div>
+      </div>
+      <p className="hint">{breakdown(plan)}</p>
+      <dl>
+        <div>
+          <dt>{t('Gün', 'Day')}</dt>
+          <dd>{formatDate(plan.starts_at)}</dd>
+        </div>
+        <div>
+          <dt>{t('Beklenen', 'Expected')}</dt>
+          <dd>{t(`${plan.expected_count} kişi`, `${plan.expected_count} people`)}</dd>
+        </div>
+        <div>
+          <dt>{t('Dış sıcaklık', 'Outside')}</dt>
+          <dd>{outsideText(plan)}</dd>
+        </div>
+        <div>
+          <dt>{t('Klima', 'AC')}</dt>
+          <dd>{t(`${formatNumber(plan.target_c)} °C, kademe ${plan.tier}`, `${formatNumber(plan.target_c)} °C, level ${plan.tier}`)}</dd>
+        </div>
+      </dl>
+    </li>
+  )
+}
+
 function Plans({ plans, now }: { plans: PrecoolPlan[]; now: number }) {
   if (plans.length === 0) return <p className="muted-text">{t("IoT'li sınıflarda sıradaki ders yok.", 'No upcoming lessons in rooms with IoT.')}</p>
   return (
-    <table className="table">
-      <thead>
-        <tr>
-          <th scope="col">{t('Sınıf', 'Room')}</th>
-          <th scope="col">{t('Ders', 'Lesson')}</th>
-          <th scope="col">{t('Başlangıç', 'Start')}</th>
-          <th scope="col">{t('Klima açılışı', 'AC starts')}</th>
-          <th scope="col">{t('Süre', 'Time')}</th>
-          <th scope="col">{t('Dış sıcaklık', 'Outside')}</th>
-          <th scope="col">{t('Klima', 'AC')}</th>
-          <th scope="col">{t('Durum', 'Status')}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {plans.map((plan) => (
-          <tr key={plan.lesson_id}>
-            <th scope="row">{plan.room_id}</th>
-            <td>
-              {plan.title} {plan.is_exam && <span className="badge">{t('Sınav', 'Exam')}</span>}
-              <div className="hint">{t(`${plan.expected_count} kişi bekleniyor`, `${plan.expected_count} people expected`)}</div>
-            </td>
-            <td>
-              {formatClock(plan.starts_at)}
-              <div className="hint">{formatDate(plan.starts_at)}</div>
-            </td>
-            <td>
-              <strong>{formatClock(plan.precool_starts_at)}</strong>
-            </td>
-            <td>
-              {formatNumber(plan.minutes)} {t('dk', 'min')}
-              <div className="hint">{breakdown(plan)}</div>
-            </td>
-            <td>{outside(plan)}</td>
-            <td>
-              {formatNumber(plan.target_c)} °C
-              <div className="hint">{t('kademe', 'level')} {plan.tier}</div>
-            </td>
-            <td>{statusText(plan, now)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <ul className="plans">
+      {plans.map((plan) => (
+        <PlanCard key={plan.lesson_id} plan={plan} now={now} />
+      ))}
+    </ul>
   )
 }
 
@@ -108,7 +112,7 @@ export default function AdminPrecool() {
 
   return (
     <PageShell title={t('Ön soğutma', 'Pre-cooling')} description={t('Sınıf, ders başlamadan önce hedef sıcaklığa getirilir. Soğuk havada aynı hesap ısıtma için çalışır.', 'The room is brought to the target temperature before the lesson starts. In cold weather the same calculation is used for heating.')}>
-      <section className="panel table-wrap">
+      <section className="plans-section">
         <h2>{t('Sıradaki dersler için plan', 'Plan for upcoming lessons')}</h2>
         {failed && (
           <p className="error-text" role="alert">

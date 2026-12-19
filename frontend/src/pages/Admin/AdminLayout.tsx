@@ -1,23 +1,37 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { checkToken, getToken, LOGOUT_EVENT, logout } from '../../api/admin'
+import Icon from '../../components/Icon'
+import { BOLT, CALENDAR, CHART, DOOR, EXAM, SLIDERS, THERMOMETER } from '../../components/icons'
 import PageTransition from '../../components/PageTransition'
 import SlidingHighlight from '../../components/SlidingHighlight'
 import Login from './Login'
 import { t } from '../../i18n'
 
-// Menü tek satıra sığsın diye adlar kısa; sayfa başlıkları uzun hâliyle durur.
-const links = [
-  { to: '/yonetim', label: t('Kurallar', 'Rules') },
-  { to: '/yonetim/siniflar', label: t('Sınıf ve cihaz', 'Rooms and devices') },
-  { to: '/yonetim/program', label: t('Program', 'Schedule') },
-  { to: '/yonetim/sinavlar', label: t('Sınavlar', 'Exams') },
-  { to: '/yonetim/on-sogutma', label: t('Ön soğutma', 'Pre-cooling') },
-  { to: '/yonetim/enerji', label: t('Enerji', 'Energy') },
-  { to: '/yonetim/rapor', label: t('Rapor', 'Report') },
+const groups = [
+  {
+    title: t('Sistem', 'System'),
+    links: [
+      { to: '/yonetim', label: t('Kurallar', 'Rules'), icon: SLIDERS },
+      { to: '/yonetim/on-sogutma', label: t('Ön soğutma', 'Pre-cooling'), icon: THERMOMETER },
+      { to: '/yonetim/enerji', label: t('Enerji varsayımları', 'Energy assumptions'), icon: BOLT },
+    ],
+  },
+  {
+    title: t('Okul', 'School'),
+    links: [
+      { to: '/yonetim/siniflar', label: t('Sınıflar ve cihazlar', 'Rooms and devices'), icon: DOOR },
+      { to: '/yonetim/program', label: t('Ders programı', 'Schedule'), icon: CALENDAR },
+      { to: '/yonetim/sinavlar', label: t('Sınav takvimi', 'Exam calendar'), icon: EXAM },
+    ],
+  },
+  {
+    title: t('Sonuç', 'Results'),
+    links: [{ to: '/yonetim/rapor', label: t('Haftalık rapor', 'Weekly report'), icon: CHART }],
+  },
 ]
 
-const order = links.map(({ to }) => to)
+const order = groups.flatMap(({ links }) => links.map(({ to }) => to))
 
 type Auth = 'checking' | 'in' | 'out'
 
@@ -42,14 +56,21 @@ export default function AdminLayout() {
   if (auth === 'out') return <Login expired={expired} onSuccess={() => setAuth('in')} />
 
   return (
-    <>
-      <div className="subnav-row">
+    <div className="admin">
+      <div className="admin-side">
         <nav className="nav subnav" aria-label={t('Yönetim menüsü', 'Admin menu')}>
           <SlidingHighlight />
-          {links.map(({ to, label }) => (
-            <NavLink key={to} to={to} end={to === '/yonetim'}>
-              {label}
-            </NavLink>
+          {/* Bağlantılar menünün doğrudan çocuğu: kayan vurgu yerini menüye göre ölçer. */}
+          {groups.map(({ title, links }) => (
+            <Fragment key={title}>
+              <span className="subnav-title">{title}</span>
+              {links.map(({ to, label, icon }) => (
+                <NavLink key={to} to={to} end={to === '/yonetim'}>
+                  <Icon size={18}>{icon}</Icon>
+                  {label}
+                </NavLink>
+              ))}
+            </Fragment>
           ))}
         </nav>
         <button type="button" className="button secondary inline" onClick={() => logout()}>
@@ -59,6 +80,6 @@ export default function AdminLayout() {
       <PageTransition order={order}>
         <Outlet />
       </PageTransition>
-    </>
+    </div>
   )
 }
