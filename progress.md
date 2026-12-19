@@ -135,7 +135,7 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 
 - [x] K3-10 · Arayüz cilası ve Türkçe metinlerin gözden geçirilmesi — bitti 2026-12-19 09:57
 - [x] K3-11 · README: kurulum, mimari, gizlilik, ölçeklenebilirlik — bitti 2026-12-19 09:57
-- [ ] K3-12 · Sunum slaytları ve demo akışı
+- [x] K3-12 · Sunum slaytları ve demo akışı — bitti 2026-12-19 10:28
 
 ### Saat 42–48 · Demo hazırlığı
 
@@ -201,6 +201,7 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 3
 
+- 2026-12-19 10:28 · K3-12 · 13 slaytlık sunum hazır (11 slayt + demo çalışmazsa 2 yedek), K1-12 ve K2-16 metinleri konuşma notu olarak içinde; dosya Emir'de, ekip paylaşılan bağlantıdan ya da PDF'ten açacak. Demo adımları, roller, hazırlık listesi ve sorun tablosu `docs/demo-akisi.md` içinde. Akış gerçek backend, MQTT ve simülatörle denendi: ışık 34 sn, klima ve C302 görevi 64 sn sonra. Telefon, tünel ve Telegram bu denemede yoktu (K1-11 ve O-03'te denenmeli)
 - 2026-12-19 10:17 · K2-16 · Kullanıcı istedi, Kişi 3 yaptı. `docs/sunum-karar-motoru.md`: üç slaytın metni, konuşma notları, jüri soruları ve sayıların kaynağı (K3-12 slaytları için hazır, K1-12 ile aynı biçimde). Örnekler gerçek karar motoruna hesaplatıldı. Yer tutucular için resmî kaynak bulundu: 5,93 TL/kWh (EPDK, 4 Nisan 2026, vergisiz) ve 0,474 kg CO₂/kWh (Enerji Bakanlığı, 2022); kod varsayılanları değişmedi, demodan önce panele girilmeli. Bölümü anlatacak Kişi 2 notları okusun
 - 2026-12-19 09:57 · K3-11 · README yazıldı: sorun, özellikler, mimari şema, kurulum ve çalıştırma, testler, gizlilik, enerji hesabı, ölçeklenebilirlik, bilinen sınırlar. Kurulum komutları projenin temiz bir kopyasında denendi (vision yalnızca paket çözümlemesine kadar, Mac'te). Ekran görüntüleri `docs/images/` içinde, demo verisiyle. Ekip tablosundaki adları herkes kontrol etsin
 - 2026-12-19 09:57 · K3-10 · Sınıf kartı artık ışığa göre aydınlanıyor ya da kararıyor, böylece kapanma uzaktan da görülüyor. Boş duran "Cihazlar" ve sınıf detayı sayfaları dolduruldu (MQTT kopukluğu uyarısı, dersler, hazırlık planı, açık görev). Yazı tipi Lexend, projeye gömülü (internetsiz çalışır). Türkçe metinler gözden geçirildi, enerji metni backend'de düzeltildi (`0,44`). 14 adres telefon genişliğinde taşmıyor, kart kontrastları WCAG AA'yı geçiyor
