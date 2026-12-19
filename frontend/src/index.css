@@ -121,7 +121,7 @@ a {
 }
 
 .topbar .highlight {
-  background: rgb(255 255 255 / 0.1);
+  background: rgb(255 255 255 / 0.14);
 }
 
 .nav a:hover {
@@ -467,8 +467,8 @@ a {
 }
 
 /*
- * Sınıf kartı sınıfın kendisi gibi: ışık açıkken aydınlık ve tavan lambası (::before) yanık,
- * kapalıyken karanlık. Işık bilgisi yoksa lambasız, nötr.
+ * Sınıf kartı sınıfın kendisi gibi (RoomScene.tsx): ışık açıkken lamba yanar ve kart aydınlanır,
+ * kapalıyken kararır. Işık bilgisi yoksa lambasız, nötr. Çizimin renkleri kartın durumundan gelir.
  */
 .rooms {
   display: grid;
@@ -477,14 +477,17 @@ a {
 }
 
 .room {
+  --track: var(--border);
+  --fixture: #4a5963;
+
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 1.75rem 1.25rem 1rem;
   border: 1px solid var(--border);
-  border-radius: 0.5rem;
+  border-radius: 1.125rem;
   background: var(--surface);
   color: var(--text);
+  overflow: hidden;
   transition:
     background-color 0.6s,
     color 0.6s,
@@ -493,142 +496,194 @@ a {
 }
 
 .room.lit {
-  --surface: #fff4c9;
-  --border: #e5cd7c;
+  --surface: #f3dc93;
+  --border: #d9bd66;
+  --track: #dcc06a;
+  --fixture: #ffffff;
   --text: #17211d;
-  --muted: #5d5636;
+  --muted: #5a5230;
   --accent: #0a4f39;
 }
 
 .room.dark {
   --surface: #27323b;
   --border: #43515c;
+  --track: #43525d;
+  --fixture: #55636e;
   --text: #eef2f5;
   --muted: #b3bfc9;
   --accent: #8fd6b6;
-  --lamp: #55636e;
-}
-
-/* Koyu temada ışığı açık sınıf parlar, kapalı sınıf zemine yaklaşır. */
-[data-theme='dark'] .room.lit {
-  --surface: #f6e3a0;
-  --border: #d9bd66;
-  --muted: #5a5230;
 }
 
 [data-theme='dark'] .room.dark {
-  --surface: #121a1f;
+  --surface: #19242b;
   --border: #2c3840;
-  --muted: #9caab4;
-  --lamp: #3c4a54;
+  --track: #33424c;
+  --fixture: #3f4f59;
+  --muted: #a7b5be;
 }
 
-.room.lit::before,
-.room.dark::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 45%;
-  height: 0.375rem;
-  border-radius: 0 0 0.25rem 0.25rem;
-  background: var(--lamp);
-  transform: translateX(-50%);
-  transition: background-color 0.6s;
-}
-
-/* Çalışan klima: kartın çevresinde ince renk, içinde yavaşça yükselen sıcak ya da inen soğuk hava dalgası. */
+/* Klimanın rengi: ısıtırken turuncu, soğuturken mavi. `--air-text` yazı için daha okunaklı tonu. */
 .room.heating {
-  --air: 255 130 30;
-  --air-solid: #c24e00;
+  --air: #e0701c;
+  --air-text: #9a4300;
 }
 
 .room.cooling {
-  --air: 50 160 255;
-  --air-solid: #0b69b0;
+  --air: #2c8fe0;
+  --air-text: #0a5c94;
+}
+
+.room.dark.heating {
+  --air-text: #ffb477;
+}
+
+.room.dark.cooling {
+  --air-text: #8bcdff;
 }
 
 .room.heating,
 .room.cooling {
-  isolation: isolate;
-  border-color: rgb(var(--air));
-  box-shadow:
-    0 0 0 1px rgb(var(--air)),
-    0 0 1.1rem rgb(var(--air) / 0.45);
+  border-color: var(--air);
+  box-shadow: 0 0 0 1px var(--air);
 }
 
-.air {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: inherit;
-  overflow: hidden;
-  /* Havanın çıktığı kenar hep renkli kalır. */
-  background: linear-gradient(to top, rgb(var(--air) / 0.35), transparent 45%);
+.scene {
+  display: block;
+  width: 100%;
 }
 
-.room.cooling .air {
-  background: linear-gradient(to bottom, rgb(var(--air) / 0.35), transparent 45%);
-}
-
-/* İki dalga art arda: biri sönerken diğeri başlar. */
-.air::before,
-.air::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(transparent, rgb(var(--air) / 0.5), transparent);
+.beam {
+  fill: #fff4c9;
   opacity: 0;
-  animation: air-rise 5s linear infinite;
+  transition: opacity 0.6s;
 }
 
-.air::after {
-  animation-delay: -2.5s;
+.lit .beam {
+  opacity: 1;
 }
 
-.room.cooling .air::before,
-.room.cooling .air::after {
-  animation-name: air-fall;
+.scene .lamp {
+  fill: var(--fixture);
+  transition: fill 0.6s;
 }
 
-.air-badge {
-  display: inline-flex;
+.lit .scene .lamp {
+  fill: var(--lamp);
+}
+
+.unit {
+  fill: var(--fixture);
+}
+
+.unit-slot {
+  stroke: var(--track);
+  stroke-width: 1.5;
+}
+
+.breeze,
+.tier,
+.track,
+.people {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.breeze {
+  stroke: var(--air, var(--accent));
+  stroke-width: 2.6;
+  animation: breeze 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes breeze {
+  from {
+    opacity: 0.55;
+    transform: translateY(-1.5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(2.5px);
+  }
+}
+
+.tier {
+  stroke: var(--track);
+  stroke-width: 5;
+  transition: stroke 0.6s;
+}
+
+.tier.on {
+  stroke: var(--air, var(--accent));
+}
+
+.track,
+.people {
+  stroke: var(--track);
+  stroke-width: 11;
+}
+
+.track.unknown {
+  stroke-width: 4;
+  stroke-dasharray: 2 11;
+}
+
+.people {
+  stroke: var(--accent);
+  transition:
+    stroke-dasharray 0.8s,
+    opacity 0.3s;
+}
+
+.scene-count,
+.scene-capacity {
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.scene-count {
+  fill: var(--text);
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.scene-capacity {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+.room-head {
+  position: absolute;
+  top: 0.9rem;
+  left: 1rem;
+}
+
+.room h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.ac-line {
+  display: flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.2rem 0.65rem 0.2rem 0.5rem;
-  border-radius: 1rem;
-  background: var(--air-solid);
-  color: #ffffff;
+  gap: 0.2rem;
+  margin: 0;
+  color: var(--muted);
   font-size: 0.8125rem;
+}
+
+.ac-line.on {
+  color: var(--air-text, var(--text));
   font-weight: 600;
 }
 
-@keyframes air-rise {
-  from {
-    transform: translateY(85%);
-    opacity: 0;
-  }
-  35% {
-    opacity: 1;
-  }
-  to {
-    transform: translateY(-60%);
-    opacity: 0;
-  }
+.room-foot {
+  margin: 0 1rem;
+  padding: 0.6rem 0 0.75rem;
+  border-top: 1px solid var(--border);
 }
 
-@keyframes air-fall {
-  from {
-    transform: translateY(-85%);
-    opacity: 0;
-  }
-  35% {
-    opacity: 1;
-  }
-  to {
-    transform: translateY(60%);
-    opacity: 0;
-  }
+.room-foot dl {
+  margin: 0;
 }
 
 /*
@@ -710,7 +765,7 @@ input[type='checkbox']:not(:disabled),
 
   .room.heating.clickable:hover,
   .room.cooling.clickable:hover {
-    border-color: rgb(var(--air));
+    border-color: var(--air);
   }
 
   .clickable:hover .card-link svg {
@@ -735,8 +790,9 @@ input[type='checkbox']:not(:disabled),
     transform: scale(0.96);
   }
 
+  /* Seçili öğenin vurgusundan belirgin biçimde soluk; ikisi karışmasın. */
   .nav a:not(.active):hover {
-    background: color-mix(in srgb, currentColor 9%, transparent);
+    background: color-mix(in srgb, currentColor 4%, transparent);
   }
 
   .filters button[aria-pressed='false']:hover {
@@ -771,23 +827,12 @@ input[type='checkbox']:not(:disabled),
     transition: none;
   }
 
-  .air::before {
+  .breeze {
     animation: none;
-    opacity: 1;
-    transform: translateY(45%);
-  }
-
-  .room.cooling .air::before {
-    transform: translateY(-45%);
-  }
-
-  .air::after {
-    content: none;
   }
 
   .room,
-  .room::before,
-  .bar span {
+  .scene * {
     transition: none;
   }
 }
@@ -860,18 +905,6 @@ input[type='checkbox']:not(:disabled),
   background: var(--surface);
 }
 
-.card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.room h2 {
-  margin: 0;
-  font-size: 1.125rem;
-}
-
 .badge {
   padding: 0.1rem 0.5rem;
   border: 1px solid var(--border);
@@ -885,49 +918,6 @@ input[type='checkbox']:not(:disabled),
   background: var(--accent-soft);
   color: var(--accent);
   font-weight: 600;
-}
-
-.count {
-  display: flex;
-  align-items: baseline;
-  gap: 0.35rem;
-  min-height: 3.5rem;
-  margin: 0.25rem 0 0.5rem;
-  color: var(--muted);
-}
-
-.count strong {
-  color: var(--text);
-  font-size: 3rem;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-.count .unknown {
-  color: var(--muted);
-  font-size: 1.25rem;
-}
-
-.bar {
-  height: 0.375rem;
-  margin-bottom: 0.5rem;
-  border-radius: 1rem;
-  background: var(--border);
-  overflow: hidden;
-}
-
-.bar span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--accent);
-  transition: width 0.3s;
-}
-
-.devices {
-  margin: 1rem 0 0;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--border);
 }
 
 .device {
