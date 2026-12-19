@@ -77,3 +77,9 @@ def test_error_messages_are_turkish_and_point_at_field(admin):
     errors = response.json()["detail"]["errors"]
     assert errors["ac_tiers"] == "0.tier: tam sayı olmalı; 0.target_c: en fazla 35 olmalı"
     assert errors["light_off_after_min"] == "sayı olmalı"
+
+
+def test_weather_override_can_be_cleared(admin):
+    assert by_key(admin.patch("/api/settings", json={"weather_override_c": 33}))["weather_override_c"]["value"] == 33
+    assert by_key(admin.patch("/api/settings", json={"weather_override_c": None}))["weather_override_c"]["value"] is None
+    assert admin.patch("/api/settings", json={"weather_override_c": 99}).status_code == 422

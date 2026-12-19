@@ -42,6 +42,11 @@ class Settings(BaseSettings):
     # Karar döngüsünün kaç saniyede bir çalıştığı (bekleme süreleri ayarlardan gelir).
     decision_interval_sec: float = 5.0
 
+    # Hava durumu (Open-Meteo, anahtar gerekmez). Varsayılan konum İstanbul; kampüsün konumunu yazın.
+    weather_latitude: float = 41.0082
+    weather_longitude: float = 28.9784
+    weather_cache_min: float = 30
+
     telegram_bot_token: str = ""
     telegram_chat_id: str = ""
 

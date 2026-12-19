@@ -151,3 +151,59 @@ class DeviceOut(BaseModel):
 
 class DeviceUpdate(BaseModel):
     power_w: float = Field(ge=0, le=100000, description="Cihaz gücü, W (enerji hesabı için)")
+
+
+class EnergyTotals(BaseModel):
+    light_hours: float = Field(description="Işığın önlenen açık kalma süresi, saat")
+    ac_hours: float = Field(description="Klimanın önlenen açık kalma süresi, saat")
+    kwh: float
+    tl: float
+    co2_kg: float
+
+
+class RoomEnergy(EnergyTotals):
+    room_id: str
+    name: str
+
+
+class EnergyAssumptions(BaseModel):
+    price_tl_per_kwh: float
+    co2_kg_per_kwh: float
+    baseline_off_hour: int = Field(description="Sistem olmasaydı cihazın en geç kapanacağı saat (İstanbul)")
+    text: str = Field(description="Panelde gösterilecek açıklama")
+
+
+class EnergyOut(BaseModel):
+    """Enerji paneli (K2-13, K3-08)."""
+
+    from_: datetime = Field(alias="from")
+    to: datetime
+    assumptions: EnergyAssumptions
+    total: EnergyTotals
+    rooms: list[RoomEnergy]
+
+    model_config = ConfigDict(populate_by_name=True, serialize_by_alias=True)
+
+
+class PrecoolOut(BaseModel):
+    """Bir sınıfın sıradaki dersi için ön soğutma planı (K2-12)."""
+
+    room_id: str
+    lesson_id: int
+    title: str
+    starts_at: datetime
+    is_exam: bool
+    expected_count: int
+    precool_starts_at: datetime = Field(description="Klimanın açılacağı an")
+    minutes: float
+    base_min: float
+    temp_extra_min: float
+    occupancy_extra_min: float
+    capped: bool = Field(description="Üst sınıra takıldı mı (sınav çarpanından önce)")
+    exam_multiplier: float
+    mode: str = Field(description='"soğutma", "ısıtma" ya da "yok" (sıcaklık eki yok)')
+    outside_c: float | None
+    outside_source: str = Field(description='"tahmin" (Open-Meteo), "elle" (weather_override_c) ya da "yok"')
+    tier: int
+    target_c: float
+    active: bool = Field(description="Şu an ön soğutma penceresinde mi")

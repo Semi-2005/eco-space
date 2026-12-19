@@ -41,7 +41,7 @@ Proje üç kişiyle, her biri kendi Claude oturumunda geliştiriliyor. Görev da
 │  ├─ app/config.py          # .env okuma
 │  ├─ app/db.py, models.py, schemas.py
 │  ├─ app/settings_catalog.py # karar motoru ayarları: varsayılan, açıklama, doğrulama
-│  ├─ app/api/               # rooms.py, occupancy.py, schedule.py, settings.py, tasks.py, devices.py, energy.py, auth.py, public.py
+│  ├─ app/api/               # rooms.py, occupancy.py, schedule.py, settings.py, tasks.py, devices.py, precool.py, energy.py, auth.py, public.py
 │  ├─ app/engine/            # decision.py, precool.py, tiers.py
 │  ├─ app/services/          # weather.py, mqtt_client.py, telegram_bot.py, energy.py, state.py (sınıf durumu), control.py (karar döngüsü), tasks.py (görevli görevleri)
 │  ├─ app/seed.py            # demo verisi (sınıflar, program, varsayılan ayarlar)

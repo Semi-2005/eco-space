@@ -248,3 +248,79 @@ def test_same_input_same_output_and_input_untouched():
 def test_default_settings_are_valid_engine_input():
     defaults = {key: spec.default for key, spec in SETTINGS_CATALOG.items()}
     assert decide(state(ac=ac_on()), defaults, NOW)  # varsayılanlarla da çalışır
+
+
+# --- Ön soğutma (K2-12) ---
+
+from app.engine.decision import Lesson  # noqa: E402
+
+PRECOOL_SETTINGS = {**{k: s.default for k, s in SETTINGS_CATALOG.items()}, **SETTINGS}
+
+
+def lesson(starts_in_min=20, length_min=110, expected=30, is_exam=False):
+    starts = NOW + timedelta(minutes=starts_in_min)
+    return Lesson(title="Final", starts_at=starts, ends_at=starts + timedelta(minutes=length_min), expected_count=expected, is_exam=is_exam)
+
+
+def precool_state(**overrides):
+    # Sınıf saatlerdir boş, ışık ve klima kapalı; 40 kişilik sınıfa 30 kişi (%75) bekleniyor.
+    base = dict(empty_since=NOW - timedelta(hours=3), light={"on": False}, ac={"on": False, "tier": 1, "target_c": 25})
+    return state(**{**base, **overrides})
+
+
+def test_precool_turns_ac_on_inside_window():
+    # 31 °C: 10 temel + 20 sıcaklık + 7.5 doluluk = 37.5 dk; ders 20 dk sonra → pencerede.
+    room = precool_state(lesson=lesson(starts_in_min=20), outside_c=31)
+    [action] = decide(room, PRECOOL_SETTINGS, NOW)
+    assert (action.device, action.payload) == ("ac", {"on": True, "tier": 3, "target_c": 23.0})
+    assert action.reason == "ön soğutma: 13:20 Final (38 dk önce, dışarısı 31 °C)"
+
+
+def test_precool_waits_until_window():
+    room = precool_state(lesson=lesson(starts_in_min=40), outside_c=31)  # 37.5 dk'lık pencere henüz başlamadı
+    assert decide(room, PRECOOL_SETTINGS, NOW) == []
+
+
+def test_hotter_weather_starts_earlier():
+    room = precool_state(lesson=lesson(starts_in_min=40), outside_c=36)  # 10 + 30 + 7.5 = 47.5 → 45
+    assert [a.device for a in decide(room, PRECOOL_SETTINGS, NOW)] == ["ac"]
+
+
+def test_exam_starts_earlier():
+    room = precool_state(lesson=lesson(starts_in_min=50, is_exam=True), outside_c=31)  # 37.5 × 1.5 = 56.25
+    [action] = decide(room, PRECOOL_SETTINGS, NOW)
+    assert "sınav" in action.reason
+
+
+def test_precool_works_without_camera_and_ignores_empty_room():
+    """Ders öncesi kamera kapalı olabilir; boş sınıf kuralı ön soğutmayı kapatmaz."""
+    unknown = precool_state(count=None, empty_since=None, lesson=lesson(), outside_c=31)
+    assert [a.payload["on"] for a in decide(unknown, PRECOOL_SETTINGS, NOW)] == [True]
+    already_on = precool_state(ac={"on": True, "tier": 3, "target_c": 23}, ac_on_since=NOW - timedelta(minutes=30), lesson=lesson(), outside_c=31)
+    assert decide(already_on, PRECOOL_SETTINGS, NOW) == []
+
+
+def test_precool_unknown_weather_still_runs_with_base_time():
+    room = precool_state(lesson=lesson(starts_in_min=15), outside_c=None)  # 10 + 7.5 = 17.5 dk
+    [action] = decide(room, PRECOOL_SETTINGS, NOW)
+    assert "hava durumu bilinmiyor" in action.reason
+
+
+def test_no_precool_for_room_without_iot():
+    room = no_iot(lesson=lesson(), outside_c=31, count=None, empty_since=None)
+    assert decide(room, PRECOOL_SETTINGS, NOW) == []
+
+
+def test_ac_stays_on_at_lesson_start_until_wait_passes():
+    """Ön soğutmayla açılan klima, öğrenciler gelmeden dersin ilk dakikasında kapanmamalı."""
+    running = lesson(starts_in_min=-1)
+    room = precool_state(ac={"on": True, "tier": 3, "target_c": 23}, ac_on_since=NOW - timedelta(minutes=40), lesson=running, outside_c=31)
+    assert decide(room, PRECOOL_SETTINGS, NOW) == []  # kademe de düşmez
+    later = NOW + timedelta(minutes=14)
+    assert ("ac", {"on": False}) in devices(decide(room, PRECOOL_SETTINGS, later + timedelta(minutes=1)))
+
+
+def test_lesson_with_students_uses_occupancy_tiers():
+    running = lesson(starts_in_min=-10)
+    room = precool_state(count=10, empty_since=None, ac={"on": True, "tier": 3, "target_c": 23}, lesson=running)
+    assert devices(decide(room, PRECOOL_SETTINGS, NOW)) == [("ac", {"on": True, "tier": 1, "target_c": 25})]

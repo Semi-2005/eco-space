@@ -4,6 +4,7 @@ Hem `GET /api/rooms` hem de karar döngüsü bu fonksiyonları kullanır, böyle
 panelin gösterdiği ile motorun karar verdiği durum aynı olur.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
@@ -11,7 +12,7 @@ from typing import Any
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from app.models import OccupancyReading, Room, Setting, Task
+from app.models import OccupancyReading, Room, Schedule, Setting, Task
 
 
 def load_settings(db: Session) -> dict[str, Any]:
@@ -107,3 +108,24 @@ def task_status(db: Session, room_id: str) -> TaskStatus:
         select(Task.created_at).where(Task.room_id == room_id).order_by(Task.created_at.desc()).limit(1)
     ).first()
     return TaskStatus(has_open=has_open is not None, last_created_at=last)
+
+
+def current_or_next_lesson(db: Session, room_id: str, now: datetime) -> Schedule | None:
+    """Sınıfın şu an süren ya da sıradaki, iptal edilmemiş dersi (iptal edilen ders için sınıf hazırlanmaz)."""
+    return db.scalars(
+        select(Schedule)
+        .where(Schedule.room_id == room_id, Schedule.cancelled.is_(False), Schedule.ends_at > now)
+        .order_by(Schedule.starts_at, Schedule.id)
+        .limit(1)
+    ).first()
+
+
+def outside_temperature(
+    settings: dict[str, Any], forecast: Callable[[datetime], float | None] | None, when: datetime
+) -> tuple[float | None, str]:
+    """Dış sıcaklık ve kaynağı: "elle" (demo ayarı), "tahmin" (Open-Meteo) ya da "yok"."""
+    override = settings.get("weather_override_c")
+    if override is not None:
+        return float(override), "elle"
+    value = forecast(when) if forecast is not None else None
+    return value, "tahmin" if value is not None else "yok"

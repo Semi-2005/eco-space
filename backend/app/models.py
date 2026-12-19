@@ -136,3 +136,29 @@ class Task(Base):
         CheckConstraint("status IN ('open', 'done')", name="ck_tasks_status"),
         Index("ix_tasks_status", "status"),
     )
+
+
+class AutoOff(Base):
+    """Karar motorunun boş sınıfta kapattığı bir cihaz (enerji hesabı, K2-13).
+
+    Komut gönderilince açılır; cihaz kapandığını bildirince `confirmed_at`, yeniden
+    açılınca `on_again_at` yazılır. Önlenen açık kalma süresi `confirmed_at`'ten
+    başlar (bkz. app/services/energy.py). Elle kapatılan cihaz burada yer almaz.
+    """
+
+    __tablename__ = "auto_offs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    room_id: Mapped[str] = mapped_column(ForeignKey("rooms.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(String(8))
+    commanded_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    confirmed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, default=None)
+    on_again_at: Mapped[datetime | None] = mapped_column(UTCDateTime, default=None)
+    reason: Mapped[str] = mapped_column(String(256), default="")
+
+    room: Mapped[Room] = relationship()
+
+    __table_args__ = (
+        CheckConstraint("kind IN ('light', 'ac')", name="ck_auto_offs_kind"),
+        Index("ix_auto_offs_room_kind", "room_id", "kind"),
+    )

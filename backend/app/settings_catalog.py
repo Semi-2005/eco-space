@@ -14,6 +14,8 @@ from typing import Annotated, Any
 from pydantic import AfterValidator, BaseModel, Field, TypeAdapter
 
 Minutes = Annotated[float, Field(ge=0, le=24 * 60, allow_inf_nan=False)]
+Celsius = Annotated[float, Field(ge=-40, le=60, allow_inf_nan=False)]
+Positive = Annotated[float, Field(gt=0, le=1000, allow_inf_nan=False)]
 
 
 class TierBand(BaseModel):
@@ -75,5 +77,43 @@ SETTINGS_CATALOG: dict[str, SettingSpec] = {
         ],
         "Doluluk yüzdesine göre klima kademesi ve hedef sıcaklık; ilk kademe %0'dan başlar",
         TypeAdapter(TierList),
+    ),
+    # --- Ön soğutma / ısıtma (K2-12, app/engine/precool.py) ---
+    "precool_base_min": SettingSpec(10, "Ön soğutmanın temel süresi, dakika", TypeAdapter(Minutes)),
+    "precool_hot_above_c": SettingSpec(
+        24, "Dış sıcaklık bunun üstündeyse soğutma için ek süre eklenir, °C", TypeAdapter(Celsius)
+    ),
+    "precool_cold_below_c": SettingSpec(
+        12, "Dış sıcaklık bunun altındaysa ısıtma için ek süre eklenir, °C", TypeAdapter(Celsius)
+    ),
+    "precool_temp_step_c": SettingSpec(
+        2, "Eşikten her bu kadar derece (başlanan her kademe) ek süre getirir, °C", TypeAdapter(Positive)
+    ),
+    "precool_temp_step_min": SettingSpec(5, "Her sıcaklık kademesinin eklediği süre, dakika", TypeAdapter(Minutes)),
+    "precool_occupancy_max_min": SettingSpec(
+        10, "Sınıf tam dolu beklenirse eklenen süre, dakika (doluluk oranıyla orantılı)", TypeAdapter(Minutes)
+    ),
+    "precool_max_min": SettingSpec(45, "Ön soğutma süresinin üst sınırı (sınav çarpanından önce), dakika", TypeAdapter(Minutes)),
+    "precool_exam_multiplier": SettingSpec(
+        1.5,
+        "Sınavda süre bu çarpanla uzar ve klima bir kademe güçlü çalışır",
+        TypeAdapter(Annotated[float, Field(ge=1, le=5, allow_inf_nan=False)]),
+    ),
+    "weather_override_c": SettingSpec(
+        None,
+        "Demo için elle dış sıcaklık, °C; boşsa (null) Open-Meteo tahmini kullanılır",
+        TypeAdapter(Celsius | None),
+    ),
+    # --- Enerji hesabı (K2-13, app/services/energy.py). Değerler yer tutucudur, kaynağıyla güncellenmeli ---
+    "energy_price_tl_per_kwh": SettingSpec(
+        3.0, "Elektrik birim fiyatı, TL/kWh (yer tutucu)", TypeAdapter(Annotated[float, Field(ge=0, le=1000, allow_inf_nan=False)])
+    ),
+    "energy_co2_kg_per_kwh": SettingSpec(
+        0.44, "Şebeke emisyon faktörü, kg CO₂/kWh (yer tutucu)", TypeAdapter(Annotated[float, Field(ge=0, le=5, allow_inf_nan=False)])
+    ),
+    "energy_baseline_off_hour": SettingSpec(
+        18,
+        "Sistem olmasaydı açık kalan cihazın en geç kapatılacağı saat (İstanbul); önlenen süre bu saatte biter",
+        TypeAdapter(Annotated[int, Field(ge=0, le=24)]),
     ),
 }

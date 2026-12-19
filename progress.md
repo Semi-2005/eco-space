@@ -108,9 +108,9 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 
 **Kişi 2**
 
-- [ ] K2-11 · `weather.py`: Open-Meteo saatlik tahmini, önbellekli
-- [ ] K2-12 · `precool.py`: temel süre + sıcaklığa göre ek + doluluğa orantılı ek, üst sınırlı, sınav çarpanıyla
-- [ ] K2-13 · `energy.py`: önlenen açık kalma süresi × cihaz gücü → kWh, TL, CO₂
+- [x] K2-11 · `weather.py`: Open-Meteo saatlik tahmini, önbellekli — bitti 2026-12-19 08:23
+- [x] K2-12 · `precool.py`: temel süre + sıcaklığa göre ek + doluluğa orantılı ek, üst sınırlı, sınav çarpanıyla — bitti 2026-12-19 08:23
+- [x] K2-13 · `energy.py`: önlenen açık kalma süresi × cihaz gücü → kWh, TL, CO₂ — bitti 2026-12-19 08:23
 
 **Kişi 3**
 
@@ -179,6 +179,9 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 2
 
+- 2026-12-19 08:23 · K2-13 · Karar motoru bir cihazı kapatınca `auto_offs` kaydı açılıyor; süre cihaz kapandığını bildirince başlıyor, yeniden açılınca ya da 18:00'de (İstanbul) bitiyor. kWh = süre × cihaz gücü, TL ve CO₂ ayarlardan (yer tutucu: 3 TL/kWh, 0,44 kg/kWh). `GET /api/energy` sınıf başına ve toplamı, varsayım metniyle döndürüyor (K3-08 için). Uçtan uca denemede cihazın yanıtı kayıttan önce gelince ışık sayılmıyordu; kayıt artık komuttan önce açılıyor
+- 2026-12-19 08:23 · K2-12 · `precool.py`: temel + kademeli sıcaklık eki (soğutma ve ısıtma) + doluluğa orantılı ek, 45 dk üst sınır, sınav ×1,5 ve bir kademe güçlü. Karar motoru iptal edilmemiş dersten önce klimayı açıyor; pencerede kapatma kuralı çalışmıyor, ders başlayınca boş sınıfta klima en az `ac_off_after_min` daha açık. `GET /api/precool` planı gösteriyor. Uçtan uca: A101'de 15 dk sonraki sınav için gerçek tahminle (6,5 °C, ısıtma) 51 dk'lık pencere, klima kademe 3'e geçti
+- 2026-12-19 08:23 · K2-11 · `weather.py`: Open-Meteo saatlik tahmini (anahtar yok, yalnızca konum gider; `.env`: `WEATHER_LATITUDE/LONGITUDE`, varsayılan İstanbul), 30 dk bellekte; servis düşerse eski tahmin, hiç yoksa "bilinmiyor". Demo için `weather_override_c` ayarı. Gerçek servisten 96 saatlik tahmin alındı. Backend'de 200 test geçiyor
 - 2026-12-19 07:31 · K3-05 · Kullanıcı istedi, Kişi 2 yaptı. Backend: `POST/PATCH/DELETE /api/rooms`, `GET/PATCH /api/devices` (sınıf kodu MQTT'ye uygun olmalı). Panel: "Sınıflar ve cihazlar" (ekle, düzenle, cihaz gücü, onaylı silme) ve "Ders programı" (ekle, iptal/geri al, sınav işareti, sil; saatler İstanbul, sunucuya UTC). Tarayıcıda denendi: B204 kapasite/güç değişti, D101 eklenip silindi, 09:00 İstanbul dersi 06:00Z kaydedildi
 - 2026-12-19 07:31 · K3-04 · Kullanıcı istedi, Kişi 2 yaptı. "Kurallar" sayfası: dört bekleme süresi ve düzenlenebilir doluluk kademeleri tablosu; sunucunun Türkçe hataları ilgili alanın altında. Tarayıcıda denendi: sırasız kademe reddedildi, geçerli değişiklik kaydedildi
 - 2026-12-19 07:31 · K3-06 · Kullanıcı istedi, Kişi 2 yaptı. `.env` içindeki `ADMIN_PASSWORD` ile giriş (`/api/auth/login`), imzalı ve 12 saat geçerli anahtar; ayar, program, sınıf ve cihaz değiştiren uçlar korumalı. Panelde giriş ekranı, çıkış, süresi dolunca uyarıyla giriş ekranına dönüş. Backend'de 145 test geçiyor, `npm run build` ve `lint` temiz; API tipleri yenilendi

@@ -69,6 +69,8 @@ Tablolar uygulama açılırken oluşturulur (yoksa). Broker kapalıysa backend y
 | `PATCH/DELETE /api/rooms/{id}` 🔒 | Ad, kapasite, IoT; silme sayımları, dersleri ve görevleri de siler |
 | `GET /api/devices` | Cihazlar, güçleri ve son durumları; `room_id` ile süzülür |
 | `PATCH /api/devices/{id}` 🔒 | Cihaz gücü (`{"power_w": 2500}`) |
+| `GET /api/precool` | IoT'li sınıfların sıradaki dersi için ön soğutma planı: süre ve parçaları, dış sıcaklık ve kaynağı, kademe, klimanın açılacağı an |
+| `GET /api/energy` | Önlenen açık kalma süresi, kWh, TL, CO₂ (sınıf başına ve toplam) ve varsayımların metni; `from`/`to` (varsayılan: bugün, İstanbul) |
 | `POST /api/rooms/{id}/light` | Işığı elle açar/kapatır (`{"on": true}`). `202`; IoT yoksa `409`, MQTT bağlı değilse `503` |
 | `GET /api/settings` | Bütün eşikler: değer, varsayılan, açıklama |
 | `PATCH /api/settings` 🔒 | Ayarları birlikte değiştirir, örn. `{"light_off_after_min": 0.5}`. Biri geçersizse hiçbiri kaydedilmez: `422`, `detail.errors` anahtar → Türkçe hata |
@@ -92,7 +94,8 @@ Kurallar:
 2. Boş sınıfta ışık `light_off_after_min`, klima `ac_off_after_min` dakika sonra kapanır. Süre, sınıfın boşaldığı ya da cihazın açıldığı andan (hangisi sonraysa) sayılır; boş sınıfta elle açılan ışık hemen geri kapanmaz.
 3. Klima açıksa kademesi ve hedef sıcaklığı doluluk yüzdesine (`kişi / kapasite`) göre `ac_tiers` listesinden ayarlanır (`app/engine/tiers.py`). Boşken kapanmayı beklerken en alt kademeye iner.
 4. Işık ve klima kendiliğinden açılmaz. Işığı sınıfa giren kişi açar; klimayı ön soğutma (K2-12) açacak.
-5. IoT'si olmayan sınıf `task_after_min` dakika boşsa görevliye görev açılır. Açık görev varken ya da aynı boş kalma döneminde görev zaten verildiyse yenisi açılmaz. Telegram botu (K1-07) açık görevleri `app/services/tasks.py` ile okur ve kapatır.
+5. **Ön soğutma / ısıtma** (`app/engine/precool.py`): iptal edilmemiş bir dersten önce klima, beklenen kalabalığa göre kademede açılır. Süre = `precool_base_min` + dış sıcaklık `precool_hot_above_c` üstünde ya da `precool_cold_below_c` altında kaldıkça her başlanan `precool_temp_step_c` derece için `precool_temp_step_min` + beklenen doluluk oranı × `precool_occupancy_max_min`; `precool_max_min` ile kesilir. Sınavda sonuç `precool_exam_multiplier` ile çarpılır ve klima bir kademe güçlü çalışır. Bu pencerede klimaya kapatma ve doluluk kuralları dokunmaz, sayı bilinmese de çalışır. Ders başladıktan sonra sınıf boşsa klima en az `ac_off_after_min` dakika açık kalır.
+6. IoT'si olmayan sınıf `task_after_min` dakika boşsa görevliye görev açılır. Açık görev varken ya da aynı boş kalma döneminde görev zaten verildiyse yenisi açılmaz. Telegram botu (K1-07) açık görevleri `app/services/tasks.py` ile okur ve kapatır.
 
 Ayarlar (`settings` tablosu; tanımlar, varsayılanlar ve doğrulama `app/settings_catalog.py` içinde):
 
@@ -103,6 +106,12 @@ Ayarlar (`settings` tablosu; tanımlar, varsayılanlar ve doğrulama `app/settin
 | `task_after_min` | 15 | IoT'siz sınıf için görev verilmeden önceki bekleme, dakika |
 | `occupancy_stale_sec` | 30 | Bu süredir sayı gelmiyorsa kişi sayısı "bilinmiyor" |
 | `ac_tiers` | %0 → 1 / 25 °C, %34 → 2 / 24 °C, %67 → 3 / 23 °C | `[{"min_pct", "tier", "target_c"}]`; ilk eleman %0'dan başlar, yüzdeler artan sırada, sıcaklık 10–35 °C |
+
+| `precool_*` | 10 dk, > 24 °C, < 12 °C, 2 °C / 5 dk, 10 dk, en çok 45 dk, sınav ×1,5 | Ön soğutma parametreleri (yukarıdaki 5. kural) |
+| `weather_override_c` | `null` | Demo için elle dış sıcaklık; boşsa Open-Meteo tahmini |
+| `energy_price_tl_per_kwh` | 3,0 | Elektrik birim fiyatı, TL/kWh (yer tutucu) |
+| `energy_co2_kg_per_kwh` | 0,44 | Şebeke emisyon faktörü, kg CO₂/kWh (yer tutucu) |
+| `energy_baseline_off_hour` | 18 | Sistem olmasaydı cihazın en geç kapanacağı saat (İstanbul) |
 
 Yeni bir eşik eklemek için `SETTINGS_CATALOG` içine bir satır eklemek yeter; uygulama açılırken eksik ayarları veritabanına ekler.
 
@@ -117,6 +126,14 @@ Modele sonradan eklenen boş bırakılabilir sütunlar (örn. `devices.on_since`
 3. Numarayı `TELEGRAM_CHAT_ID` satırına yazıp backend'i yeniden başlatın.
 
 Açık görevler bu sohbete "Yapıldı" butonuyla gider; butona yalnızca bu sohbetten basılabilir. Grup da olur (numara eksiyle başlar). Aynı token'ı aynı anda tek bir backend kullanabilir; diğer bilgisayarlarda boş bırakın.
+
+## Hava durumu
+
+`app/services/weather.py` Open-Meteo'dan saatlik sıcaklık tahmini alır (API anahtarı gerekmez; yalnızca konum gider). Konum `.env` içindeki `WEATHER_LATITUDE` ve `WEATHER_LONGITUDE` (varsayılan İstanbul). Tahmin `WEATHER_CACHE_MIN` (30) dakika bellekte tutulur. Servise ulaşılamazsa son tahmin kullanılır, hiç yoksa sıcaklık "bilinmiyor" sayılır ve ön soğutma sıcaklık eki olmadan hesaplanır; yeniden deneme en erken 2 dakika sonra. Demoda mevsimden bağımsız senaryo için `weather_override_c` ayarı tahminin yerine geçer.
+
+## Enerji hesabı
+
+Karar motoru boş sınıfta bir cihazı kapatınca `auto_offs` tablosuna kayıt açılır; cihaz kapandığını bildirince süre başlar, yeniden açılınca biter. Varsayım: sistem olmasaydı cihaz biri yeniden açana kadar ya da en geç `energy_baseline_off_hour` saatinde (İstanbul) kapanırdı. kWh = önlenen süre × cihaz gücü (`devices.power_w`); TL ve CO₂ ayarlardaki birim fiyat ve emisyon faktörüyle. Elle kapatmalar ve IoT'siz sınıflardaki görevler sayılmaz. `GET /api/energy` varsayımları panelde gösterilecek bir metinle birlikte döndürür.
 
 ## Testler
 
