@@ -50,7 +50,7 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 **Kişi 2**
 
 - [x] K2-01 · FastAPI iskeleti, `.env` okuma, SQLite modelleri — bitti 2026-12-19 04:18
-- [ ] K2-02 · Mosquitto'yu `docker-compose` ile çalıştır — sürüyor (Kişi 2): kalan: `docker compose up -d` Docker olan makinede denenmeli (`mosquitto.conf` yerelde doğrulandı)
+- [x] K2-02 · Mosquitto'yu `docker-compose` ile çalıştır — bitti 2026-12-19 04:35
 
 **Kişi 3**
 
@@ -159,6 +159,8 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 1
 
+- 2026-12-19 04:35 · K2-02 · Repodaki `docker-compose.yml` ve `mosquitto.conf` ile Windows'ta `docker compose up -d` çalışıyor: kap sağlıklı, komut/durum mesajları, retained ve yeniden başlatmada koruma geçti
+- 2026-12-19 04:32 · K2-02 · `docker-compose.yml` Windows'ta Docker ile denendi: kap sağlıklı, komut/durum mesajları, retained ve yeniden başlatmada koruma geçti. Repoda `mosquitto.conf` olmadığı için geçici bir conf kullanıldı; asıl dosyayla deneme kaldı
 - 2026-12-19 04:11 · K1-01 · YOLO26n RTX 4060'ta `cuda:0` ile çalışıyor, kare başına yaklaşık 47 ms. Örnek karede 4/4, salon fotoğrafında 3/3 kişi doğru sayıldı
 - 2026-12-19 03:50 · O-01, K1-01 · `docs/contracts.md` taslağı, `detector.py`, `eval/count_image.py` ve `vision/requirements.txt` eklendi (commit 90bf3a2)
 
