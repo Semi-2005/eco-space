@@ -15,10 +15,10 @@ LESSON = {
 
 
 @pytest.fixture
-def rooms(client):
+def rooms(admin):
     with SessionLocal() as db:
         seed_demo_rooms(db)
-    return client
+    return admin
 
 
 def test_create_and_read(rooms):

@@ -301,3 +301,219 @@ a {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* Yönetim paneli */
+.narrow {
+  max-width: 24rem;
+}
+
+.panel {
+  margin: 0 0 1.25rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.panel legend,
+.panel h2 {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+fieldset.panel legend {
+  float: left;
+  width: 100%;
+}
+
+fieldset.panel legend + * {
+  clear: both;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 0 1rem;
+  margin-top: 1rem;
+}
+
+/* Açıklaması uzun alan, yanındaki alanların kutusunu aşağı itmesin. */
+.form-grid .field {
+  align-content: start;
+}
+
+.field input:not([type='checkbox']),
+.table input:not([type='checkbox']),
+.table select {
+  width: 100%;
+  min-width: 4.5rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+}
+
+.field input:focus-visible,
+.field select:focus-visible,
+.table input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.field input[aria-invalid='true'] {
+  border-color: #c0522e;
+}
+
+.field input:disabled,
+.table input:disabled {
+  background: var(--bg);
+  color: var(--muted);
+}
+
+.field.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 400;
+}
+
+.input-unit {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.error-text {
+  margin: 0;
+  color: #8a2f12;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.success {
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #a9d6c2;
+  border-radius: 0.5rem;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.button.inline {
+  width: auto;
+  padding: 0.5rem 0.9rem;
+}
+
+.button.danger {
+  border-color: #c0522e;
+  color: #8a2f12;
+}
+
+.actions,
+.row-actions,
+.toolbar,
+.subnav-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.actions {
+  margin-top: 0.75rem;
+}
+
+.row-actions {
+  flex-wrap: nowrap;
+}
+
+.toolbar {
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.toolbar .field {
+  margin-bottom: 0;
+}
+
+.inline-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.inline-field select {
+  padding: 0.4rem 0.6rem;
+}
+
+.subnav-row {
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.subnav-row .subnav {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.table thead th {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.table tr.cancelled td {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.table tr.cancelled td.row-actions,
+.table tr.cancelled td:nth-child(6) {
+  text-decoration: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

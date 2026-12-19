@@ -21,6 +21,14 @@ cloudflared tunnel --url http://localhost:5173
 
 Telefonda kamera yalnızca HTTPS adresinde açılır (bilgisayarda `localhost` da olur).
 
+## Yönetim paneli
+
+`/yonetim` giriş ister. Şifre, backend'in okuduğu repo kökündeki `.env` dosyasında `ADMIN_PASSWORD` olarak durur; boşsa giriş kapalıdır. Giriş anahtarı tarayıcı sekmesinde (`sessionStorage`) tutulur: sekme kapanınca ya da süresi dolunca yeniden giriş istenir.
+
+- **Kurallar:** bekleme süreleri ve doluluk kademeleri (`/api/settings`). Kaydedilen değer yeniden başlatmadan karara yansır.
+- **Sınıflar ve cihazlar:** sınıf ekleme, düzenleme, silme ve cihaz güçleri (`/api/rooms`, `/api/devices`).
+- **Ders programı:** ders ve sınav ekleme, iptal, silme (`/api/schedule`). Saatler İstanbul saatiyle girilir ve gösterilir; sunucuya UTC gider (Türkiye'de yaz saati yok, fark hep +03:00).
+
 ## API tipleri
 
 Tipler backend'in şemasından üretilir, elle yazılmaz. Backend çalışırken:

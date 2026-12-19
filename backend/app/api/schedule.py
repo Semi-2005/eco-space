@@ -11,6 +11,7 @@ from pydantic import AwareDatetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.api.auth import require_admin
 from app.db import get_db
 from app.models import Room, Schedule
 from app.schemas import ScheduleIn, ScheduleOut, ScheduleUpdate
@@ -48,7 +49,7 @@ def list_schedule(
     return list(db.scalars(query.order_by(Schedule.starts_at, Schedule.id)))
 
 
-@router.post("", response_model=ScheduleOut, status_code=201)
+@router.post("", response_model=ScheduleOut, status_code=201, dependencies=[Depends(require_admin)])
 def create_schedule(item: ScheduleIn, db: Session = Depends(get_db)) -> Schedule:
     _require_room(db, item.room_id)
     schedule = Schedule(**item.model_dump())
@@ -62,7 +63,7 @@ def get_schedule(schedule_id: int, db: Session = Depends(get_db)) -> Schedule:
     return _get(db, schedule_id)
 
 
-@router.patch("/{schedule_id}", response_model=ScheduleOut)
+@router.patch("/{schedule_id}", response_model=ScheduleOut, dependencies=[Depends(require_admin)])
 def update_schedule(schedule_id: int, changes: ScheduleUpdate, db: Session = Depends(get_db)) -> Schedule:
     """Yalnızca gönderilen alanları değiştirir; dersi iptal etmek için `{"cancelled": true}`."""
     schedule = _get(db, schedule_id)
@@ -81,7 +82,7 @@ def update_schedule(schedule_id: int, changes: ScheduleUpdate, db: Session = Dep
     return schedule
 
 
-@router.delete("/{schedule_id}", status_code=204)
+@router.delete("/{schedule_id}", status_code=204, dependencies=[Depends(require_admin)])
 def delete_schedule(schedule_id: int, db: Session = Depends(get_db)) -> Response:
     db.delete(_get(db, schedule_id))
     db.commit()

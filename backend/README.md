@@ -63,16 +63,24 @@ Tablolar uygulama açılırken oluşturulur (yoksa). Broker kapalıysa backend y
 |---|---|
 | `POST /api/occupancy` | Vision'dan kişi sayısı alır. `204`; sınıf kayıtlı değilse `404` |
 | `GET /api/rooms` | Sınıflar, anlık sayı ve cihazların bildirdiği son durum. Sayı `occupancy_stale_sec` saniyeden eskiyse `null` |
+| `POST /api/auth/login` | Yönetici girişi: `{"password": ...}` → `{"token", "expires_at"}`. Şifre yanlışsa `401`, `ADMIN_PASSWORD` ayarlı değilse `503` |
+| `GET /api/auth/check` | Anahtar geçerli mi: `204` ya da `401` |
+| `POST /api/rooms` 🔒 | Sınıf ekler, ışık ve klima kayıtlarıyla. `201`; aynı kod varsa `409`. Kod yalnızca harf, rakam, `-`, `_` (MQTT konusunda kullanılır) |
+| `PATCH/DELETE /api/rooms/{id}` 🔒 | Ad, kapasite, IoT; silme sayımları, dersleri ve görevleri de siler |
+| `GET /api/devices` | Cihazlar, güçleri ve son durumları; `room_id` ile süzülür |
+| `PATCH /api/devices/{id}` 🔒 | Cihaz gücü (`{"power_w": 2500}`) |
 | `POST /api/rooms/{id}/light` | Işığı elle açar/kapatır (`{"on": true}`). `202`; IoT yoksa `409`, MQTT bağlı değilse `503` |
 | `GET /api/settings` | Bütün eşikler: değer, varsayılan, açıklama |
-| `PATCH /api/settings` | Ayarları birlikte değiştirir, örn. `{"light_off_after_min": 0.5}`. Biri geçersizse hiçbiri kaydedilmez: `422`, `detail.errors` anahtar → Türkçe hata |
+| `PATCH /api/settings` 🔒 | Ayarları birlikte değiştirir, örn. `{"light_off_after_min": 0.5}`. Biri geçersizse hiçbiri kaydedilmez: `422`, `detail.errors` anahtar → Türkçe hata |
 | `GET /api/schedule` | Ders programı; `room_id`, `from`, `to` ile süzülür (aralıkla kesişen dersler) |
-| `POST /api/schedule` | Ders ya da sınav ekler. `201`; sınıf yoksa `404`, bitiş başlangıçtan önceyse `422` |
-| `GET/PATCH/DELETE /api/schedule/{id}` | Tek ders. `PATCH` yalnızca gönderilen alanları değiştirir; iptal için `{"cancelled": true}` |
+| `POST /api/schedule` 🔒 | Ders ya da sınav ekler. `201`; sınıf yoksa `404`, bitiş başlangıçtan önceyse `422` |
+| `GET/PATCH/DELETE /api/schedule/{id}` | Tek ders (değiştirme ve silme 🔒). `PATCH` yalnızca gönderilen alanları değiştirir; iptal için `{"cancelled": true}` |
 | `GET /api/tasks` | Görevliye verilen görevler, en yenisi önce; `status=open\|done`, `room_id` ile süzülür |
 | `POST /api/tasks/{id}/done` | Görevi "yapıldı" yapar (Telegram'daki butonun karşılığı); tekrar çağrılırsa değişmez |
 
-Biçimler: `docs/contracts.md` (2 ve 4) ve `/openapi.json`. Yönetici girişi (K3-06) gelene kadar ayar ve program uçları korumasızdır.
+Biçimler: `docs/contracts.md` (2 ve 4) ve `/openapi.json`.
+
+🔒 Yönetici girişi gerekir: `Authorization: Bearer <token>` (yoksa ya da süresi dolduysa `401`). Şifre `.env` içindeki `ADMIN_PASSWORD`; boşsa giriş kapalıdır ve bu uçlar kullanılamaz. Anahtar `ADMIN_SESSION_HOURS` (varsayılan 12) saat geçerlidir, sunucu oturum tutmaz; `SECRET_KEY` ya da şifre değişince eski anahtarlar geçersiz olur. Okuma uçları, panelden ışık açma/kapama ve görevi "yapıldı" yapma açıktır.
 
 ## Karar döngüsü
 

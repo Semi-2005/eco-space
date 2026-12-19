@@ -12,6 +12,7 @@ from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.api.auth import require_admin
 from app.db import get_db
 from app.models import Setting
 from app.schemas import SettingOut
@@ -77,7 +78,7 @@ def list_settings(db: Session = Depends(get_db)) -> list[SettingOut]:
     return _all(db)
 
 
-@router.patch("", response_model=list[SettingOut])
+@router.patch("", response_model=list[SettingOut], dependencies=[Depends(require_admin)])
 def update_settings(
     changes: dict[str, Any] = Body(examples=[{"light_off_after_min": 0.5, "ac_off_after_min": 1}]),
     db: Session = Depends(get_db),

@@ -94,9 +94,9 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 
 **Kişi 3**
 
-- [ ] K3-04 · Yönetici paneli: bekleme süreleri ve doluluk kademeleri
-- [ ] K3-05 · Yönetici paneli: sınıflar, cihazlar, ders programı
-- [ ] K3-06 · Basit yönetici girişi (tek şifre, `.env` içinden)
+- [x] K3-04 · Yönetici paneli: bekleme süreleri ve doluluk kademeleri — bitti 2026-12-19 07:31
+- [x] K3-05 · Yönetici paneli: sınıflar, cihazlar, ders programı — bitti 2026-12-19 07:31
+- [x] K3-06 · Basit yönetici girişi (tek şifre, `.env` içinden) — bitti 2026-12-19 07:31
 
 ### Saat 20–34 · Akıllı özellikler
 
@@ -175,6 +175,9 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 2
 
+- 2026-12-19 07:31 · K3-05 · Kullanıcı istedi, Kişi 2 yaptı. Backend: `POST/PATCH/DELETE /api/rooms`, `GET/PATCH /api/devices` (sınıf kodu MQTT'ye uygun olmalı). Panel: "Sınıflar ve cihazlar" (ekle, düzenle, cihaz gücü, onaylı silme) ve "Ders programı" (ekle, iptal/geri al, sınav işareti, sil; saatler İstanbul, sunucuya UTC). Tarayıcıda denendi: B204 kapasite/güç değişti, D101 eklenip silindi, 09:00 İstanbul dersi 06:00Z kaydedildi
+- 2026-12-19 07:31 · K3-04 · Kullanıcı istedi, Kişi 2 yaptı. "Kurallar" sayfası: dört bekleme süresi ve düzenlenebilir doluluk kademeleri tablosu; sunucunun Türkçe hataları ilgili alanın altında. Tarayıcıda denendi: sırasız kademe reddedildi, geçerli değişiklik kaydedildi
+- 2026-12-19 07:31 · K3-06 · Kullanıcı istedi, Kişi 2 yaptı. `.env` içindeki `ADMIN_PASSWORD` ile giriş (`/api/auth/login`), imzalı ve 12 saat geçerli anahtar; ayar, program, sınıf ve cihaz değiştiren uçlar korumalı. Panelde giriş ekranı, çıkış, süresi dolunca uyarıyla giriş ekranına dönüş. Backend'de 145 test geçiyor, `npm run build` ve `lint` temiz; API tipleri yenilendi
 - 2026-12-19 07:11 · K2-10 · Karar motoru için 59 birim testi (`test_decision.py`, `test_tiers.py`): ayrı bekleme süreleri, elle açılan ışık, kademe sınırları, bilinmeyen sayı, görev kuralı, saflık. Backend'de toplam 122 test geçiyor
 - 2026-12-19 07:11 · K2-09 · IoT'siz sınıf `task_after_min` dakika boşsa karar döngüsü görev açıyor; açık görev varken ya da aynı boş kalma döneminde yenisi açılmıyor. `GET /api/tasks`, `POST /api/tasks/{id}/done`; Telegram botu (K1-07) için `app/services/tasks.py` (`open_tasks`, `complete_task`). Uçtan uca: C302 boşalınca tek görev açıldı, "yapıldı" sonrası yenisi açılmadı
 - 2026-12-19 07:11 · K2-08 · `GET/PATCH /api/settings` (biri geçersizse hiçbiri kaydedilmez, hatalar Türkçe) ve `/api/schedule` (ekle, listele, `PATCH` ile iptal, sil; saatler UTC'ye çevrilir). Bütün eşikler `app/settings_catalog.py` tanımlarıyla veritabanında; panelden değişen eşik bir sonraki turda karara yansıyor (test var, kapı 20'nin ilk yarısı)

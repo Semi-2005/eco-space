@@ -16,18 +16,18 @@ def test_list_has_every_setting_with_default_and_description(client):
     assert settings["ac_tiers"]["updated_at"].endswith("Z")
 
 
-def test_patch_changes_several_at_once(client):
-    response = client.patch("/api/settings", json={"light_off_after_min": 0.5, "ac_off_after_min": 1})
+def test_patch_changes_several_at_once(admin):
+    response = admin.patch("/api/settings", json={"light_off_after_min": 0.5, "ac_off_after_min": 1})
     assert response.status_code == 200
     settings = by_key(response)
     assert settings["light_off_after_min"]["value"] == 0.5
     assert settings["ac_off_after_min"]["value"] == 1
-    assert by_key(client.get("/api/settings"))["light_off_after_min"]["value"] == 0.5
+    assert by_key(admin.get("/api/settings"))["light_off_after_min"]["value"] == 0.5
 
 
-def test_patch_tiers(client):
+def test_patch_tiers(admin):
     tiers = [{"min_pct": 0, "tier": 1, "target_c": 26}, {"min_pct": 50, "tier": 3, "target_c": 22}]
-    response = client.patch("/api/settings", json={"ac_tiers": tiers})
+    response = admin.patch("/api/settings", json={"ac_tiers": tiers})
     assert response.status_code == 200
     assert by_key(response)["ac_tiers"]["value"] == [
         {"min_pct": 0.0, "tier": 1, "target_c": 26.0},
@@ -35,8 +35,8 @@ def test_patch_tiers(client):
     ]
 
 
-def test_invalid_patch_changes_nothing(client):
-    response = client.patch(
+def test_invalid_patch_changes_nothing(admin):
+    response = admin.patch(
         "/api/settings",
         json={"light_off_after_min": 1, "ac_off_after_min": -5, "foo": 1, "ac_tiers": [{"min_pct": 5, "tier": 1, "target_c": 25}]},
     )
@@ -46,10 +46,10 @@ def test_invalid_patch_changes_nothing(client):
     assert errors["foo"] == "bilinmeyen ayar"
     assert errors["ac_off_after_min"] == "en az 0 olmalı"
     assert errors["ac_tiers"] == "ilk kademe %0'dan başlamalı"
-    assert by_key(client.get("/api/settings"))["light_off_after_min"]["value"] == 10
+    assert by_key(admin.get("/api/settings"))["light_off_after_min"]["value"] == 10
 
 
-def test_change_reaches_decision_without_restart(client):
+def test_change_reaches_decision_without_restart(admin):
     """Kapı 20: panelden değişen eşik bir sonraki karar turunda kullanılır."""
     from datetime import timedelta
 
@@ -68,12 +68,12 @@ def test_change_reaches_decision_without_restart(client):
 
     controller = Controller(lambda action: True)
     assert controller.tick(now) == []  # 10 dakika dolmadı
-    client.patch("/api/settings", json={"light_off_after_min": 0.5})
+    admin.patch("/api/settings", json={"light_off_after_min": 0.5})
     assert [(a.room_id, a.device) for a in controller.tick(now)] == [("B204", "light")]
 
 
-def test_error_messages_are_turkish_and_point_at_field(client):
-    response = client.patch("/api/settings", json={"ac_tiers": [{"min_pct": 0, "tier": "iki", "target_c": 50}], "light_off_after_min": "on"})
+def test_error_messages_are_turkish_and_point_at_field(admin):
+    response = admin.patch("/api/settings", json={"ac_tiers": [{"min_pct": 0, "tier": "iki", "target_c": 50}], "light_off_after_min": "on"})
     errors = response.json()["detail"]["errors"]
     assert errors["ac_tiers"] == "0.tier: tam sayı olmalı; 0.target_c: en fazla 35 olmalı"
     assert errors["light_off_after_min"] == "sayı olmalı"

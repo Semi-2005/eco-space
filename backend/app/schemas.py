@@ -106,3 +106,48 @@ class TaskOut(BaseModel):
     status: str = Field(description='"open" ya da "done"')
     created_at: datetime
     done_at: datetime | None
+
+
+# Sınıf kodu MQTT konusunda da kullanılır (smartclass/<sınıf>/...): `/`, `+`, `#` olamaz.
+ROOM_ID_PATTERN = r"^[A-Za-z0-9_-]{1,16}$"
+
+
+class RoomInfo(BaseModel):
+    """Yönetici panelinde sınıf bilgisi (K3-05)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    name: str
+    capacity: int
+    has_iot: bool
+
+
+class RoomIn(BaseModel):
+    id: str = Field(pattern=ROOM_ID_PATTERN, examples=["B206"], description="Harf, rakam, - ve _; en fazla 16 karakter")
+    name: str | None = Field(default=None, min_length=1, max_length=64, description="Boşsa sınıf kodu kullanılır")
+    capacity: int = Field(ge=1, le=10000)
+    has_iot: bool = True
+    light_w: float = Field(default=0, ge=0, le=100000, description="Işıkların toplam gücü, W")
+    ac_w: float = Field(default=0, ge=0, le=100000, description="Klimanın gücü, W")
+
+
+class RoomUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=64)
+    capacity: int | None = Field(default=None, ge=1, le=10000)
+    has_iot: bool | None = None
+
+
+class DeviceOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    room_id: str
+    kind: str = Field(description='"light" ya da "ac"')
+    power_w: float
+    state: dict[str, Any] | None
+    state_ts: datetime | None
+
+
+class DeviceUpdate(BaseModel):
+    power_w: float = Field(ge=0, le=100000, description="Cihaz gücü, W (enerji hesabı için)")

@@ -4,6 +4,43 @@
  */
 
 export interface paths {
+    "/api/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Login */
+        post: operations["login_api_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check
+         * @description Paneldeki anahtar hâlâ geçerli mi: `204` geçerli, `401` yeniden giriş gerekli.
+         */
+        get: operations["check_api_auth_check_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/occupancy": {
         parameters: {
             query?: never;
@@ -37,7 +74,13 @@ export interface paths {
          */
         get: operations["list_rooms_api_rooms_get"];
         put?: never;
-        post?: never;
+        /**
+         * Create Room
+         * @description Sınıf ekler; ışık ve klima kayıtları birlikte oluşur. Aynı kod varsa `409`.
+         *
+         *     IoT'li yeni sınıfın simüle cihazları için simülatör `--rooms` ile o sınıfı da içerecek şekilde başlatılmalı.
+         */
+        post: operations["create_room_api_rooms_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -64,6 +107,176 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/rooms/{room_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Room
+         * @description Sınıfı siler; cihazları, sayımları, dersleri ve görevleri de gider.
+         */
+        delete: operations["delete_room_api_rooms__room_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Room
+         * @description Yalnızca gönderilen alanları değiştirir (ad, kapasite, IoT var mı).
+         */
+        patch: operations["update_room_api_rooms__room_id__patch"];
+        trace?: never;
+    };
+    "/api/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Settings
+         * @description Bütün ayarlar, açıklamaları ve varsayılan değerleriyle.
+         */
+        get: operations["list_settings_api_settings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Settings
+         * @description Gönderilen ayarları birlikte değiştirir: biri geçersizse hiçbiri kaydedilmez (`422`).
+         *
+         *     Yanıt bütün ayarların güncel hâlidir.
+         */
+        patch: operations["update_settings_api_settings_patch"];
+        trace?: never;
+    };
+    "/api/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Schedule
+         * @description Dersler başlangıç saatine göre sıralı. `from`/`to` verilirse bu aralıkla kesişenler.
+         */
+        get: operations["list_schedule_api_schedule_get"];
+        put?: never;
+        /** Create Schedule */
+        post: operations["create_schedule_api_schedule_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/schedule/{schedule_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Schedule */
+        get: operations["get_schedule_api_schedule__schedule_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Schedule */
+        delete: operations["delete_schedule_api_schedule__schedule_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Schedule
+         * @description Yalnızca gönderilen alanları değiştirir; dersi iptal etmek için `{"cancelled": true}`.
+         */
+        patch: operations["update_schedule_api_schedule__schedule_id__patch"];
+        trace?: never;
+    };
+    "/api/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Tasks
+         * @description Görevler, en yenisi önce. `status` ve `room_id` ile süzülebilir.
+         */
+        get: operations["list_tasks_api_tasks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tasks/{task_id}/done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark Done
+         * @description Görevi "yapıldı" yapar (Telegram'daki butonun paneldeki karşılığı). Tekrar çağrılırsa değişmez.
+         */
+        post: operations["mark_done_api_tasks__task_id__done_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Devices */
+        get: operations["list_devices_api_devices_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/devices/{device_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Device
+         * @description Cihaz gücünü değiştirir (enerji hesabı bunu kullanır).
+         */
+        patch: operations["update_device_api_devices__device_id__patch"];
         trace?: never;
     };
     "/api/health": {
@@ -99,6 +312,34 @@ export interface components {
             /** Target C */
             target_c?: number | null;
         };
+        /** DeviceOut */
+        DeviceOut: {
+            /** Id */
+            id: number;
+            /** Room Id */
+            room_id: string;
+            /**
+             * Kind
+             * @description "light" ya da "ac"
+             */
+            kind: string;
+            /** Power W */
+            power_w: number;
+            /** State */
+            state: {
+                [key: string]: unknown;
+            } | null;
+            /** State Ts */
+            state_ts: string | null;
+        };
+        /** DeviceUpdate */
+        DeviceUpdate: {
+            /**
+             * Power W
+             * @description Cihaz gücü, W (enerji hesabı için)
+             */
+            power_w: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -108,6 +349,21 @@ export interface components {
         LightState: {
             /** On */
             on: boolean;
+        };
+        /** LoginIn */
+        LoginIn: {
+            /** Password */
+            password: string;
+        };
+        /** LoginOut */
+        LoginOut: {
+            /** Token */
+            token: string;
+            /**
+             * Expires At
+             * @description Anahtarın geçerliliğini yitirdiği an, Unix saniyesi
+             */
+            expires_at: number;
         };
         /**
          * OccupancyIn
@@ -131,6 +387,53 @@ export interface components {
              * @example 2026-12-19T09:30:00Z
              */
             ts: string;
+        };
+        /** RoomIn */
+        RoomIn: {
+            /**
+             * Id
+             * @description Harf, rakam, - ve _; en fazla 16 karakter
+             * @example B206
+             */
+            id: string;
+            /**
+             * Name
+             * @description Boşsa sınıf kodu kullanılır
+             */
+            name?: string | null;
+            /** Capacity */
+            capacity: number;
+            /**
+             * Has Iot
+             * @default true
+             */
+            has_iot: boolean;
+            /**
+             * Light W
+             * @description Işıkların toplam gücü, W
+             * @default 0
+             */
+            light_w: number;
+            /**
+             * Ac W
+             * @description Klimanın gücü, W
+             * @default 0
+             */
+            ac_w: number;
+        };
+        /**
+         * RoomInfo
+         * @description Yönetici panelinde sınıf bilgisi (K3-05).
+         */
+        RoomInfo: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Capacity */
+            capacity: number;
+            /** Has Iot */
+            has_iot: boolean;
         };
         /**
          * RoomOut
@@ -160,6 +463,162 @@ export interface components {
             /** @description Cihazın bildirdiği son durum; IoT yoksa ya da henüz bildirmediyse null */
             ac: components["schemas"]["AcState"] | null;
         };
+        /** RoomUpdate */
+        RoomUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Capacity */
+            capacity?: number | null;
+            /** Has Iot */
+            has_iot?: boolean | null;
+        };
+        /** ScheduleIn */
+        ScheduleIn: {
+            /**
+             * Title
+             * @example Veri Yapıları
+             */
+            title: string;
+            /**
+             * Starts At
+             * Format: date-time
+             * @example 2026-12-19T09:30:00Z
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             * @example 2026-12-19T11:20:00Z
+             */
+            ends_at: string;
+            /**
+             * Expected Count
+             * @description Beklenen kişi sayısı (ön soğutma için)
+             * @default 0
+             */
+            expected_count: number;
+            /**
+             * Is Exam
+             * @default false
+             */
+            is_exam: boolean;
+            /**
+             * Cancelled
+             * @description İptal edilen ders için sınıf hazırlanmaz
+             * @default false
+             */
+            cancelled: boolean;
+            /**
+             * Room Id
+             * @example A101
+             */
+            room_id: string;
+        };
+        /** ScheduleOut */
+        ScheduleOut: {
+            /**
+             * Title
+             * @example Veri Yapıları
+             */
+            title: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /**
+             * Expected Count
+             * @description Beklenen kişi sayısı (ön soğutma için)
+             * @default 0
+             */
+            expected_count: number;
+            /**
+             * Is Exam
+             * @default false
+             */
+            is_exam: boolean;
+            /**
+             * Cancelled
+             * @description İptal edilen ders için sınıf hazırlanmaz
+             * @default false
+             */
+            cancelled: boolean;
+            /** Id */
+            id: number;
+            /** Room Id */
+            room_id: string;
+        };
+        /**
+         * ScheduleUpdate
+         * @description Kısmi güncelleme: yalnızca gönderilen alanlar değişir (örn. `{"cancelled": true}`).
+         */
+        ScheduleUpdate: {
+            /** Room Id */
+            room_id?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Starts At */
+            starts_at?: string | null;
+            /** Ends At */
+            ends_at?: string | null;
+            /** Expected Count */
+            expected_count?: number | null;
+            /** Is Exam */
+            is_exam?: boolean | null;
+            /** Cancelled */
+            cancelled?: boolean | null;
+        };
+        /**
+         * SettingOut
+         * @description Yönetici panelindeki bir ayar (K2-08).
+         */
+        SettingOut: {
+            /** Key */
+            key: string;
+            /** Value */
+            value: unknown;
+            /**
+             * Default
+             * @description İlk değer; panelde 'varsayılana dön' için
+             */
+            default: unknown;
+            /** Description */
+            description: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * TaskOut
+         * @description IoT'si olmayan sınıf için görevliye verilen görev (K2-09).
+         */
+        TaskOut: {
+            /** Id */
+            id: number;
+            /** Room Id */
+            room_id: string;
+            /** Message */
+            message: string;
+            /**
+             * Status
+             * @description "open" ya da "done"
+             */
+            status: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Done At */
+            done_at: string | null;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -182,6 +641,57 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    login_api_auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_api_auth_check_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     post_occupancy_api_occupancy_post: {
         parameters: {
             query?: never;
@@ -240,6 +750,39 @@ export interface operations {
             };
         };
     };
+    create_room_api_rooms_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoomIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomInfo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     switch_light_api_rooms__room_id__light_post: {
         parameters: {
             query?: never;
@@ -262,6 +805,417 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_room_api_rooms__room_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                room_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_room_api_rooms__room_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                room_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoomUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomInfo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_settings_api_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingOut"][];
+                };
+            };
+        };
+    };
+    update_settings_api_settings_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_schedule_api_schedule_get: {
+        parameters: {
+            query?: {
+                room_id?: string | null;
+                /** @description Bu andan sonra biten dersler */
+                from?: string | null;
+                /** @description Bu andan önce başlayan dersler */
+                to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_schedule_api_schedule_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_schedule_api_schedule__schedule_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schedule_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_schedule_api_schedule__schedule_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schedule_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_schedule_api_schedule__schedule_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schedule_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_tasks_api_tasks_get: {
+        parameters: {
+            query?: {
+                status?: ("open" | "done") | null;
+                room_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_done_api_tasks__task_id__done_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_devices_api_devices_get: {
+        parameters: {
+            query?: {
+                room_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_device_api_devices__device_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceOut"];
                 };
             };
             /** @description Validation Error */

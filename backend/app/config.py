@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./data/ecospace.db"
     secret_key: str = "change-me"
 
+    # Yönetici paneli şifresi (K3-06). Boşsa giriş kapalıdır; panelden ayar değiştirilemez.
+    admin_password: str = ""
+    admin_session_hours: float = 12
+
     vision_url: str = "http://localhost:8001"
 
     mqtt_host: str = "localhost"

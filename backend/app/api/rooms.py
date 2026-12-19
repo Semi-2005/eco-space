@@ -1,12 +1,13 @@
-"""rooms API uç noktaları."""
+"""Sınıflar: panel görünümü, elle ışık, yönetici panelinden sınıf ekleme/düzenleme (K3-05)."""
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from app.api.auth import require_admin
 from app.db import get_db, utcnow
-from app.models import Room
-from app.schemas import LightState, RoomOut
+from app.models import Device, Room
+from app.schemas import LightState, RoomIn, RoomInfo, RoomOut, RoomUpdate
 from app.services.state import device_states, load_settings, room_occupancy
 
 router = APIRouter(prefix="/api/rooms", tags=["rooms"])
@@ -51,3 +52,44 @@ def switch_light(room_id: str, command: LightState, request: Request, db: Sessio
     bridge = request.app.state.mqtt
     if bridge is None or not bridge.publish_command(room_id, "light", command.model_dump()):
         raise HTTPException(503, "Cihazlara ulaşılamıyor (MQTT bağlı değil)")
+
+
+@router.post("", response_model=RoomInfo, status_code=201, dependencies=[Depends(require_admin)])
+def create_room(body: RoomIn, db: Session = Depends(get_db)) -> Room:
+    """Sınıf ekler; ışık ve klima kayıtları birlikte oluşur. Aynı kod varsa `409`.
+
+    IoT'li yeni sınıfın simüle cihazları için simülatör `--rooms` ile o sınıfı da içerecek şekilde başlatılmalı.
+    """
+    if db.get(Room, body.id) is not None:
+        raise HTTPException(409, f"Bu kodla bir sınıf zaten var: {body.id}")
+    room = Room(id=body.id, name=body.name or body.id, capacity=body.capacity, has_iot=body.has_iot)
+    room.devices = [Device(kind="light", power_w=body.light_w), Device(kind="ac", power_w=body.ac_w)]
+    db.add(room)
+    db.commit()
+    return room
+
+
+@router.patch("/{room_id}", response_model=RoomInfo, dependencies=[Depends(require_admin)])
+def update_room(room_id: str, changes: RoomUpdate, db: Session = Depends(get_db)) -> Room:
+    """Yalnızca gönderilen alanları değiştirir (ad, kapasite, IoT var mı)."""
+    room = db.get(Room, room_id)
+    if room is None:
+        raise HTTPException(404, "Sınıf bulunamadı")
+    data = changes.model_dump(exclude_unset=True)
+    if None in data.values():
+        raise HTTPException(422, "Alanlar null olamaz; değiştirmek istemediğiniz alanı göndermeyin")
+    for field, value in data.items():
+        setattr(room, field, value)
+    db.commit()
+    return room
+
+
+@router.delete("/{room_id}", status_code=204, dependencies=[Depends(require_admin)])
+def delete_room(room_id: str, db: Session = Depends(get_db)) -> Response:
+    """Sınıfı siler; cihazları, sayımları, dersleri ve görevleri de gider."""
+    room = db.get(Room, room_id)
+    if room is None:
+        raise HTTPException(404, "Sınıf bulunamadı")
+    db.delete(room)
+    db.commit()
+    return Response(status_code=204)
