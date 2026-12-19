@@ -32,6 +32,7 @@ Proje üç kişiyle, her biri kendi Claude oturumunda geliştiriliyor. Görev da
 │  ├─ app/reporter.py        # sayıyı backend'e iletir
 │  ├─ app/privacy.py         # kareleri bellekte tutar, istek boyutunu sınırlar
 │  ├─ app/config.py          # .env okuma
+│  ├─ tunnel.py              # Cloudflare Tunnel + telefon için QR kod
 │  ├─ tests/
 │  ├─ training/              # ince ayar scriptleri, Roboflow export
 │  └─ eval/                  # elle sayım vs model karşılaştırması

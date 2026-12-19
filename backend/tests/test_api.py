@@ -85,3 +85,35 @@ def test_stale_count_shows_null(client):
     room = next(r for r in client.get("/api/rooms").json() if r["id"] == "B204")
     assert room["count"] is None
     assert room["count_ts"] == iso(old)
+
+
+class FakeBridge:
+    def __init__(self, connected=True):
+        self.connected = connected
+        self.sent = []
+
+    def publish_command(self, room_id, kind, payload):
+        if self.connected:
+            self.sent.append((room_id, kind, payload))
+        return self.connected
+
+
+def test_switch_light_sends_command(client):
+    seed()
+    client.app.state.mqtt = bridge = FakeBridge()
+    assert client.post("/api/rooms/B204/light", json={"on": True}).status_code == 202
+    assert client.post("/api/rooms/B204/light", json={"on": False}).status_code == 202
+    assert bridge.sent == [("B204", "light", {"on": True}), ("B204", "light", {"on": False})]
+
+
+def test_switch_light_errors(client):
+    seed()
+    client.app.state.mqtt = bridge = FakeBridge()
+    assert client.post("/api/rooms/Z999/light", json={"on": True}).status_code == 404
+    assert client.post("/api/rooms/C302/light", json={"on": True}).status_code == 409  # IoT yok
+    assert client.post("/api/rooms/B204/light", json={}).status_code == 422
+    assert bridge.sent == []
+    client.app.state.mqtt = FakeBridge(connected=False)
+    assert client.post("/api/rooms/B204/light", json={"on": True}).status_code == 503
+    client.app.state.mqtt = None
+    assert client.post("/api/rooms/B204/light", json={"on": True}).status_code == 503

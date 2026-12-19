@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import type { Room } from '../api/client'
 import { formatNumber, formatTime } from '../format'
+import LightSwitch from './LightSwitch'
 
 function acText(ac: NonNullable<Room['ac']>) {
   if (!ac.on) return 'Kapalı'
@@ -51,10 +52,13 @@ export default function RoomCard({ room }: { room: Room }) {
       </p>
 
       {room.has_iot ? (
-        <dl className="devices">
-          <Device label="Işık" on={light?.on} text={light ? (light.on ? 'Açık' : 'Kapalı') : 'Bilgi yok'} />
-          <Device label="Klima" on={ac?.on} text={ac ? acText(ac) : 'Bilgi yok'} />
-        </dl>
+        <>
+          <dl className="devices">
+            <Device label="Işık" on={light?.on} text={light ? (light.on ? 'Açık' : 'Kapalı') : 'Bilgi yok'} />
+            <Device label="Klima" on={ac?.on} text={ac ? acText(ac) : 'Bilgi yok'} />
+          </dl>
+          {light && <LightSwitch room={room} on={light.on} />}
+        </>
       ) : (
         <p className="devices muted-text">Işık ve klima elle yönetiliyor.</p>
       )}

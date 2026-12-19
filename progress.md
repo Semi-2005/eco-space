@@ -3,7 +3,7 @@
 Projenin görev dağılımı ve ilerlemesi burada tutulur; tek doğru kaynak bu dosyadır. Claude oturumları bu dosyayı `CLAUDE.md` içindeki "İlerleme takibi" kurallarına göre okur ve günceller.
 
 - **Saat 0 (hackathon başlangıcı):** _(doldurun, örn. 2027-01-10 10:00)_
-- **Aktif blok:** Saat 0–2 · Kurulum ve sözleşmeler
+- **Aktif blok:** Saat 8–20 · Çekirdek kurallar ve yönetim
 
 İşaretler: `[ ]` yapılacak · `[x]` bitti · satır sonunda `— sürüyor (Kişi N): …` üzerinde çalışılıyor.
 
@@ -21,8 +21,8 @@ Bir kapı yalnızca üç kişi zinciri birlikte denedikten sonra "Geçti" olur.
 
 | Saat | Kapı kriteri | Durum |
 |---|---|---|
-| 2 | Herkes kendi servisini çalıştırıyor, sözleşmeler `docs/contracts.md` içinde ve onaylı | Hazır, denenecek |
-| 8 | Telefonun önünden çekilince simüle ışık kapanıyor ve dashboard'da görünüyor | Bekliyor |
+| 2 | Herkes kendi servisini çalıştırıyor, sözleşmeler `docs/contracts.md` içinde ve onaylı | Geçti |
+| 8 | Telefonun önünden çekilince simüle ışık kapanıyor ve dashboard'da görünüyor | Geçti |
 | 20 | Panelden değiştirilen bir eşik yeniden başlatmadan karara yansıyor, karar motoru testleri geçiyor | Bekliyor |
 | 34 | Ön soğutma hava tahminine göre hesaplanıyor; IoT'siz sınıf için Telegram görevi gelip "Yapıldı" ile kapanıyor | Bekliyor |
 | 42 | Kod donar; bundan sonra yalnızca hata düzeltilir | Bekliyor |
@@ -62,7 +62,7 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 
 - [x] K1-02 · `detector.py` ve `main.py`: `POST /frame` sayıyı döndürsün ve backend'e iletsin — bitti 2026-12-19 04:49
 - [x] K1-03 · Kareler yalnızca bellekte işlensin, diske hiçbir şey yazılmasın — bitti 2026-12-19 04:49
-- [ ] K1-04 · Cloudflare Tunnel: telefon kamera sayfasını HTTPS ile açabilsin
+- [x] K1-04 · Cloudflare Tunnel: telefon kamera sayfasını HTTPS ile açabilsin — bitti 2026-12-19 05:30
 
 **Kişi 2**
 
@@ -82,6 +82,7 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 - [ ] K1-05 · `smoothing.py`: medyan penceresiyle yumuşatma
 - [ ] K1-06 · `eval/`: 20–30 karede elle sayım ile model sayımını karşılaştır, hata payını not et
 - [ ] K1-07 · Telegram botu: görevliye görev ve "Yapıldı" butonu
+- [x] K1-13 · Panelde her sınıf için ışık aç/kapat tuşu: `POST /api/rooms/{id}/light` (yeni) — bitti 2026-12-19 06:14
 
 **Kişi 2**
 
@@ -159,6 +160,10 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 1
 
+- 2026-12-19 06:14 · K1-13 · Sınıf kartlarına ışık tuşu eklendi (`backend/app/api/rooms.py`, `frontend/src/components/LightSwitch.tsx`; API tipleri yenilendi). Backend'de 41 test geçiyor, tarayıcıda açma, kapama ve cihazın yanıt vermemesi denendi. Aşağıdaki K2-06 notu doğrulandı: uzun süredir boş B205'te elle açılan ışık 7 sn içinde geri kapandı
+- 2026-12-19 05:44 · Kapı 2 ve 8 · Takım geçti dedi. B205'te denendi: biri varken ışık açık kaldı, 30 sn boş kalınca kapandı. Karar: ışığı sınıfa giren kişi açar, otomatik açma kuralı yok. Kişi 2'ye not (K2-06): `empty_since` ışığın açıldığı anı hesaba katmıyor, uzun süredir boş sınıfta açılan ışık birkaç saniyede geri kapanabilir
+- 2026-12-19 05:30 · K1-04 · Gerçek telefonla tünel üzerinden denendi: üç sınıfta 71 kare sayıldı, boş kalan sınıfların simüle ışığı kapandı (bekleme süresi deneme için 6 sn)
+- 2026-12-19 05:21 · K1-04 · `vision/tunnel.py` tüneli açıp telefon için QR basıyor. Kampüs ağı QUIC'i engellediği için TCP (`http2`) kullanılıyor. Tünel üzerinden gerçek YOLO + backend + simülatör denendi: fotoğrafta 3 kişi, boş karede ışık kapandı. Gerçek telefonla deneme kaldı
 - 2026-12-19 04:49 · K1-03 · Form okuyucu 1 MB'tan büyük kareleri geçici dosyaya yazıyordu; kapatıldı (`app/privacy.py`), istek 10 MB ile sınırlı. Test, kare işlenirken hiçbir dosyanın yazılmadığını denetliyor
 - 2026-12-19 04:49 · K1-02 · `POST /frame` sayıyı döndürüp `BACKEND_URL` adresine iletiyor; backend kapalıyken de 200 dönüyor. 9 test geçti, gerçek YOLO ve sahte backend ile denendi (gerçek backend K2-03 ile gelecek)
 - 2026-12-19 04:35 · K2-02 · Repodaki `docker-compose.yml` ve `mosquitto.conf` ile Windows'ta `docker compose up -d` çalışıyor: kap sağlıklı, komut/durum mesajları, retained ve yeniden başlatmada koruma geçti
