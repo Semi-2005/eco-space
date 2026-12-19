@@ -72,8 +72,8 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 
 **Kişi 3**
 
-- [ ] K3-02 · Kamera sayfası: telefon kamerasından belirli aralıkla kare gönder
-- [ ] K3-03 · Dashboard: sınıf kartları, kişi sayısı, simüle cihazların durumu
+- [x] K3-02 · Kamera sayfası: telefon kamerasından belirli aralıkla kare gönder — bitti 2026-12-19 05:11
+- [x] K3-03 · Dashboard: sınıf kartları, kişi sayısı, simüle cihazların durumu — bitti 2026-12-19 05:11
 
 ### Saat 8–20 · Çekirdek kurallar ve yönetim
 
@@ -176,4 +176,6 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 3
 
+- 2026-12-19 05:11 · K3-03 · Dashboard `GET /api/rooms` verisini 2 sn'de bir gösteriyor: kişi sayısı, doluluk, ışık ve klima durumu. Sayı bilinmiyorsa ve backend kapalıysa bunu yazıyor, bağlantı gelince kendiliğinden düzeliyor. Tipler OpenAPI şemasından üretildi (`npm run api:types`)
+- 2026-12-19 05:11 · K3-02 · `/kamera?sinif=B204` sayfası 2 sn'de bir kareyi `POST /frame` ile gönderip sayıyı gösteriyor. Gerçek backend, MQTT ve simülatörle uçtan uca denendi: sayı 0'a inince ışık kapandı. Kamera görüntüsü ve YOLO sahteydi; gerçek telefonla deneme K1-04 (tünel) sonrasına kaldı. Vite `/api` ve `/frame` isteklerini servislere ilettiği için tünel yalnızca `5173` portuna açılmalı
 - 2026-12-19 04:24 · K3-01 · `frontend/` iskeleti kuruldu (Vite, React, TypeScript, react-router). Panel, yönetim ve kamera sayfalarının kabukları hazır; derleme ve lint temiz, tüm adresler tarayıcıda açılıyor
