@@ -12,6 +12,25 @@ pip install -r backend/requirements.txt
 
 Ayarlar repo kökündeki `.env` dosyasından okunur (şablon: `.env.example`). `.env` yoksa varsayılanlar kullanılır; veritabanı `data/ecospace.db` olarak oluşur.
 
+## MQTT broker
+
+Repo kökünden:
+
+```bash
+docker compose up -d
+```
+
+Mosquitto `127.0.0.1:1883` üzerinde, kimlik doğrulamasız çalışır; yalnızca bu makineden erişilir. Yapılandırma: `mosquitto/config/mosquitto.conf`. Retained cihaz durumları bir Docker volume'unda saklanır, broker yeniden başlasa da kaybolmaz.
+
+Docker yoksa Mosquitto'yu kurup varsayılan ayarlarla çalıştırın (`mosquitto -v`); o da 1883 portunda yalnızca yerelden bağlantı kabul eder, ama retained durumları diske yazmaz.
+
+Deneme:
+
+```bash
+mosquitto_sub -h 127.0.0.1 -t 'smartclass/#' -v
+mosquitto_pub -h 127.0.0.1 -t smartclass/B204/ac/set -m '{"on": true, "tier": 2, "target_c": 24}'
+```
+
 ## Çalıştırma
 
 `backend/` klasöründen:

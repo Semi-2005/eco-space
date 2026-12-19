@@ -50,7 +50,7 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 **Kişi 2**
 
 - [x] K2-01 · FastAPI iskeleti, `.env` okuma, SQLite modelleri — bitti 2026-12-19 04:18
-- [ ] K2-02 · Mosquitto'yu `docker-compose` ile çalıştır
+- [ ] K2-02 · Mosquitto'yu `docker-compose` ile çalıştır — sürüyor (Kişi 2): kalan: `docker compose up -d` Docker olan makinede denenmeli (`mosquitto.conf` yerelde doğrulandı)
 
 **Kişi 3**
 
@@ -164,6 +164,7 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 2
 
+- 2026-12-19 04:29 · K2-02 · `docker-compose.yml` ve `mosquitto/config/mosquitto.conf` yazıldı (yalnızca 127.0.0.1, retained kalıcı). Yapılandırma Homebrew Mosquitto ile denendi: yayın/abonelik, retained, yeniden başlatmada koruma geçti. Bu Mac'te Docker yok, compose henüz çalıştırılmadı
 - 2026-12-19 04:18 · K2-01 · FastAPI iskeleti (`GET /api/health`), `.env` okuma, SQLite modelleri (Room, Device, OccupancyReading, Schedule, Setting, Task), UTC saklama; 13 test geçiyor
 
 ### Kişi 3
