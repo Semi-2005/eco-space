@@ -171,7 +171,7 @@ Panel `http://localhost:5173` adresinde açılır. İlk açılışta sınıf yok
 cd backend && ../.venv/bin/python -m app.demo
 ```
 
-Bu komut sınıfları, dersleri ve geçmişi silip demoyu başlangıç hâline getirir, her provadan önce yeniden çalıştırılabilir. Kamerası olmayan sınıflara örnek sayım göndermek için `python -m app.demo --canli` (ayrıntı: [backend/README.md](backend/README.md)). Demoyu ofis olarak kurmak için `python -m app.demo --ofis`.
+Bu komut sınıfları, dersleri ve geçmişi silip demoyu başlangıç hâline getirir, her provadan önce yeniden çalıştırılabilir. Kamerası olmayan sınıflara örnek sayım göndermek için `python -m app.demo --canli` (ayrıntı: [backend/README.md](backend/README.md)). Demoyu ofis olarak kurmak için `python -m app.demo --ofis`, sunumdaki akış için `python -m app.demo --sahne` ([docs/demo-akisi.md](docs/demo-akisi.md)).
 
 **Telefonu kamera olarak kullanma:** telefon tarayıcısı kamerayı yalnızca HTTPS'te açar. `vision/tunnel.py` bir Cloudflare tüneli açar ve telefonla okutulacak QR kodu basar (ayrıntı: [vision/README.md](vision/README.md)).
 

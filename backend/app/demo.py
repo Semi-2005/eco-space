@@ -2,6 +2,7 @@
 
 Kullanım (backend/ klasöründen; backend çalışırken de güvenli):
     python -m app.demo                     # demoyu başlangıç hâline getirir (okul)
+    python -m app.demo --sahne             # sunum: sıfırlar ve örnek sayımları gönderir (Ctrl+C)
     python -m app.demo --ofis              # aynı gün, oda ve toplantı adlarıyla
     python -m app.demo --canli             # kamerasız sınıflara örnek sayım gönderir (Ctrl+C)
     python -m app.demo --canli C302=0      # istenen sınıf ve sayıyla
@@ -37,6 +38,7 @@ from app.models import AutoOff, Device, OccupancyReading, Room, Schedule, Settin
 from app.seed import DEMO_ROOMS, ensure_default_settings, seed_demo_rooms
 from app.services.energy import DEMO_REASON, ISTANBUL
 from app.services.mqtt_client import command_topic
+from app.services.state import load_settings, room_occupancy
 from app.services.venue_names import apply_venue_names
 from app.services.wording import VENUE_KEY, Venue
 from app.settings_catalog import SETTINGS_CATALOG
@@ -45,7 +47,8 @@ HISTORY_DAYS = 30  # ana ekrandaki "bu ay" ve "bu hafta" rakamları birbirinden 
 CLOSING = time(18)
 
 # Sahnede dakikalarca beklenmesin diye kısa süreler; panelden değiştirilebilir.
-DEMO_SETTINGS = {"light_off_after_min": 0.5, "ac_off_after_min": 1, "task_after_min": 1}
+# 15, 30 ve 45 saniye: ışık, klima ve görev sırayla gelsin, anlatan her birini gösterebilsin.
+DEMO_SETTINGS = {"light_off_after_min": 0.25, "ac_off_after_min": 0.5, "task_after_min": 0.75}
 # Takımın panelden girdiği gerçek değerler (birim fiyat, emisyon), uyarı süreleri ve rapor zamanı korunur.
 KEPT_SETTINGS = ("energy_", "alert_", "report_")
 
@@ -60,6 +63,11 @@ TIMETABLE = {
 
 DEFAULT_LIVE = {"B205": 26, "A101": 0}
 FEED_INTERVAL_SEC = 5
+
+# `--sahne`: telefonun saydığı sınıf ve onunla birlikte boşalan IoT'siz sınıf.
+CAMERA_ROOM = "B204"
+FOLLOWER_ROOM = "C302"
+STAGE_LIVE = {**DEFAULT_LIVE, FOLLOWER_ROOM: 14}
 
 
 @dataclass(frozen=True)
@@ -244,6 +252,39 @@ def _room_count(text: str) -> tuple[str, int]:
     return room_id, int(count)
 
 
+class Stage:
+    """Sahne sayımları: kameralı sınıf boşalınca C302 de boşalır, böylece görev için ayrıca
+    komut çalıştırmak gerekmez. Kamera birini görene kadar beklenir; yeniden dolunca başa döner."""
+
+    def __init__(self) -> None:
+        self._was_busy = False
+        self.emptied = False
+
+    def counts(self, camera: int | None) -> dict[str, int]:
+        if camera:
+            self._was_busy, self.emptied = True, False
+        elif camera == 0 and self._was_busy:
+            self.emptied = True
+        return {**STAGE_LIVE, FOLLOWER_ROOM: 0} if self.emptied else STAGE_LIVE
+
+
+def _run_stage() -> None:
+    stage, sent, sent_at = Stage(), None, 0.0
+    print(f"Sahne hazır. {CAMERA_ROOM} telefonla sayılır; boşalınca {FOLLOWER_ROOM} de boşalır. Durdurmak için Ctrl+C.", flush=True)
+    try:
+        while True:
+            with SessionLocal() as db:
+                counts = stage.counts(room_occupancy(db, CAMERA_ROOM, load_settings(db), utcnow()).count)
+                if counts != sent or clock.monotonic() - sent_at >= FEED_INTERVAL_SEC:
+                    if sent is not None and counts != sent:
+                        print(f"{datetime.now():%H:%M:%S} {CAMERA_ROOM} {'boşaldı' if stage.emptied else 'yeniden doldu'}.", flush=True)
+                    feed_counts(db, counts, utcnow())
+                    sent, sent_at = counts, clock.monotonic()
+            clock.sleep(1)
+    except KeyboardInterrupt:
+        print("\nDurduruldu; sayılar birazdan 'bilinmiyor' olur.")
+
+
 def _run_feed(counts: dict[str, int]) -> None:
     with SessionLocal() as db:
         unknown = set(counts) - set(db.scalars(select(Room.id)))
@@ -269,6 +310,9 @@ def main(argv: Sequence[str] | None = None) -> None:
         help="sıfırlamaz; kamerasız sınıflara 5 saniyede bir örnek sayım gönderir (varsayılan: B205=26 A101=0)",
     )
     parser.add_argument("--ofis", action="store_true", help="demoyu ofis diliyle ve toplantılarla kurar (varsayılan: okul)")
+    parser.add_argument(
+        "--sahne", action="store_true", help=f"sıfırlar, sonra örnek sayımları gönderir; {CAMERA_ROOM} boşalınca {FOLLOWER_ROOM} de boşalır"
+    )
     args = parser.parse_args(argv)
 
     init_db()
@@ -279,7 +323,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     with SessionLocal() as db:
         added = reset_demo(db, utcnow(), "office" if args.ofis else "school")
     print(f"Demo sıfırlandı ({'ofis' if args.ofis else 'okul'}): {', '.join(f'{count} {name}' for name, count in added.items())}.")
-    print("Bekleme süreleri: ışık 30 sn, klima 1 dk, görevli görevi 1 dk.")
+    print("Bekleme süreleri: ışık 15 sn, klima 30 sn, görevli görevi 45 sn.")
     # paho, komutlar onaylanıp bağlantı düzgün kapandıktan sonra da "not connected" hatası yazıyor.
     logging.getLogger("paho.mqtt.client").setLevel(logging.CRITICAL)
     settings = get_settings()
@@ -287,6 +331,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         print("Işık ve klimalara 'aç' komutu gönderildi.")
     else:
         print("Uyarı: MQTT broker'a ulaşılamadı, cihazlar açılmadı. Broker'ı ve simülatörü başlatıp yeniden deneyin.")
+    if args.sahne:
+        _run_stage()
 
 
 if __name__ == "__main__":

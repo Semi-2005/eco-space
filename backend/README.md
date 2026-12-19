@@ -74,9 +74,11 @@ Sınıfları, ders programını, sayımları, görevleri ve enerji kayıtların�
 | A101 | Yarın 09:30'da sınav (ön soğutma planı) |
 | C302 | IoT yok; dersi yeni bitti, sıradaki dersi iptal |
 
-Işık ve klimalar açılır; bekleme süreleri sahneye göre kısalır (ışık 30 sn, klima ve görev 1 dk). Diğer ayarlar varsayılana döner; birim fiyat, emisyon faktörü, kapanış saati ve uyarı süreleri korunur.
+Işık ve klimalar açılır; bekleme süreleri sahneye göre kısalır (ışık 15, klima 30, görev 45 sn). Diğer ayarlar varsayılana döner; birim fiyat, emisyon faktörü, kapanış saati ve uyarı süreleri korunur.
 
 `python -m app.demo --ofis` aynı günü ofis olarak kurar: saatler, kişi sayıları ve kodlar aynı, dersler yerine toplantılar ve oda adları var. Panelden Ofis seçmek de adları çevirir, demoyu sıfırlamaz. Düz komut okula döndürür.
+
+`python -m app.demo --sahne` sunum içindir: sıfırlar, sonra açık kalıp B205, A101 ve C302'ye örnek sayım gönderir. B204 telefonla sayılır; o boşalınca C302 de boşalır ve görevliye görev gider, ayrıca komut gerekmez. Akış: [docs/demo-akisi.md](../docs/demo-akisi.md).
 
 Son 30 günün enerji kayıtları ders programından üretilmiş **örnek veridir, ölçüm değildir**. Enerji panelindeki varsayım metni bunu kendiliğinden yazar; sunumda da söylenmeli.
 

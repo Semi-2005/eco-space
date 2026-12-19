@@ -67,7 +67,7 @@ def test_reset_restores_the_demo_but_keeps_what_the_team_and_devices_reported(db
     assert db.get(Room, "B204").capacity == 40
     assert db.query(OccupancyReading).count() == 0
     assert db.get(Setting, "weather_override_c").value is None
-    assert db.get(Setting, "light_off_after_min").value == 0.5
+    assert db.get(Setting, "light_off_after_min").value == 0.25
     assert db.get(Setting, "energy_price_tl_per_kwh").value == 4.25
     assert db.query(Device).filter_by(room_id="B204", kind="light").one().state == {"on": False}
     # Bot görevleri numarasıyla izler: silinen görevlerin (açık olan dahil) numarası yeniden kullanılmaz.
@@ -110,3 +110,16 @@ def test_devices_are_turned_on_only_where_there_is_iot(monkeypatch):
 def test_live_argument_errors(bad):
     with pytest.raises(SystemExit):
         demo.main(["--canli", bad])
+
+
+def test_stage_empties_the_room_without_iot_together_with_the_camera_room():
+    stage = demo.Stage()
+    c302 = [stage.counts(camera)["C302"] for camera in (None, 0, 2, None, 0, None, 0, 3, 0)]
+    # Kamera birini görmeden önceki sıfır sayılmaz; kamera susunca durum korunur; yeniden dolunca başa döner.
+    assert c302 == [14, 14, 14, 14, 0, 0, 0, 14, 0]
+    assert "B204" not in stage.counts(2)  # telefonun saydığı sınıfa örnek sayım karışmaz
+
+
+def test_stage_waits_are_in_the_order_they_are_told():
+    waits = demo.DEMO_SETTINGS
+    assert waits["light_off_after_min"] < waits["ac_off_after_min"] < waits["task_after_min"]

@@ -104,8 +104,9 @@ function translate(text: string): string {
 export function taskMessage({ message }: Task): string {
   if (lang !== 'en') return message
   return message.replace(
-    /^(.+) ([\d.,]+) dakikadır boş\. Işık ve klima açıksa kapatın\.$/,
-    '$1 has been empty for $2 minutes. Turn off the light and the AC if they are on.',
+    /^(.+) ([\d.,]+) (dakika|saniye)d[ıi]r boş\. Işık ve klima açıksa kapatın\.$/,
+    (_, room: string, count: string, unit: string) =>
+      `${room} has been empty for ${count} ${unit === 'saniye' ? 'seconds' : 'minutes'}. Turn off the light and the AC if they are on.`,
   )
 }
 

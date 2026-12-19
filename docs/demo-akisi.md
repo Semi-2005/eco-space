@@ -1,66 +1,88 @@
 # Demo akışı
 
-Sunumda "Şimdi canlı gösterelim" slaytı açıkken yapılır, yaklaşık 2,5 dakika sürer. Aşağıdaki süreler gerçek backend, simülatör ve MQTT ile ölçüldü (2026-12-19); telefon ve Telegram bu ölçümde yoktu, provada onlarla birlikte denenmeli.
+Sunumda "Şimdi canlı gösterelim" slaytı açıkken yapılır, **yaklaşık 1,5 dakika** sürer. Canlıda tek bir hikâye anlatılır:
 
-**Roller:** Anlatan (panel), telefoncu (B204'ü sayan telefon), terminalci (C302 komutu ve Telegram'ın göründüğü telefon).
+> Kamera sayar → herkes çıkar → ışık ve klima kendiliğinden kapanır → akıllı cihazı olmayan sınıf için görevliye mesaj gider → tek tıkla aynı sistem ofis olur.
+
+Kalan özellikler demoyu uzatmasın diye slaytta ya da sitede gösterilir: [Canlı göstermediklerimiz](#canlı-göstermediklerimiz).
+
+## Roller
+
+| Kişi | Elinde | Sahnede ne yapar |
+|---|---|---|
+| **Yiğit** | Sunum bilgisayarı | Paneli gösterir ve demoyu anlatır; sonda Ofis'e basar |
+| **Emir** | Kamera sayfası açık telefon | Önce kişileri, sonra boş duvarı gösterir |
+| **Semi** | Telegram'ı açık telefon (görevli) | Önce kadrajda durur, sonra çıkar; gelen görevi okur, "Yapıldı"ya basar |
 
 ## Hazırlık (sunumdan 15 dakika önce)
 
 Komutlar repo kökündeki `.venv` ile verildi. Windows'ta `../.venv/bin/python` yerine `..\.venv\Scripts\python` yazın.
 
-1. `.env` içinde `ADMIN_PASSWORD`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` dolu olsun. Bot anahtarı yalnızca demo bilgisayarında bulunsun; iki bilgisayar aynı anda kullanamaz.
-2. Servisleri [README](../README.md#çalıştırma) sırasıyla başlatın: broker, backend, simülatör, vision, arayüz. Sonra `vision/tunnel.py` ile tüneli açın.
-3. Panelde Yönetim'e giriş yapın. Enerji varsayımları sayfasına fiyat **5,93**, emisyon **0,474** girin (bir kez yeter, sıfırlama silmez).
-4. "Cihazlar" sayfasında bağlantı uyarısı olmadığına bakın.
-5. Tarayıcıda üç sekme hazır dursun: Sınıflar, Boş sınıflar, Yönetim → Ön soğutma.
-6. Bilgisayarda bildirimleri kapatın, ekranın uyumasını engelleyin, telefonu şarja takın.
+1. Demo bilgisayarında gereksiz her şeyi kapatın: oyun, müzik, fazla tarayıcı sekmesi, ikinci bir sayım servisi. Bellek dolunca sayım durur.
+2. `.env` içinde `ADMIN_PASSWORD`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (Semi), `TELEGRAM_ADMIN_CHAT_ID` (Yiğit) dolu olsun. Bot anahtarı yalnızca demo bilgisayarında bulunsun; iki bilgisayar aynı anda kullanamaz.
+3. Servisleri [README](../README.md#çalıştırma) sırasıyla başlatın: broker, backend, simülatör, vision, arayüz. `http://localhost:8001/health` adresi `ok` demiyorsa vision'ı yeniden başlatın. Sonra `vision/tunnel.py` ile tüneli açın.
+4. Panelde Yönetim'e giriş yapın. Enerji varsayımları sayfasına fiyat **5,93**, emisyon **0,474** girin (bir kez yeter, sıfırlama silmez).
+5. Tarayıcıda iki sekme hazır dursun: **Sınıflar** ve **Yönetim → Kurallar**. Tema ve dil seçili, "Kullanım yeri" **Okul** olsun.
+6. Emir QR'ı okutup kamera iznini versin. Semi botun sohbetini açsın.
+7. Bilgisayarda bildirimleri kapatın, ekranın uyumasını engelleyin, telefonları şarja takın.
 
-## Sahneye çıkmadan 2 dakika önce
+## Sahneye çıkmadan 1 dakika önce
 
-Her provada da buradan başlayın.
-
-```bash
-cd backend && ../.venv/bin/python -m app.demo
-```
-
-Ayrı bir terminalde, açık kalsın:
+Her provada da buradan başlayın. Tek komut, demo bitene kadar açık kalır:
 
 ```bash
-cd backend && ../.venv/bin/python -m app.demo --canli B205=26 A101=0 C302=14
+cd backend && ../.venv/bin/python -m app.demo --sahne
 ```
 
-Yaklaşık 35 saniye sonra A101 kararır. Panel şöyle görünmeli: A101 karanlık, B204 ve B205 aydınlık, C302'de 14 kişi.
+Yaklaşık 35 saniye sonra panel şöyle görünmeli: A101 karanlık, B204 ve B205 aydınlık, B204'te "?", C302'de 14 kişi.
+
+Bekleme süreleri sahne için kısalır: ışık 15, klima 30, görev 45 saniye (normalde 10, 15 ve 15 dakika). Üçü sırayla gelir, her birini göstermeye vakit kalır. B204 boşalınca C302 de kendiliğinden boşalır, sahnede komut yazılmaz.
 
 ## Sahnede
 
-| Süre | Ne yapılır | Ekranda ne olur | Ne söylenir |
+| Süre | Kim ne yapar | Ekranda ne olur | Yiğit ne söyler |
 |---|---|---|---|
-| 0:00 | Telefoncu QR'ı önceden açtığı sayfada "Sayımı başlat"a basar, kamerayı 2–3 kişiye tutar | B204'ün sayısı birkaç saniyede gelir | "Bu telefon şu an sınıf kamerası. Panele görüntü değil, yalnızca sayı geliyor." |
-| 0:20 | Kişiler kadrajdan çıkar. **Aynı anda** terminalci aşağıdaki C302 komutunu çalıştırır | B204 ve C302 sıfıra iner | "Herkes çıktı. Normalde ışık 10 dakika bekler, sahne için 30 saniyeye indirdik." |
-| 0:30 | Beklerken "Boş sınıflar" sekmesini açın, sonra Sınıflar'a dönün | Boş sınıflar ve sıradaki dersleri | "Öğrenci de bu bilgiyi kullanıyor: şu an nerede çalışabilirim?" |
-| 1:00 | B204 kartını gösterin | **B204 kararır**, yaklaşık 30 saniye sonra kliması da kapanır | "Kimse düğmeye basmadı." |
-| 1:25 | Telegram'ın açık olduğu telefonu gösterin, "Yapıldı"ya basın | C302 görevi gelir ve kapanır | "Bu sınıfta akıllı cihaz yok. Aynı karar görevliye mesaj olarak gidiyor." |
-| 1:45 | Ön soğutma sekmesinde "Elle dış sıcaklık" alanına 35 yazıp kaydedin | A101 sınavının süresi uzar (ölçümde 36 dakikadan 67,5 dakikaya), neden uzadığı altında yazar | "Yarın hava 35 derece olsaydı klima bir saatten fazla önce açılacaktı." |
-| 2:15 | Slaytlara dönün | Kapanış slaytı | |
+| 0:00 | **Emir** telefonu Semi ile Yiğit'e tutar, "Sayımı başlat"a basar | B204'te **2** yazar | "Bu telefon şu an sınıf kamerası. Panele görüntü değil, yalnızca sayı geliyor." |
+| 0:15 | **Semi** kadrajdan çıkar, **Emir** telefonu boş duvara çevirir | 5 saniye içinde **0** | "Ders bitti, herkes çıktı, ışık ve klima açık kaldı. Normalde 10 dakika bekler; sahne için 15 saniyeye indirdik." |
+| 0:36 | Kimse bir şeye dokunmaz | **B204 kararır** | "Kimse düğmeye basmadı." |
+| 0:51 | | B204'ün **kliması kapanır** | "Ardından klima. Kamera susarsa sistem tahmin yürütmüyor, hiçbir şeyi kapatmıyor." |
+| 1:06 | **Semi** telefonunu jüriye tutar, görevi okur, "Yapıldı"ya basar | Telegram'da C302 görevi, sonra ✅ | "Her sınıfta akıllı cihaz yok. Orada aynı karar görevliye mesaj oluyor." |
+| 1:20 | **Yiğit** Kurallar sekmesinde **Ofis**'e basar, üst menüden Odalar'a geçer | B204 → Toplantı Salonu, dersler → toplantı | "Bu yalnızca okul için değil: tek tıkla aynı sistem ofiste." |
+| 1:30 | Slaytlara dönülür | Kapanış slaytı | |
 
-Terminalcinin komutu: çalışan `--canli` penceresinde Ctrl+C, ardından hemen:
+Ölçülen süreler, kadraj boşaldıktan sonra: sayı 5, ışık 21, klima 36, görev 51 saniye (2026-12-19, ayrı bir kopyada, gerçek sayım servisine fotoğraf göndererek). Telefonun ağ gecikmesi birkaç saniye ekleyebilir.
 
-```bash
-cd backend && ../.venv/bin/python -m app.demo --canli B205=26 A101=0 C302=0
-```
+Prova bitince Yönetim → Kurallar'dan **Okul**'a dönün ya da `--sahne` komutunu yeniden çalıştırın; o da okula döndürür.
 
-Ölçülen süreler, sınıf boşaldıktan sonra: ışık 34 sn, klima 64 sn, C302 görevi 64 sn. Telefonda sayı son 5 karenin ortancası olduğu için bunlara yaklaşık 6 saniye eklenir.
+## Canlı göstermediklerimiz
+
+| Özellik | Neden canlı değil | Nerede | Nasıl gösterilir |
+|---|---|---|---|
+| Sınav hazırlığı (ön soğutma) | Sayfa, alan ve hesap anlatmak 30 saniye alır | **Slayt**, hazır | Slaytta 10 + 20 + 9 dk × 1,5 hesabı var. Ekran görüntüsü yeni tasarımla değişecek |
+| Enerji hesabı: kWh, TL, CO₂ | Demodaki geçmiş örnek veri, canlı gösterirsek ölçüm sanılır | **Slayt**, hazır | Tek sınıf, tek öğleden sonra örneği |
+| Kamera susarsa kapatmaz | Uyarının gelmesi 5 dakika sürer | **Slayt**, hazır | Karar slaytındaki son satır vurgulu; demoda da bir cümleyle söyleniyor |
+| `/bos`, `/rapor`, yönetici uyarısı | Üç ayrı telefon mesajı, ana hikâyeyi böler | **Yeni slayt** | "Telegram'da herkesin işi farklı": yan yana üç gerçek ekran görüntüsü. Öğrenci boş sınıfı sorar, görevli görevi kapatır, yönetici haftalık raporu alır. 25 sn |
+| Ofis modunun ayrıntıları | Demoda tek tıkla görünüyor | **Kapanış slaytı** | Tek satır: "Bugün okul, yarın ofis: kurallar aynı, dil değişir" ve sitenin QR kodu |
+| Yönetim paneli: kurallar, sınıflar, program | Form doldurmak sahnede sıkıcı | **Site** | Üç ekran görüntüsü: kurallar, ders programı, sınıflar |
+| Boş sınıf bulucu, kart filtreleri, Cihazlar sayfası | Ana hikâyeye katkısı az | **Site** | Özellik kartları |
+| İngilizce, koyu ve açık tema, telefon görünümü | Jüriye tek cümle yeter | **Site** | Aynı ekranın yan yana görüntüleri |
+| Doğruluk ve gizlilik ölçümleri | Canlı ölçülmez | **Slayt**, hazır; ayrıntısı **sitede** | 54 fotoğrafın 51'i doğru; 367 MB kareye karşılık diske 9 KB |
+
+Sitenin sırası: 1) tek cümle ve ana ekran görüntüsü, 2) 90 saniyelik demo videosu (yedek video da bu), 3) nasıl çalışır: kamera, sayı, karar, 4) özellik kartları, 5) gizlilik ve ölçümler, 6) bilinen sınırlar, ekip ve GitHub bağlantısı. Site yetişmezse kapanış slaytındaki QR, aynı içeriği anlatan GitHub README'sine gider.
+
+Üç Telegram görüntüsü provada çekilsin; kişisel sohbetler ve telefon numarası görünmesin.
 
 ## Bir şey ters giderse
 
 | Sorun | Hemen yapılacak |
 |---|---|
-| Telefon ya da tünel çalışmıyor | `--canli` komutuna `B204=3` ekleyin, "herkes çıktı" derken `B204=0` ile yeniden çalıştırın. Sayının elle verildiğini söyleyin |
-| Işık 1 dakikada kapanmadı | B204'te hâlâ kişi sayılıyor olabilir: kartta sayıya bakın, kamerayı boş duvara çevirin |
-| Sayı "Bilinmiyor" | Telefon ekranı kapanmıştır. Sayfayı öne alıp sayımı yeniden başlatın |
+| Telefon ya da tünel çalışmıyor | `--sahne` penceresinde Ctrl+C, sonra `python -m app.demo --canli B205=26 A101=0 C302=14 B204=3`. "Herkes çıktı" derken Ctrl+C ve aynı komutu `C302=0 B204=0` ile çalıştırın. Sayının elle verildiğini söyleyin |
+| Işık 40 saniyede kapanmadı | B204'te hâlâ kişi sayılıyor olabilir: kartta sayıya bakın, kamerayı boş duvara çevirin |
+| Işık erken kapandı | Kamera başta boş yere bakmıştır. Önce kişilere tutun, sonra "Sayımı başlat"a basın; B204 kartından ışığı açıp devam edin |
+| Sayı "?" oldu | Telefon ekranı kapanmıştır. Sayfayı öne alıp sayımı yeniden başlatın. Yine gelmiyorsa `http://localhost:8001/health` adresine bakın, yanıt yoksa vision'ı yeniden başlatın |
 | "Cihazlar" sayfasında MQTT uyarısı | Broker'ı başlatın; backend ve simülatör kendiliğinden bağlanır |
 | Telegram mesajı gelmedi | Panelde C302'nin adına tıklayın, açık görev orada da görünür |
-| İnternet koptu | Telefonun hotspot'una geçip tüneli yeniden açın. Işık, klima ve elle sıcaklık internetsiz çalışır |
+| İnternet koptu | Telefonun hotspot'una geçip tüneli yeniden açın. Işık ve klima internetsiz çalışır |
 | Hiçbiri olmuyor | Sunumun sonundaki iki yedek slaytı ya da yedek videoyu açın |
 
 ## Sunum sırası ve süreler
@@ -69,13 +91,14 @@ Süreler tahmindir, provada saat tutun.
 
 | Slayt | Anlatan | Süre |
 |---|---|---|
-| Kapak, sorun, nasıl çalışıyor | Kişi 3 | 1,5 dk |
-| Sayım, yöntem, gizlilik ([notlar](sunum-goruntu-isleme.md)) | Kişi 1 | 2 dk |
-| Karar, sınav hazırlığı, enerji ([notlar](sunum-karar-motoru.md)) | Kişi 2 | 2 dk |
-| Demo | Hepsi | 2,5 dk |
-| Kapanış | Kişi 3 | 0,5 dk |
+| Kapak, sorun, nasıl çalışıyor | Emir | 1,5 dk |
+| Sayım, yöntem, gizlilik ([notlar](sunum-goruntu-isleme.md)) | Yiğit | 2 dk |
+| Karar, sınav hazırlığı, enerji ([notlar](sunum-karar-motoru.md)) | Semi | 2 dk |
+| Telegram'da herkesin işi farklı (yeni) | Semi | 0,5 dk |
+| Demo | Hepsi | 1,5 dk |
+| Kapanış | Emir | 0,5 dk |
 
-Toplam yaklaşık 8,5 dakika. **Süre 5 dakikayla sınırlıysa** yöntem, sınav hazırlığı ve enerji slaytlarını atlayın; sınav hazırlığı demoda zaten görünüyor.
+Toplam yaklaşık 8 dakika. **Süre 5 dakikayla sınırlıysa** yöntem, enerji ve Telegram slaytlarını atlayın.
 
 ## Söylemeyin
 
