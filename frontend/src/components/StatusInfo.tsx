@@ -3,6 +3,7 @@ import { getWeather, type Weather } from '../api/client'
 import { formatClock, formatDate, formatNumber, formatShortDate } from '../format'
 import { usePolling } from '../hooks/usePolling'
 import Icon from './Icon'
+import { t } from '../i18n'
 
 const WEATHER_POLL_MS = 10_000
 
@@ -17,9 +18,9 @@ const SUN = (
 const MOON = <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="currentColor" />
 
 const CONDITIONS: Record<NonNullable<Weather['condition']>, { label: string; icon: ReactNode }> = {
-  clear: { label: 'Açık', icon: SUN },
+  clear: { label: t('Açık', 'Clear'), icon: SUN },
   partly: {
-    label: 'Parçalı bulutlu',
+    label: t('Parçalı bulutlu', 'Partly cloudy'),
     icon: (
       <>
         <path className="sun" d="M15 3v1.5M20.5 5.5l-1 1M10 5.2l1 1M21.5 11H20M11.5 9.5a3.6 3.6 0 0 1 7-1" />
@@ -27,11 +28,11 @@ const CONDITIONS: Record<NonNullable<Weather['condition']>, { label: string; ico
       </>
     ),
   },
-  cloudy: { label: 'Bulutlu', icon: <path d={CLOUD} /> },
-  fog: { label: 'Sisli', icon: <path d="M4 8h13M7 12h13M4 16h10M17 16h3" /> },
-  rain: { label: 'Yağmurlu', icon: <path d={`${CLOUD}M8.5 20.5l-.7 1.8M12.5 20.5l-.7 1.8M16.5 20.5l-.7 1.8`} transform="translate(0 -2)" /> },
-  snow: { label: 'Karlı', icon: <path d={`${CLOUD}M8 21.5h.01M12 23h.01M16 21.5h.01`} transform="translate(0 -2)" /> },
-  storm: { label: 'Fırtınalı', icon: <path d={`${CLOUD}M12.5 13.5l-2.5 4h4l-2.5 4`} transform="translate(0 -1)" /> },
+  cloudy: { label: t('Bulutlu', 'Cloudy'), icon: <path d={CLOUD} /> },
+  fog: { label: t('Sisli', 'Foggy'), icon: <path d="M4 8h13M7 12h13M4 16h10M17 16h3" /> },
+  rain: { label: t('Yağmurlu', 'Rainy'), icon: <path d={`${CLOUD}M8.5 20.5l-.7 1.8M12.5 20.5l-.7 1.8M16.5 20.5l-.7 1.8`} transform="translate(0 -2)" /> },
+  snow: { label: t('Karlı', 'Snowy'), icon: <path d={`${CLOUD}M8 21.5h.01M12 23h.01M16 21.5h.01`} transform="translate(0 -2)" /> },
+  storm: { label: t('Fırtınalı', 'Stormy'), icon: <path d={`${CLOUD}M12.5 13.5l-2.5 4h4l-2.5 4`} transform="translate(0 -1)" /> },
 }
 
 const THERMOMETER = <path d="M14 14.5V5a2 2 0 1 0-4 0v9.5a4 4 0 1 0 4 0ZM12 9v8" />
@@ -44,11 +45,11 @@ function WeatherNow() {
 
   const sky = data.condition && CONDITIONS[data.condition]
   const night = data.condition === 'clear' && !data.is_day
-  const label = sky ? (night ? 'Açık gece' : sky.label) : 'Elle girilen sıcaklık'
+  const label = sky ? (night ? t('Açık gece', 'Clear night') : sky.label) : t('Elle girilen sıcaklık', 'Temperature entered by hand')
   return (
     <span className="info-item" title={label}>
       <Icon className="weather-icon">{night ? MOON : (sky?.icon ?? THERMOMETER)}</Icon>
-      <span className="visually-hidden">Hava: {label}, </span>
+      <span className="visually-hidden">{t('Hava', 'Weather')}: {label}, </span>
       {formatNumber(data.outside_c, 0)} °C
     </span>
   )

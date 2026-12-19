@@ -1,4 +1,6 @@
 import type { components } from './schema'
+import { serverError } from '../i18n-server'
+import { t } from '../i18n'
 
 type Schemas = components['schemas']
 
@@ -43,14 +45,17 @@ export class ApiError extends Error {
 type Detail = string | { errors?: Record<string, string> } | { loc: (string | number)[]; msg: string }[]
 
 function describe(status: number, detail: Detail | undefined): ApiError {
-  if (typeof detail === 'string') return new ApiError(detail, status)
+  if (typeof detail === 'string') return new ApiError(serverError(detail), status)
   if (Array.isArray(detail)) {
     // FastAPI doğrulama hatası: alan adıyla birlikte göster.
     const text = detail.map((item) => `${item.loc.slice(1).join('.')}: ${item.msg}`).join('; ')
-    return new ApiError(`Geçersiz değer: ${text}`, status)
+    return new ApiError(t(`Geçersiz değer: ${text}`, `Invalid value: ${text}`), status)
   }
-  if (detail?.errors) return new ApiError('Bazı değerler geçersiz.', status, detail.errors)
-  return new ApiError(`Sunucu isteği kabul etmedi (HTTP ${status}).`, status)
+  if (detail?.errors) {
+    const fields = Object.fromEntries(Object.entries(detail.errors).map(([key, text]) => [key, serverError(text)]))
+    return new ApiError(t('Bazı değerler geçersiz.', 'Some values are invalid.'), status, fields)
+  }
+  return new ApiError(t(`Sunucu isteği kabul etmedi (HTTP ${status}).`, `The server rejected the request (HTTP ${status}).`), status)
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -63,11 +68,11 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   try {
     response = await fetch(path, { ...init, headers })
   } catch {
-    throw new ApiError('Sunucuya bağlanılamıyor.', 0)
+    throw new ApiError(t('Sunucuya bağlanılamıyor.', 'Cannot connect to the server.'), 0)
   }
   if (response.status === 401 && path !== '/api/auth/login') {
     logout(true)
-    throw new ApiError('Oturumun süresi doldu, yeniden giriş yapın.', 401)
+    throw new ApiError(t('Oturumun süresi doldu, yeniden giriş yapın.', 'Your session has expired, please log in again.'), 401)
   }
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as { detail?: Detail } | null
@@ -118,4 +123,4 @@ export const updateDevice = (id: number, powerW: number) =>
 
 export const getWeeklyReport = () => request<WeeklyReport>('/api/reports/weekly')
 
-export const errorText = (cause: unknown) => (cause instanceof Error ? cause.message : 'Beklenmeyen bir hata oluştu.')
+export const errorText = (cause: unknown) => (cause instanceof Error ? cause.message : t('Beklenmeyen bir hata oluştu.', 'An unexpected error occurred.'))

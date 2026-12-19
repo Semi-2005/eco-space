@@ -2,15 +2,17 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { ApiError, errorText, getSettings, updateSettings, type Setting, type TierBand } from '../../api/admin'
 import PageShell from '../../components/PageShell'
 import { formatNumber } from '../../format'
+import { settingDescription } from '../../i18n-server'
+import { t } from '../../i18n'
 
 /** Sayı olarak düzenlenen ayarlar; anahtarlar backend'deki app/settings_catalog.py ile aynı. */
 const NUMBER_FIELDS = [
-  { key: 'light_off_after_min', label: 'Işık', unit: 'dakika' },
-  { key: 'ac_off_after_min', label: 'Klima', unit: 'dakika' },
-  { key: 'task_after_min', label: "Görevliye görev (IoT'siz sınıf)", unit: 'dakika' },
-  { key: 'occupancy_stale_sec', label: 'Sayım zaman aşımı', unit: 'saniye' },
-  { key: 'alert_camera_min', label: 'Yönetici uyarısı: kamera kesildi', unit: 'dakika' },
-  { key: 'alert_task_min', label: 'Yönetici uyarısı: görev gecikti', unit: 'dakika' },
+  { key: 'light_off_after_min', label: t('Işık', 'Light'), unit: t('dakika', 'minutes') },
+  { key: 'ac_off_after_min', label: t('Klima', 'AC'), unit: t('dakika', 'minutes') },
+  { key: 'task_after_min', label: t("Görevliye görev (IoT'siz sınıf)", 'Staff task (room without IoT)'), unit: t('dakika', 'minutes') },
+  { key: 'occupancy_stale_sec', label: t('Sayım zaman aşımı', 'Count timeout'), unit: t('saniye', 'seconds') },
+  { key: 'alert_camera_min', label: t('Yönetici uyarısı: kamera kesildi', 'Admin alert: camera lost'), unit: t('dakika', 'minutes') },
+  { key: 'alert_task_min', label: t('Yönetici uyarısı: görev gecikti', 'Admin alert: task overdue'), unit: t('dakika', 'minutes') },
 ] as const
 
 type TierRow = { min_pct: string; tier: string; target_c: string }
@@ -30,7 +32,12 @@ const toBand = (row: TierRow): TierBand => ({
 function rangeText(rows: TierRow[], index: number) {
   const start = Number(rows[index].min_pct)
   const next = rows[index + 1]
-  return next ? `%${formatNumber(start)} – %${formatNumber(Number(next.min_pct))} altı` : `%${formatNumber(start)} ve üstü`
+  return next
+    ? t(
+        `%${formatNumber(start)} – %${formatNumber(Number(next.min_pct))} altı`,
+        `${formatNumber(start)}% to under ${formatNumber(Number(next.min_pct))}%`,
+      )
+    : t(`%${formatNumber(start)} ve üstü`, `${formatNumber(start)}% and above`)
 }
 
 export default function AdminRules() {
@@ -72,13 +79,13 @@ export default function AdminRules() {
     setErrors({})
     setMessage(null)
     if (Object.keys(changes).length === 0) {
-      setMessage({ ok: true, text: 'Değişiklik yok.' })
+      setMessage({ ok: true, text: t('Değişiklik yok.', 'Nothing to change.') })
       return
     }
     setBusy(true)
     try {
       apply(await updateSettings(changes))
-      setMessage({ ok: true, text: 'Kaydedildi. Karar motoru yeni değerleri birkaç saniye içinde kullanır.' })
+      setMessage({ ok: true, text: t('Kaydedildi. Karar motoru yeni değerleri birkaç saniye içinde kullanır.', 'Saved. The decision engine uses the new values within a few seconds.') })
     } catch (cause) {
       if (cause instanceof ApiError) setErrors(cause.fields)
       setMessage({ ok: false, text: errorText(cause) })
@@ -105,18 +112,18 @@ export default function AdminRules() {
   }
 
   return (
-    <PageShell title="Kurallar" description="Bekleme süreleri ve doluluk kademeleri. Değişiklik yeniden başlatmadan uygulanır.">
+    <PageShell title={t('Kurallar', 'Rules')} description={t('Bekleme süreleri ve doluluk kademeleri. Değişiklik yeniden başlatmadan uygulanır.', 'Waiting times and occupancy levels. Changes apply without a restart.')}>
       {loadError && (
         <p className="alert" role="alert">
           {loadError}
         </p>
       )}
-      {!settings && !loadError && <div className="placeholder">Yükleniyor…</div>}
+      {!settings && !loadError && <div className="placeholder">{t('Yükleniyor…', 'Loading…')}</div>}
       {settings && (
         <form onSubmit={(event) => void save(event)}>
           <fieldset className="panel">
-            <legend>Bekleme süreleri</legend>
-            <p className="muted-text">Süre, sınıfın boşaldığı ya da cihazın açıldığı andan (hangisi sonraysa) sayılır.</p>
+            <legend>{t('Bekleme süreleri', 'Waiting times')}</legend>
+            <p className="muted-text">{t('Süre, sınıfın boşaldığı ya da cihazın açıldığı andan (hangisi sonraysa) sayılır.', 'Time is counted from when the room became empty or the device was turned on, whichever is later.')}</p>
             <div className="form-grid">
               {NUMBER_FIELDS.map(({ key, label, unit }) => (
                 <label key={key} className="field">
@@ -135,7 +142,7 @@ export default function AdminRules() {
                     <span>{unit}</span>
                   </span>
                   <span className="hint">
-                    {find(key)?.description}. Varsayılan: {formatNumber(Number(find(key)?.default), 4)} {unit}.
+                    {settingDescription(find(key))}. {t('Varsayılan', 'Default')}: {formatNumber(Number(find(key)?.default), 4)} {unit}.
                   </span>
                   {errors[key] && <span className="error-text">{errors[key]}</span>}
                 </label>
@@ -144,20 +151,22 @@ export default function AdminRules() {
           </fieldset>
 
           <fieldset className="panel">
-            <legend>Doluluk kademeleri</legend>
+            <legend>{t('Doluluk kademeleri', 'Occupancy levels')}</legend>
             <p className="muted-text">
-              Klima açıkken kademesi ve hedef sıcaklığı doluluk yüzdesine (kişi / kapasite) göre ayarlanır. İlk kademe
-              %0'dan başlar; yüzdeler artan sırada olmalı. Hedef 10–35 °C arası.
+              {t(
+                "Klima açıkken kademesi ve hedef sıcaklığı doluluk yüzdesine (kişi / kapasite) göre ayarlanır. İlk kademe %0'dan başlar; yüzdeler artan sırada olmalı. Hedef 10–35 °C arası.",
+                'While the AC is on, its level and target temperature follow the occupancy percentage (people / capacity). The first level starts at 0%; percentages must increase. Target between 10 and 35 °C.',
+              )}
             </p>
             <table className="table">
               <thead>
                 <tr>
-                  <th scope="col">Doluluk (%'den itibaren)</th>
-                  <th scope="col">Aralık</th>
-                  <th scope="col">Kademe</th>
-                  <th scope="col">Hedef (°C)</th>
+                  <th scope="col">{t("Doluluk (%'den itibaren)", 'Occupancy (from %)')}</th>
+                  <th scope="col">{t('Aralık', 'Range')}</th>
+                  <th scope="col">{t('Kademe', 'Level')}</th>
+                  <th scope="col">{t('Hedef (°C)', 'Target (°C)')}</th>
                   <th scope="col">
-                    <span className="visually-hidden">İşlem</span>
+                    <span className="visually-hidden">{t('İşlem', 'Action')}</span>
                   </th>
                 </tr>
               </thead>
@@ -171,7 +180,7 @@ export default function AdminRules() {
                         min={0}
                         max={100}
                         required
-                        aria-label={`${index + 1}. kademenin başladığı doluluk yüzdesi`}
+                        aria-label={t(`${index + 1}. kademenin başladığı doluluk yüzdesi`, `Occupancy percentage where level ${index + 1} starts`)}
                         value={row.min_pct}
                         disabled={index === 0}
                         onChange={(event) => setTier(index, 'min_pct', event.target.value)}
@@ -185,7 +194,7 @@ export default function AdminRules() {
                         min={1}
                         max={10}
                         required
-                        aria-label={`${index + 1}. kademe`}
+                        aria-label={t(`${index + 1}. kademe`, `Level ${index + 1}`)}
                         value={row.tier}
                         onChange={(event) => setTier(index, 'tier', event.target.value)}
                       />
@@ -197,7 +206,7 @@ export default function AdminRules() {
                         min={10}
                         max={35}
                         required
-                        aria-label={`${index + 1}. kademenin hedef sıcaklığı`}
+                        aria-label={t(`${index + 1}. kademenin hedef sıcaklığı`, `Target temperature of level ${index + 1}`)}
                         value={row.target_c}
                         onChange={(event) => setTier(index, 'target_c', event.target.value)}
                       />
@@ -209,7 +218,7 @@ export default function AdminRules() {
                           className="button secondary inline"
                           onClick={() => setTiers((rows) => rows.filter((_, i) => i !== index))}
                         >
-                          Sil
+                          {t('Sil', 'Delete')}
                         </button>
                       )}
                     </td>
@@ -220,10 +229,10 @@ export default function AdminRules() {
             {errors.ac_tiers && <p className="error-text">{errors.ac_tiers}</p>}
             <div className="actions">
               <button type="button" className="button secondary inline" onClick={addTier} disabled={tiers.length >= 10}>
-                Kademe ekle
+                {t('Kademe ekle', 'Add level')}
               </button>
               <button type="button" className="button secondary inline" onClick={resetTiers}>
-                Varsayılan kademeler
+                {t('Varsayılan kademeler', 'Default levels')}
               </button>
             </div>
           </fieldset>
@@ -234,7 +243,7 @@ export default function AdminRules() {
             </p>
           )}
           <button className="button inline" type="submit" disabled={busy}>
-            {busy ? 'Kaydediliyor…' : 'Kaydet'}
+            {busy ? t('Kaydediliyor…', 'Saving…') : t('Kaydet', 'Save')}
           </button>
         </form>
       )}

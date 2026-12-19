@@ -125,7 +125,7 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 - [x] K1-11 · Demo akışını telefondan, tünel üzerinden baştan sona dene — bitti 2026-12-19 12:28
 - [x] K1-14 · Haftalık Telegram raporu: kWh, TL, en çok boş kalan sınıflar (yeni) — bitti 2026-12-19 13:46
 - [x] K1-15 · Ana ekranda aylık kazanç göstergesi ve arayüzün ortak renk şablonu (yeni) — bitti 2026-12-19 14:01
-- [ ] K1-16 · İngilizce arayüz seçeneği (yeni)
+- [x] K1-16 · İngilizce arayüz seçeneği (yeni) — bitti 2026-12-19 14:52
 - [x] K1-17 · Koyu tema seçeneği (yeni) — bitti 2026-12-19 14:17
 - [x] K1-18 · Genel arayüz iyileştirmeleri (yeni) — bitti 2026-12-19 14:41
 - [x] K1-19 · Sınıf kartlarında ısıtma, soğutma ve ışık efektleri (yeni) — bitti 2026-12-19 14:22
@@ -167,6 +167,7 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 1
 
+- 2026-12-19 14:52 · K1-16 · Üst menüde TR/EN düğmesi; varsayılan Türkçe, seçim tarayıcıda hatırlanıyor. **Arayüze yeni metin ekleyen herkes** iki dili yan yana yazmalı: `t('Işık', 'Light')` (`src/i18n.ts`). Sunucudan gelen ayar açıklamaları, hatalar ve varsayım metni `src/i18n-server.ts` içinde çevriliyor. Telegram mesajları ve rapor Türkçe kalıyor. Bütün sayfalar İngilizcede tarandı, Türkçe kalan yalnızca ders adları (veri)
 - 2026-12-19 14:41 · K1-18 · Takımın seçtikleri: sayfa geçişi (`PageTransition.tsx`, menüdeki yöne göre yandan kayma), menülerde seçili öğeye kayan vurgu (`SlidingHighlight.tsx`), menü simgeleri (`Icon.tsx`, `icons.tsx`), Sınıflar sayfasında filtreler (dolu, boş, ışığı açık, kliması açık), Cihazlar sayfası sınıf sınıf kartlar ve toplam açık güç, yönetim menüsü tek satır (adlar kısaldı: "Enerji varsayımları" menüde "Enerji"; sayfa başlıkları aynı). README ve slaytlardaki ekran görüntüleri eski tasarımda, arayüz bitince yeniden çekilmeli
 - 2026-12-19 14:35 · K1-20 · Üst menünün sağında her sayfada hava simgesi ve sıcaklık, tarih, İstanbul saati (`StatusInfo.tsx`). Yeni uç `GET /api/weather`: klimanın kullandığı sıcaklığın aynısı ve gökyüzü (Open-Meteo `weather_code`, `is_day`). Sıcaklık elle girildiyse termometre simgesi çıkıyor. Backend'de 268 test geçiyor
 - 2026-12-19 14:22 · K1-19 · Işık kartın içini, klima çevresini boyuyor: ısıtırken alttan yükselen turuncu, soğuturken üstten inen mavi hava dalgası (parçacıklı hâli denendi, takım sadesini seçti); kartın köşesinde simgeli "Isıtıyor" ya da "Soğutuyor" etiketi var. `GET /api/rooms` yanıtına `ac_mode` eklendi (`engine/precool.py`, `ac_direction`; sözleşmeye yazıldı): ön soğutma eşiklerine, arada hedef sıcaklığa bakıyor. Elle dış sıcaklık 35 yazınca kartlar maviye dönüyor. Backend'de 258 test geçiyor

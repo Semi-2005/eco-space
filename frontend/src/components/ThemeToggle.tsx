@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { chooseTheme, currentTheme, followSystemTheme } from '../theme'
 import Icon from './Icon'
+import { t } from '../i18n'
 
 /** Açık ve koyu tema arasında geçiş; simge, basınca geçilecek temayı gösterir. */
 export default function ThemeToggle() {
   const [theme, setTheme] = useState(currentTheme)
   const next = theme === 'dark' ? 'light' : 'dark'
-  const label = next === 'dark' ? 'Koyu temaya geç' : 'Açık temaya geç'
+  const label = next === 'dark' ? t('Koyu temaya geç', 'Switch to dark theme') : t('Açık temaya geç', 'Switch to light theme')
 
   useEffect(() => followSystemTheme(setTheme), [])
 

@@ -1,4 +1,6 @@
 import type { components } from './schema'
+import { serverError } from '../i18n-server'
+import { t } from '../i18n'
 
 export type Room = components['schemas']['RoomOut']
 export type Lesson = components['schemas']['ScheduleOut']
@@ -13,7 +15,7 @@ export type FrameResult = { count: number; raw: number }
 
 async function getJson<T>(path: string, signal: AbortSignal): Promise<T> {
   const response = await fetch(path, { signal })
-  if (!response.ok) throw new Error(`Sunucu yanıt vermedi (HTTP ${response.status}).`)
+  if (!response.ok) throw new Error(t(`Sunucu yanıt vermedi (HTTP ${response.status}).`, `The server did not respond (HTTP ${response.status}).`))
   return response.json()
 }
 
@@ -54,7 +56,7 @@ export async function setLight(roomId: string, on: boolean): Promise<void> {
     // Sunucu nedenini Türkçe yazar (örn. cihazlara ulaşılamıyor).
     const reason = (await response.json().catch(() => null)) as { detail?: unknown } | null
     throw new Error(
-      typeof reason?.detail === 'string' ? `${reason.detail}.` : `Işık komutu gönderilemedi (HTTP ${response.status}).`,
+      typeof reason?.detail === 'string' ? `${serverError(reason.detail)}.` : t(`Işık komutu gönderilemedi (HTTP ${response.status}).`, `The light command could not be sent (HTTP ${response.status}).`),
     )
   }
 }
@@ -64,6 +66,6 @@ export async function sendFrame(roomId: string, image: Blob, signal: AbortSignal
   form.append('room_id', roomId)
   form.append('image', image, 'kare.jpg')
   const response = await fetch('/frame', { method: 'POST', body: form, signal })
-  if (!response.ok) throw new Error(`Sayım servisi yanıt vermedi (HTTP ${response.status}).`)
+  if (!response.ok) throw new Error(t(`Sayım servisi yanıt vermedi (HTTP ${response.status}).`, `The counting service did not respond (HTTP ${response.status}).`))
   return response.json()
 }

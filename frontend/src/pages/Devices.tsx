@@ -5,16 +5,17 @@ import { AIR_CONDITIONER, BULB, FLAME, SNOWFLAKE } from '../components/icons'
 import PageShell from '../components/PageShell'
 import { formatMoment, formatNumber } from '../format'
 import { usePolling } from '../hooks/usePolling'
+import { t } from '../i18n'
 
 const POLL_MS = 2000
 
 const load = (signal: AbortSignal) => Promise.all([getDevices(signal), getRooms(signal), getHealth(signal)])
 
 function stateText({ kind, state }: Device) {
-  if (!state) return 'Bilgi yok'
-  if (!state.on) return 'Kapalı'
-  if (kind !== 'ac' || typeof state.target_c !== 'number') return 'Açık'
-  return `${formatNumber(state.target_c)} °C, kademe ${String(state.tier)}`
+  if (!state) return t('Bilgi yok', 'No data')
+  if (!state.on) return t('Kapalı', 'Off')
+  if (kind !== 'ac' || typeof state.target_c !== 'number') return t('Açık', 'On')
+  return t(`${formatNumber(state.target_c)} °C, kademe ${String(state.tier)}`, `${formatNumber(state.target_c)} °C, level ${String(state.tier)}`)
 }
 
 /** Açık cihazın rengi kartlardakiyle aynı: ışık sarı, ısıtan klima turuncu, soğutan mavi. */
@@ -33,17 +34,17 @@ function DeviceRow({ device, room }: { device: Device; room: Room }) {
       <span className="device-icon">
         <Icon size={22}>{icon}</Icon>
       </span>
-      <strong>{device.kind === 'light' ? 'Işık' : 'Klima'}</strong>
+      <strong>{device.kind === 'light' ? t('Işık', 'Light') : t('Klima', 'AC')}</strong>
       <span className="device-state">{stateText(device)}</span>
       <span className="hint">
-        {formatNumber(device.power_w)} W, {device.state_ts ? `son bildirim ${formatMoment(device.state_ts)}` : 'henüz bildirim yok'}
+        {formatNumber(device.power_w)} W, {device.state_ts ? t(`son bildirim ${formatMoment(device.state_ts)}`, `last report ${formatMoment(device.state_ts)}`) : t('henüz bildirim yok', 'no report yet')}
       </span>
     </li>
   )
 }
 
 function RoomDevices({ rooms, devices }: { rooms: Room[]; devices: Device[] }) {
-  if (rooms.length === 0) return <div className="placeholder">IoT'li sınıf yok.</div>
+  if (rooms.length === 0) return <div className="placeholder">{t("IoT'li sınıf yok.", 'No rooms with IoT.')}</div>
   return (
     <ul className="cards device-cards">
       {rooms.map((room) => (
@@ -75,24 +76,32 @@ export default function Devices() {
 
   return (
     <PageShell
-      title="Cihazlar"
-      description="IoT'li sınıfların ışık ve klimaları. Prototipte cihazlar simüle edilir; mesajlar gerçek MQTT ile gider."
+      title={t('Cihazlar', 'Devices')}
+      description={t("IoT'li sınıfların ışık ve klimaları. Prototipte cihazlar simüle edilir; mesajlar gerçek MQTT ile gider.", 'Lights and ACs of rooms with IoT. Devices are simulated in the prototype; messages travel over real MQTT.')}
     >
       {failed && (
         <p className="alert" role="alert">
-          Sunucuya ulaşılamıyor, yeniden deneniyor.{data && ' Aşağıdaki bilgiler güncel olmayabilir.'}
+          {t('Sunucuya ulaşılamıyor, yeniden deneniyor.', 'The server cannot be reached, retrying.')}{data && t(' Aşağıdaki bilgiler güncel olmayabilir.', ' The information below may be out of date.')}
         </p>
       )}
       {!failed && health && !health.mqtt && (
         <p className="alert" role="alert">
-          Cihaz bağlantısı (MQTT) kopuk, yeniden deneniyor. Durumlar güncel olmayabilir, komutlar iletilmez.
+          {t('Cihaz bağlantısı (MQTT) kopuk, yeniden deneniyor. Durumlar güncel olmayabilir, komutlar iletilmez.', 'The device connection (MQTT) is down, retrying. States may be out of date and commands are not delivered.')}
         </p>
       )}
-      {!data && !failed && <div className="placeholder">Yükleniyor…</div>}
+      {!data && !failed && <div className="placeholder">{t('Yükleniyor…', 'Loading…')}</div>}
       {data && managed.length > 0 && (
         <p className="device-summary">
-          {managed.length} cihazın <strong>{running.length}</strong> tanesi açık, açık olanların toplam gücü{' '}
-          <strong>{formatNumber(power)} W</strong>.
+          {t(
+            <>
+              {managed.length} cihazın <strong>{running.length}</strong> tanesi açık, açık olanların toplam gücü{' '}
+              <strong>{formatNumber(power)} W</strong>.
+            </>,
+            <>
+              <strong>{running.length}</strong> of {managed.length} devices are on, with a total power of{' '}
+              <strong>{formatNumber(power)} W</strong>.
+            </>,
+          )}
         </p>
       )}
       {data && <RoomDevices rooms={withIot} devices={managed} />}

@@ -11,6 +11,7 @@ import {
   type RoomInfo,
 } from '../../api/admin'
 import PageShell from '../../components/PageShell'
+import { t } from '../../i18n'
 
 type Row = {
   room: RoomInfo
@@ -99,15 +100,15 @@ export default function AdminRooms() {
         if (row.light && Number(row.light_w) !== row.light.power_w) await updateDevice(row.light.id, Number(row.light_w))
         if (row.ac && Number(row.ac_w) !== row.ac.power_w) await updateDevice(row.ac.id, Number(row.ac_w))
       },
-      `${row.room.id} kaydedildi.`,
+      t(`${row.room.id} kaydedildi.`, `${row.room.id} saved.`),
     )
   }
 
   function remove(row: Row) {
     const ok = window.confirm(
-      `${row.room.id} silinsin mi? Sınıfın cihazları, sayımları, dersleri ve görevleri de silinir. Bu geri alınamaz.`,
+      t(`${row.room.id} silinsin mi? Sınıfın cihazları, sayımları, dersleri ve görevleri de silinir. Bu geri alınamaz.`, `Delete ${row.room.id}? Its devices, counts, lessons and tasks are deleted too. This cannot be undone.`),
     )
-    if (ok) void run(row.room.id, () => deleteRoom(row.room.id), `${row.room.id} silindi.`)
+    if (ok) void run(row.room.id, () => deleteRoom(row.room.id), t(`${row.room.id} silindi.`, `${row.room.id} deleted.`))
   }
 
   function add(event: FormEvent) {
@@ -127,13 +128,13 @@ export default function AdminRooms() {
         setForm(EMPTY_FORM)
       },
       form.has_iot
-        ? `${id} eklendi. Simüle cihazları için simülatörü --rooms ile bu sınıfı da içerecek şekilde yeniden başlatın.`
-        : `${id} eklendi.`,
+        ? t(`${id} eklendi. Simüle cihazları için simülatörü --rooms ile bu sınıfı da içerecek şekilde yeniden başlatın.`, `${id} added. For its simulated devices, restart the simulator with --rooms including this room.`)
+        : t(`${id} eklendi.`, `${id} added.`),
     )
   }
 
   return (
-    <PageShell title="Sınıflar ve cihazlar" description="Sınıf kapasiteleri, IoT durumu ve cihaz güçleri (enerji hesabı için).">
+    <PageShell title={t('Sınıflar ve cihazlar', 'Rooms and devices')} description={t('Sınıf kapasiteleri, IoT durumu ve cihaz güçleri (enerji hesabı için).', 'Room capacities, IoT status and device power (for the energy calculation).')}>
       {error && (
         <p className="alert" role="alert">
           {error}
@@ -144,20 +145,20 @@ export default function AdminRooms() {
           {notice}
         </p>
       )}
-      {!rows && !error && <div className="placeholder">Yükleniyor…</div>}
+      {!rows && !error && <div className="placeholder">{t('Yükleniyor…', 'Loading…')}</div>}
       {rows && (
         <div className="panel table-wrap">
           <table className="table">
             <thead>
               <tr>
-                <th scope="col">Kod</th>
-                <th scope="col">Ad</th>
-                <th scope="col">Kapasite</th>
+                <th scope="col">{t('Kod', 'Code')}</th>
+                <th scope="col">{t('Ad', 'Name')}</th>
+                <th scope="col">{t('Kapasite', 'Capacity')}</th>
                 <th scope="col">IoT</th>
-                <th scope="col">Işık (W)</th>
-                <th scope="col">Klima (W)</th>
+                <th scope="col">{t('Işık (W)', 'Light (W)')}</th>
+                <th scope="col">{t('Klima (W)', 'AC (W)')}</th>
                 <th scope="col">
-                  <span className="visually-hidden">İşlem</span>
+                  <span className="visually-hidden">{t('İşlem', 'Action')}</span>
                 </th>
               </tr>
             </thead>
@@ -165,7 +166,7 @@ export default function AdminRooms() {
               {rows.length === 0 && (
                 <tr>
                   <td colSpan={7} className="muted-text">
-                    Henüz sınıf yok.
+                    {t('Henüz sınıf yok.', 'No rooms yet.')}
                   </td>
                 </tr>
               )}
@@ -174,7 +175,7 @@ export default function AdminRooms() {
                   <th scope="row">{row.room.id}</th>
                   <td>
                     <input
-                      aria-label={`${row.room.id} adı`}
+                      aria-label={t(`${row.room.id} adı`, `${row.room.id} name`)}
                       required
                       maxLength={64}
                       value={row.name}
@@ -187,7 +188,7 @@ export default function AdminRooms() {
                       min={1}
                       step={1}
                       required
-                      aria-label={`${row.room.id} kapasitesi`}
+                      aria-label={t(`${row.room.id} kapasitesi`, `${row.room.id} capacity`)}
                       value={row.capacity}
                       onChange={(event) => edit(row.room.id, { capacity: event.target.value })}
                     />
@@ -195,7 +196,7 @@ export default function AdminRooms() {
                   <td>
                     <input
                       type="checkbox"
-                      aria-label={`${row.room.id} IoT var`}
+                      aria-label={t(`${row.room.id} IoT var`, `${row.room.id} has IoT`)}
                       checked={row.has_iot}
                       onChange={(event) => edit(row.room.id, { has_iot: event.target.checked })}
                     />
@@ -205,7 +206,7 @@ export default function AdminRooms() {
                       type="number"
                       min={0}
                       step="any"
-                      aria-label={`${row.room.id} ışık gücü`}
+                      aria-label={t(`${row.room.id} ışık gücü`, `${row.room.id} light power`)}
                       value={row.light_w}
                       onChange={(event) => edit(row.room.id, { light_w: event.target.value })}
                     />
@@ -215,7 +216,7 @@ export default function AdminRooms() {
                       type="number"
                       min={0}
                       step="any"
-                      aria-label={`${row.room.id} klima gücü`}
+                      aria-label={t(`${row.room.id} klima gücü`, `${row.room.id} AC power`)}
                       value={row.ac_w}
                       onChange={(event) => edit(row.room.id, { ac_w: event.target.value })}
                     />
@@ -227,7 +228,7 @@ export default function AdminRooms() {
                       disabled={!changed(row) || busy !== null}
                       onClick={() => void save(row)}
                     >
-                      {busy === row.room.id ? 'Kaydediliyor…' : 'Kaydet'}
+                      {busy === row.room.id ? t('Kaydediliyor…', 'Saving…') : t('Kaydet', 'Save')}
                     </button>
                     <button
                       type="button"
@@ -235,7 +236,7 @@ export default function AdminRooms() {
                       disabled={busy !== null}
                       onClick={() => remove(row)}
                     >
-                      Sil
+                      {t('Sil', 'Delete')}
                     </button>
                   </td>
                 </tr>
@@ -246,25 +247,25 @@ export default function AdminRooms() {
       )}
 
       <form className="panel" onSubmit={add}>
-        <h2>Sınıf ekle</h2>
+        <h2>{t('Sınıf ekle', 'Add room')}</h2>
         <div className="form-grid">
           <label className="field">
-            Kod
+            {t('Kod', 'Code')}
             <input
               required
               pattern="[A-Za-z0-9_\-]{1,16}"
-              title="Harf, rakam, - ve _; en fazla 16 karakter"
+              title={t('Harf, rakam, - ve _; en fazla 16 karakter', 'Letters, digits, - and _; at most 16 characters')}
               placeholder="B206"
               value={form.id}
               onChange={(event) => setForm({ ...form, id: event.target.value })}
             />
           </label>
           <label className="field">
-            Ad (isteğe bağlı)
+            {t('Ad (isteğe bağlı)', 'Name (optional)')}
             <input maxLength={64} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
           </label>
           <label className="field">
-            Kapasite
+            {t('Kapasite', 'Capacity')}
             <input
               type="number"
               min={1}
@@ -275,7 +276,7 @@ export default function AdminRooms() {
             />
           </label>
           <label className="field">
-            Işık gücü (W)
+            {t('Işık gücü (W)', 'Light power (W)')}
             <input
               type="number"
               min={0}
@@ -285,7 +286,7 @@ export default function AdminRooms() {
             />
           </label>
           <label className="field">
-            Klima gücü (W)
+            {t('Klima gücü (W)', 'AC power (W)')}
             <input
               type="number"
               min={0}
@@ -300,11 +301,11 @@ export default function AdminRooms() {
               checked={form.has_iot}
               onChange={(event) => setForm({ ...form, has_iot: event.target.checked })}
             />
-            IoT var (cihazlar uzaktan yönetilir)
+            {t('IoT var (cihazlar uzaktan yönetilir)', 'Has IoT (devices are controlled remotely)')}
           </label>
         </div>
         <button className="button inline" type="submit" disabled={busy !== null}>
-          {busy === 'new' ? 'Ekleniyor…' : 'Sınıf ekle'}
+          {busy === 'new' ? t('Ekleniyor…', 'Adding…') : t('Sınıf ekle', 'Add room')}
         </button>
       </form>
     </PageShell>

@@ -5,21 +5,22 @@ import { formatMoment, formatNumber } from '../format'
 import Icon from './Icon'
 import { FLAME, SNOWFLAKE } from './icons'
 import LightSwitch from './LightSwitch'
+import { t } from '../i18n'
 
 function acText(ac: NonNullable<Room['ac']>) {
-  if (!ac.on) return 'Kapalı'
+  if (!ac.on) return t('Kapalı', 'Off')
   const details = [
     ac.target_c != null && `${formatNumber(ac.target_c)} °C`,
-    ac.tier != null && `kademe ${ac.tier}`,
+    ac.tier != null && t(`kademe ${ac.tier}`, `level ${ac.tier}`),
   ].filter(Boolean)
-  return details.length > 0 ? details.join(', ') : 'Açık'
+  return details.length > 0 ? details.join(', ') : t('Açık', 'On')
 }
 
 type Air = 'heating' | 'cooling'
 
 const AC_MODES: Record<NonNullable<Room['ac_mode']>, { air: Air; label: string; icon: ReactNode }> = {
-  ısıtma: { air: 'heating', label: 'Isıtıyor', icon: FLAME },
-  soğutma: { air: 'cooling', label: 'Soğutuyor', icon: SNOWFLAKE },
+  ısıtma: { air: 'heating', label: t('Isıtıyor', 'Heating'), icon: FLAME },
+  soğutma: { air: 'cooling', label: t('Soğutuyor', 'Cooling'), icon: SNOWFLAKE },
 }
 
 function StatusRow({ label, on, text }: { label: string; on?: boolean; text: string }) {
@@ -49,7 +50,7 @@ export default function RoomCard({ room }: { room: Room }) {
         <h2>
           <Link to={`/siniflar/${encodeURIComponent(room.id)}`}>{room.name}</Link>
         </h2>
-        {!room.has_iot && <span className="badge">IoT yok</span>}
+        {!room.has_iot && <span className="badge">{t('IoT yok', 'No IoT')}</span>}
         {mode && (
           <span className="air-badge">
             <Icon size={16}>{mode.icon}</Icon>
@@ -61,26 +62,26 @@ export default function RoomCard({ room }: { room: Room }) {
       <p className="count">
         {known ? (
           <>
-            <strong>{count}</strong> / {capacity} kişi
+            <strong>{count}</strong> / {capacity} {t('kişi', 'people')}
           </>
         ) : (
           <>
-            <strong className="unknown">Bilinmiyor</strong> {capacity} kişilik
+            <strong className="unknown">{t('Bilinmiyor', 'Unknown')}</strong> {t(`${capacity} kişilik`, `seats ${capacity}`)}
           </>
         )}
       </p>
       <div className="bar" aria-hidden="true">
         <span style={{ width: `${known && capacity > 0 ? Math.min(100, (count / capacity) * 100) : 0}%` }} />
       </div>
-      <p className="muted-text">{room.count_ts ? `Son sayım ${formatMoment(room.count_ts)}` : 'Henüz sayım gelmedi'}</p>
+      <p className="muted-text">{room.count_ts ? t(`Son sayım ${formatMoment(room.count_ts)}`, `Last count ${formatMoment(room.count_ts)}`) : t('Henüz sayım gelmedi', 'No count yet')}</p>
 
       {room.has_iot ? (
         <dl className="devices">
-          {light ? <LightSwitch room={room} on={light.on} /> : <StatusRow label="Işık" text="Bilgi yok" />}
-          <StatusRow label="Klima" on={ac?.on} text={ac ? acText(ac) : 'Bilgi yok'} />
+          {light ? <LightSwitch room={room} on={light.on} /> : <StatusRow label={t('Işık', 'Light')} text={t('Bilgi yok', 'No data')} />}
+          <StatusRow label={t('Klima', 'AC')} on={ac?.on} text={ac ? acText(ac) : t('Bilgi yok', 'No data')} />
         </dl>
       ) : (
-        <p className="devices muted-text">Işığı ve klimayı görevli kapatır.</p>
+        <p className="devices muted-text">{t('Işığı ve klimayı görevli kapatır.', 'Staff turn off the light and the AC.')}</p>
       )}
     </article>
   )

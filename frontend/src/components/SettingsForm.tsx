@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ApiError, errorText, getSettings, updateSettings, type Setting } from '../api/admin'
 import { formatNumber } from '../format'
+import { settingDescription } from '../i18n-server'
+import { t } from '../i18n'
 
 export type SettingField = {
   /** backend'deki app/settings_catalog.py anahtarı */
@@ -48,14 +50,14 @@ export default function SettingsForm({ groups, onSaved }: Props) {
     setErrors({})
     setMessage(null)
     if (Object.keys(changes).length === 0) {
-      setMessage({ ok: true, text: 'Değişiklik yok.' })
+      setMessage({ ok: true, text: t('Değişiklik yok.', 'Nothing to change.') })
       return
     }
     setBusy(true)
     try {
       setSettings(await updateSettings(changes))
       setEdits({})
-      setMessage({ ok: true, text: 'Kaydedildi.' })
+      setMessage({ ok: true, text: t('Kaydedildi.', 'Saved.') })
       onSaved?.()
     } catch (cause) {
       if (cause instanceof ApiError) setErrors(cause.fields)
@@ -72,7 +74,7 @@ export default function SettingsForm({ groups, onSaved }: Props) {
       </p>
     )
   }
-  if (!settings) return <div className="placeholder">Yükleniyor…</div>
+  if (!settings) return <div className="placeholder">{t('Yükleniyor…', 'Loading…')}</div>
 
   return (
     <form onSubmit={(event) => void save(event)}>
@@ -111,7 +113,7 @@ export default function SettingsForm({ groups, onSaved }: Props) {
                         <span>{unit}</span>
                       </span>
                       <span className="hint">
-                        {setting?.description}. Varsayılan: {typeof setting?.default === 'number' ? `${formatNumber(setting.default, 4)} ${unit}` : 'boş'}.
+                        {settingDescription(setting)}. {t('Varsayılan', 'Default')}: {typeof setting?.default === 'number' ? `${formatNumber(setting.default, 4)} ${unit}` : t('boş', 'empty')}.
                       </span>
                     </>
                   )}
@@ -129,7 +131,7 @@ export default function SettingsForm({ groups, onSaved }: Props) {
         </p>
       )}
       <button className="button inline" type="submit" disabled={busy}>
-        {busy ? 'Kaydediliyor…' : 'Kaydet'}
+        {busy ? t('Kaydediliyor…', 'Saving…') : t('Kaydet', 'Save')}
       </button>
     </form>
   )

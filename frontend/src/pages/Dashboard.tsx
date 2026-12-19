@@ -5,13 +5,14 @@ import RoomCard from '../components/RoomCard'
 import SavingsBanner from '../components/SavingsBanner'
 import SlidingHighlight from '../components/SlidingHighlight'
 import { useRooms } from '../hooks/useRooms'
+import { t } from '../i18n'
 
 const FILTERS: { key: string; label: string; test: (room: Room) => boolean }[] = [
-  { key: 'all', label: 'Tümü', test: () => true },
-  { key: 'busy', label: 'Dolu', test: (room) => (room.count ?? 0) > 0 },
-  { key: 'empty', label: 'Boş', test: (room) => room.count === 0 },
-  { key: 'light', label: 'Işığı açık', test: (room) => room.light?.on === true },
-  { key: 'ac', label: 'Kliması açık', test: (room) => room.ac?.on === true },
+  { key: 'all', label: t('Tümü', 'All'), test: () => true },
+  { key: 'busy', label: t('Dolu', 'Occupied'), test: (room) => (room.count ?? 0) > 0 },
+  { key: 'empty', label: t('Boş', 'Empty'), test: (room) => room.count === 0 },
+  { key: 'light', label: t('Işığı açık', 'Light on'), test: (room) => room.light?.on === true },
+  { key: 'ac', label: t('Kliması açık', 'AC on'), test: (room) => room.ac?.on === true },
 ]
 
 function Rooms({ rooms }: { rooms: Room[] }) {
@@ -20,7 +21,7 @@ function Rooms({ rooms }: { rooms: Room[] }) {
 
   return (
     <>
-      <div className="filters" role="group" aria-label="Sınıfları filtrele">
+      <div className="filters" role="group" aria-label={t('Sınıfları filtrele', 'Filter rooms')}>
         <SlidingHighlight />
         {FILTERS.map((item) => (
           <button key={item.key} type="button" aria-pressed={item === filter} onClick={() => setFilter(item)}>
@@ -29,7 +30,7 @@ function Rooms({ rooms }: { rooms: Room[] }) {
         ))}
       </div>
       {shown.length === 0 ? (
-        <div className="placeholder">Şu an bu filtreye uyan sınıf yok.</div>
+        <div className="placeholder">{t('Şu an bu filtreye uyan sınıf yok.', 'No room matches this filter right now.')}</div>
       ) : (
         <div className="rooms">
           {shown.map((room) => (
@@ -49,17 +50,17 @@ export default function Dashboard() {
     <>
       <SavingsBanner />
       <PageShell
-        title="Sınıflar"
-        description={unknown > 0 ? `${unknown} sınıfın kişi sayısı bilinmiyor.` : 'Kişi sayısı, ışık ve klima durumu.'}
+        title={t('Sınıflar', 'Rooms')}
+        description={unknown > 0 ? t(`${unknown} sınıfın kişi sayısı bilinmiyor.`, `Number of people unknown in ${unknown} of the rooms.`) : t('Kişi sayısı, ışık ve klima durumu.', 'Number of people, light and AC status.')}
       >
         {failed && (
           <p className="alert" role="alert">
-            Sunucuya ulaşılamıyor, yeniden deneniyor.{rooms && ' Aşağıdaki bilgiler güncel olmayabilir.'}
+            {t('Sunucuya ulaşılamıyor, yeniden deneniyor.', 'The server cannot be reached, retrying.')}{rooms && t(' Aşağıdaki bilgiler güncel olmayabilir.', ' The information below may be out of date.')}
           </p>
         )}
-        {!rooms && !failed && <div className="placeholder">Yükleniyor…</div>}
+        {!rooms && !failed && <div className="placeholder">{t('Yükleniyor…', 'Loading…')}</div>}
         {rooms?.length === 0 && (
-          <div className="placeholder">Henüz sınıf yok. Yönetim bölümündeki "Sınıf ve cihaz" sayfasından ekleyin.</div>
+          <div className="placeholder">{t('Henüz sınıf yok. Yönetim bölümündeki "Sınıf ve cihaz" sayfasından ekleyin.', 'No rooms yet. Add them on the "Rooms and devices" page in Admin.')}</div>
         )}
         {rooms && rooms.length > 0 && <Rooms rooms={rooms} />}
       </PageShell>

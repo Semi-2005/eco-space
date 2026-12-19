@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { sendFrame, type FrameResult } from '../api/client'
+import { t } from '../i18n'
 
 // docs/contracts.md, 1: 2 saniyede bir kare, uzun kenar en fazla 1280 piksel.
 const INTERVAL_MS = 2000
@@ -11,16 +12,16 @@ export type CameraStatus = 'idle' | 'starting' | 'running'
 
 function cameraErrorMessage(error: unknown): string {
   const name = error instanceof DOMException ? error.name : ''
-  if (name === 'NotAllowedError') return 'Kamera izni verilmedi. Tarayıcı ayarlarından bu siteye kamera izni verin.'
-  if (name === 'NotFoundError') return 'Bu cihazda kamera bulunamadı.'
-  if (name === 'NotReadableError') return 'Kamera başka bir uygulama tarafından kullanılıyor.'
-  return 'Kamera açılamadı.'
+  if (name === 'NotAllowedError') return t('Kamera izni verilmedi. Tarayıcı ayarlarından bu siteye kamera izni verin.', 'Camera permission was not given. Allow the camera for this site in the browser settings.')
+  if (name === 'NotFoundError') return t('Bu cihazda kamera bulunamadı.', 'No camera was found on this device.')
+  if (name === 'NotReadableError') return t('Kamera başka bir uygulama tarafından kullanılıyor.', 'The camera is being used by another app.')
+  return t('Kamera açılamadı.', 'The camera could not be opened.')
 }
 
 function sendErrorMessage(error: unknown): string {
-  if (error instanceof DOMException && error.name === 'TimeoutError') return 'Sayım servisi zamanında yanıt vermedi.'
-  if (error instanceof TypeError) return 'Sunucuya bağlanılamıyor.'
-  return error instanceof Error ? error.message : 'Kare gönderilemedi.'
+  if (error instanceof DOMException && error.name === 'TimeoutError') return t('Sayım servisi zamanında yanıt vermedi.', 'The counting service did not respond in time.')
+  if (error instanceof TypeError) return t('Sunucuya bağlanılamıyor.', 'Cannot connect to the server.')
+  return error instanceof Error ? error.message : t('Kare gönderilemedi.', 'The frame could not be sent.')
 }
 
 /** O anki kareyi bellekte küçültüp JPEG'e çevirir; hiçbir yere kaydetmez. */
@@ -53,7 +54,7 @@ export function useCameraCounter() {
   async function start(roomId: string) {
     stop()
     if (!navigator.mediaDevices) {
-      setError('Tarayıcı kamerayı yalnızca HTTPS adresinde açar. Sayfayı tünel adresinden açın.')
+      setError(t('Tarayıcı kamerayı yalnızca HTTPS adresinde açar. Sayfayı tünel adresinden açın.', 'The browser only opens the camera on an HTTPS address. Open the page from the tunnel address.'))
       return
     }
 
@@ -91,7 +92,7 @@ export function useCameraCounter() {
     track.addEventListener('ended', () => {
       if (signal.aborted) return
       stop()
-      setError('Kamera bağlantısı kesildi. Yeniden başlatın.')
+      setError(t('Kamera bağlantısı kesildi. Yeniden başlatın.', 'The camera was disconnected. Start again.'))
     })
 
     video.srcObject = stream

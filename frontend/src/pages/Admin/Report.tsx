@@ -2,18 +2,19 @@ import { useEffect, useState } from 'react'
 import { errorText, getWeeklyReport, type WeeklyReport } from '../../api/admin'
 import PageShell from '../../components/PageShell'
 import SettingsForm from '../../components/SettingsForm'
+import { lang, t } from '../../i18n'
 
-const DAYS = ['Kapalı', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar']
+const DAYS = [t('Kapalı', 'Off'), t('Pazartesi', 'Monday'), t('Salı', 'Tuesday'), t('Çarşamba', 'Wednesday'), t('Perşembe', 'Thursday'), t('Cuma', 'Friday'), t('Cumartesi', 'Saturday'), t('Pazar', 'Sunday')]
 
 const GROUPS = [
   {
-    legend: 'Gönderim zamanı',
-    note: 'Seçilen gün ve saatte, önceki yedi günün raporu yöneticinin Telegram sohbetine gider.',
+    legend: t('Gönderim zamanı', 'Sending time'),
+    note: t('Seçilen gün ve saatte, önceki yedi günün raporu yöneticinin Telegram sohbetine gider.', 'On the chosen day and hour, the report for the previous seven days is sent to the admin on Telegram.'),
     fields: [
-      { key: 'report_weekday', label: 'Gün', options: DAYS.map((label, value) => ({ value, label })) },
+      { key: 'report_weekday', label: t('Gün', 'Day'), options: DAYS.map((label, value) => ({ value, label })) },
       {
         key: 'report_hour',
-        label: 'Saat',
+        label: t('Saat', 'Hour'),
         options: Array.from({ length: 24 }, (_, value) => ({ value, label: `${String(value).padStart(2, '0')}:00` })),
       },
     ],
@@ -32,18 +33,23 @@ export default function AdminReport() {
 
   return (
     <PageShell
-      title="Haftalık rapor"
-      description="Tasarruf ve en çok boş kalan sınıflar, haftada bir yöneticiye Telegram mesajı olarak gider."
+      title={t('Haftalık rapor', 'Weekly report')}
+      description={t('Tasarruf ve en çok boş kalan sınıflar, haftada bir yöneticiye Telegram mesajı olarak gider.', 'Savings and the rooms that stayed empty the most, sent to the admin once a week as a Telegram message.')}
     >
       <section className="panel">
-        <h2>Son 7 günün raporu</h2>
-        {!report && !error && <p className="muted-text">Yükleniyor…</p>}
+        <h2>{t('Son 7 günün raporu', 'Report for the last 7 days')}</h2>
+        {!report && !error && <p className="muted-text">{t('Yükleniyor…', 'Loading…')}</p>}
         {error && (
           <p className="error-text" role="alert">
             {error}
           </p>
         )}
-        {report && <p className="message-preview">{report.text}</p>}
+        {report && lang === 'en' && <p className="muted-text">The Telegram message is sent in Turkish.</p>}
+        {report && (
+          <p className="message-preview" lang="tr">
+            {report.text}
+          </p>
+        )}
       </section>
       <SettingsForm groups={GROUPS} />
     </PageShell>
