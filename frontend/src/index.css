@@ -1036,8 +1036,134 @@ input[type='checkbox']:not(:disabled),
 }
 
 /* Yönetim paneli */
-.narrow {
+.login {
   max-width: 24rem;
+  margin: clamp(1rem, 9vh, 6rem) auto 2rem;
+  text-align: center;
+}
+
+.login img {
+  display: block;
+  margin: 0 auto 1rem;
+}
+
+.login form {
+  text-align: left;
+}
+
+/* Açılış ekranı (Splash.tsx): önce karanlık sınıf, sonra lamba, ad ve panel. */
+.splash {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #062e21;
+  color: #ffffff;
+  cursor: pointer;
+  animation: splash-out 0.45s ease-in 2.55s forwards;
+}
+
+.splash svg {
+  border-radius: 1.4rem;
+  animation: splash-glow 0.7s ease-out 0.45s both;
+}
+
+.splash-room {
+  fill: #24323a;
+  animation: splash-room 0.5s 0.45s forwards;
+}
+
+.splash-lamp {
+  fill: #5b6b75;
+  animation: splash-lamp 0.5s 0.45s forwards;
+}
+
+.splash-beam {
+  fill: #fff6d5;
+  opacity: 0;
+  animation: splash-beam 0.5s 0.45s forwards;
+}
+
+.splash p {
+  margin: 0;
+}
+
+.splash .splash-name {
+  margin-top: 1.5rem;
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  animation: splash-rise 0.5s ease-out 0.75s both;
+}
+
+.splash .splash-tagline {
+  color: var(--lamp);
+  font-size: 1.0625rem;
+  animation: splash-rise 0.5s ease-out 0.95s both;
+}
+
+/* Lamba yanarken bir kez kırpışır. */
+@keyframes splash-room {
+  30% {
+    fill: #ffe08a;
+  }
+  50% {
+    fill: #6b6a4a;
+  }
+  100% {
+    fill: #ffe08a;
+  }
+}
+
+@keyframes splash-lamp {
+  30% {
+    fill: #ffffff;
+  }
+  50% {
+    fill: #8a949b;
+  }
+  100% {
+    fill: #ffffff;
+  }
+}
+
+@keyframes splash-beam {
+  30% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 0.1;
+  }
+  100% {
+    opacity: 0.75;
+  }
+}
+
+@keyframes splash-glow {
+  from {
+    box-shadow: 0 0 0 rgb(255 201 60 / 0);
+  }
+  to {
+    box-shadow: 0 0 5rem rgb(255 201 60 / 0.45);
+  }
+}
+
+@keyframes splash-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@keyframes splash-out {
+  to {
+    opacity: 0;
+    transform: scale(1.06);
+    visibility: hidden;
+  }
 }
 
 .panel {

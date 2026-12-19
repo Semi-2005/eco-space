@@ -22,7 +22,8 @@ export default function Login({ expired, onSuccess }: { expired: boolean; onSucc
   }
 
   return (
-    <section className="narrow">
+    <section className="login">
+      <img src="/favicon.svg" alt="" width="56" height="56" />
       <h1>{t('Yönetici girişi', 'Admin login')}</h1>
       <p className="muted">{t('Kuralları, sınıfları ve ders programını değiştirmek için giriş yapın.', 'Log in to change the rules, rooms and schedule.')}</p>
       {expired && !error && (

@@ -4,6 +4,7 @@ import { BOLT, DOOR, PLUG, ROOMS, SLIDERS } from './icons'
 import LangToggle from './LangToggle'
 import PageTransition from './PageTransition'
 import SlidingHighlight from './SlidingHighlight'
+import Splash from './Splash'
 import StatusInfo from './StatusInfo'
 import ThemeToggle from './ThemeToggle'
 import { t } from '../i18n'
@@ -22,6 +23,7 @@ const order = ['/', '/siniflar', ...links.slice(1).map(({ to }) => to)]
 export default function AppLayout() {
   return (
     <>
+      <Splash />
       <header className="topbar">
         <Link to="/" className="brand">
           <img src="/favicon.svg" alt="" width="28" height="28" />

@@ -167,6 +167,7 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 1
 
+- 2026-12-19 16:08 · K1-18 · Açılış ekranı (`Splash.tsx`): logodaki sınıfın lambası yanıyor, ad ve slogan beliriyor, 3 sn sonra panel açılıyor. Sekme başına bir kez, tıklayınca geçiliyor, kamera sayfasında yok. Yönetici girişi ortalandı
 - 2026-12-19 16:06 · K1-18 · Yönetim bölümü sadeleşti, bilgiler aynı: menü solda gruplu, ayarlar satır satır (`SettingsForm.tsx`), kaydetme çubuğu yalnızca değişiklik olunca çıkıyor (`SaveBar.tsx`), sınıflar "Düzenle" ile açılan liste, ders programı gün gün ve satır işlemleri "⋯" menüsünde (`RowMenu.tsx`), ön soğutma planı kart. Doluluk kademeleri bekleme sürelerinden ayrı kaydediliyor. Kaydetme, hata, ekleme, düzenleme, iptal ve silme deneme kopyasında çalıştırıldı
 - 2026-12-19 15:56 · K1-19 · Sınıf kartı yeniden tasarlandı (`RoomScene.tsx`, takım D3'ü seçti): tavanda lamba ve ışık huzmesi, duvarda hava üfleyen klima, iç yay doluluk, dış yay klima kademesi (paneldeki kademe sayısına uyuyor). Sayı bilinmiyorsa kesik çizgili yay ve "?". Önceki hava dalgası ve köşe etiketi kalktı. README ve slayt görselleri bu tasarımla yeniden çekilmeli
 - 2026-12-19 15:39 · K1-18 · Tıklanabilir öğelere üstüne gelme ve basma efekti. Sınıf, cihaz ve boş sınıf kartlarının tamamı sınıf detayını açıyor (`CardLink.tsx`, kartta `clickable` sınıfı); karttaki ışık düğmesi ayrı çalışıyor
