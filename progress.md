@@ -3,7 +3,7 @@
 Projenin görev dağılımı ve ilerlemesi burada tutulur; tek doğru kaynak bu dosyadır. Claude oturumları bu dosyayı `CLAUDE.md` içindeki "İlerleme takibi" kurallarına göre okur ve günceller.
 
 - **Saat 0 (hackathon başlangıcı):** _(doldurun, örn. 2027-01-10 10:00)_
-- **Aktif blok:** Saat 8–20 · Çekirdek kurallar ve yönetim
+- **Aktif blok:** Saat 20–34 · Akıllı özellikler
 
 İşaretler: `[ ]` yapılacak · `[x]` bitti · satır sonunda `— sürüyor (Kişi N): …` üzerinde çalışılıyor.
 
@@ -23,7 +23,7 @@ Bir kapı yalnızca üç kişi zinciri birlikte denedikten sonra "Geçti" olur.
 |---|---|---|
 | 2 | Herkes kendi servisini çalıştırıyor, sözleşmeler `docs/contracts.md` içinde ve onaylı | Geçti |
 | 8 | Telefonun önünden çekilince simüle ışık kapanıyor ve dashboard'da görünüyor | Geçti |
-| 20 | Panelden değiştirilen bir eşik yeniden başlatmadan karara yansıyor, karar motoru testleri geçiyor | Hazır, denenecek |
+| 20 | Panelden değiştirilen bir eşik yeniden başlatmadan karara yansıyor, karar motoru testleri geçiyor | Geçti |
 | 34 | Ön soğutma hava tahminine göre hesaplanıyor; IoT'siz sınıf için Telegram görevi gelip "Yapıldı" ile kapanıyor | Bekliyor |
 | 42 | Kod donar; bundan sonra yalnızca hata düzeltilir | Bekliyor |
 | 48 | Demo senaryosu üç kez sorunsuz oynatıldı, yedek video hazır | Bekliyor |
@@ -160,6 +160,7 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 1
 
+- 2026-12-19 08:03 · Kapı 20 · Takım geçti dedi. Tünelden, gerçek telefonla denendi: ışık süresi panelden kısaltıldı, backend yeniden başlamadan boş B204'ün ışığı kapandı. Kişi sayısıyla klima kademesi 1 → 2 → 3 ve geri değişti. Karar motoru testleri geçiyor (152). Klimanın ayrı kapanması ve panelden kısaltılan görev süresi canlı denenmedi
 - 2026-12-19 07:52 · K1-07 · `telegram_bot.py` açık görevleri görevliye butonla gönderiyor, "Yapıldı" görevi kapatıyor (yalnızca `TELEGRAM_CHAT_ID` sohbeti). Panelden kapatılan görevin mesajı da güncelleniyor. Backend'de 152 test geçiyor. Gerçek telefonla denendi: C302 boş kalınca görev geldi, butonla kapandı. Bot `main.py` içinde başlıyor; aynı token'ı aynı anda tek bilgisayar kullanabilir, diğerlerinin `.env` dosyasında boş kalmalı
 - 2026-12-19 06:56 · K1-06 · 54 fotoğrafta (0–3 kişi) 51'i tam doğru (%94), hata en fazla 1 kişi, dolu oda hiç boş sanılmadı. Aynı kişiyi iki kez sayma düzeltildi, aynı karelerde 53/54 oldu. Kalabalık sınıf ölçülmedi. Ayrıntı `vision/README.md` içinde
 - 2026-12-19 06:26 · K1-05 · `count` artık son 5 karenin ortancası, `raw` ham sayı. Pencere `.env` ile değişir (`SMOOTHING_WINDOW`). 16 test geçiyor. Kapı denemesinin kayıtlı sayılarında B204'teki oynama 26'dan 7'ye, B205'teki 10'dan 6'ya indi; değişim yaklaşık 6 sn gecikmeyle yansıyor
