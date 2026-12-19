@@ -129,7 +129,7 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 
 - [x] K2-14 · Anlamlı bir günlük demo verisi ve onu tek komutla sıfırlayan betik — bitti 2026-12-19 09:45
 - [x] K2-15 · MQTT ve hava durumu bağlantısı koparsa yeniden bağlanma — bitti 2026-12-19 09:45
-- [ ] K2-16 · Sunumun karar motoru ve enerji hesabı bölümü
+- [x] K2-16 · Sunumun karar motoru ve enerji hesabı bölümü — bitti 2026-12-19 10:17
 
 **Kişi 3**
 
@@ -201,6 +201,7 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 3
 
+- 2026-12-19 10:17 · K2-16 · Kullanıcı istedi, Kişi 3 yaptı. `docs/sunum-karar-motoru.md`: üç slaytın metni, konuşma notları, jüri soruları ve sayıların kaynağı (K3-12 slaytları için hazır, K1-12 ile aynı biçimde). Örnekler gerçek karar motoruna hesaplatıldı. Yer tutucular için resmî kaynak bulundu: 5,93 TL/kWh (EPDK, 4 Nisan 2026, vergisiz) ve 0,474 kg CO₂/kWh (Enerji Bakanlığı, 2022); kod varsayılanları değişmedi, demodan önce panele girilmeli. Bölümü anlatacak Kişi 2 notları okusun
 - 2026-12-19 09:57 · K3-11 · README yazıldı: sorun, özellikler, mimari şema, kurulum ve çalıştırma, testler, gizlilik, enerji hesabı, ölçeklenebilirlik, bilinen sınırlar. Kurulum komutları projenin temiz bir kopyasında denendi (vision yalnızca paket çözümlemesine kadar, Mac'te). Ekran görüntüleri `docs/images/` içinde, demo verisiyle. Ekip tablosundaki adları herkes kontrol etsin
 - 2026-12-19 09:57 · K3-10 · Sınıf kartı artık ışığa göre aydınlanıyor ya da kararıyor, böylece kapanma uzaktan da görülüyor. Boş duran "Cihazlar" ve sınıf detayı sayfaları dolduruldu (MQTT kopukluğu uyarısı, dersler, hazırlık planı, açık görev). Yazı tipi Lexend, projeye gömülü (internetsiz çalışır). Türkçe metinler gözden geçirildi, enerji metni backend'de düzeltildi (`0,44`). 14 adres telefon genişliğinde taşmıyor, kart kontrastları WCAG AA'yı geçiyor
 - 2026-12-19 09:45 · K2-15 · Kullanıcı istedi, Kişi 3 yaptı. Broker kapanıp açılınca bağlanma zaten çalışıyordu (3 sn). Sessiz kopma (uyku, Wi-Fi geçişi) ise 90 sn'de fark ediliyordu ve o sırada verilen eski komut ağ dönünce uygulanıyordu; keepalive 10 sn ve komutlarda QoS 0 ile artık 15 sn'de fark ediliyor, eski komut uygulanmıyor (iki durum da gerçek broker'la ölçüldü). Hava durumu zaten yeniden deniyordu; gerçek HTTP kesintisiyle test eklendi
