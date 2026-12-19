@@ -17,9 +17,9 @@ from sqlalchemy.orm import Session, selectinload, sessionmaker
 
 from app.db import SessionLocal, utcnow
 from app.engine.decision import Action, RoomState, decide
-from app.models import Device, Room
+from app.models import Device, Room, Task
 from app.schemas import AcState, LightState
-from app.services.state import device_states, load_settings, room_occupancy
+from app.services.state import device_on_since, device_states, load_settings, room_occupancy, task_status
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -46,8 +46,14 @@ def record_device_state(
         if device is None:
             logger.warning("Kayıtlı olmayan cihazdan durum geldi: %s/%s", room_id, kind)
             return False
+        now = utcnow()
+        was_on = bool(device.state and device.state.get("on"))
+        if not state["on"]:
+            device.on_since = None
+        elif not was_on:
+            device.on_since = now
         device.state = state
-        device.state_ts = utcnow()
+        device.state_ts = now
         db.commit()
     return True
 
@@ -66,30 +72,53 @@ class Controller:
         self._last_sent: dict[tuple[str, str, str], datetime] = {}
 
     def tick(self, now: datetime) -> list[Action]:
-        """Bir karar turu; gönderilen eylemleri döndürür."""
+        """Bir karar turu; gönderilen komutları ve açılan görevleri döndürür."""
+        sent: list[Action] = []
         with self._session_factory() as db:
             settings = load_settings(db)
             rooms = list(db.scalars(select(Room).options(selectinload(Room.devices)).order_by(Room.id)))
             actions: list[Action] = []
+            reported_at = {(room.id, d.kind): d.state_ts for room in rooms for d in room.devices}
             for room in rooms:
                 occupancy = room_occupancy(db, room.id, settings, now)
                 devices = device_states(room)
+                on_since = device_on_since(room)
+                tasks = task_status(db, room.id)
                 state = RoomState(
                     room_id=room.id,
+                    capacity=room.capacity,
                     has_iot=room.has_iot,
                     count=occupancy.count,
                     empty_since=occupancy.empty_since,
                     light=devices["light"],
                     ac=devices["ac"],
+                    light_on_since=on_since["light"],
+                    ac_on_since=on_since["ac"],
+                    has_open_task=tasks.has_open,
+                    last_task_at=tasks.last_created_at,
                 )
                 actions.extend(decide(state, settings, now))
 
-        sent = []
+            # Görevler veritabanına yazılır; Telegram botu (K1-07) açık görevleri oradan alır.
+            # Aynı görevin tekrarını `has_open_task` / `last_task_at` önler.
+            for action in actions:
+                if action.device == "task":
+                    db.add(Task(room_id=action.room_id, message=action.payload["message"], created_at=now))
+                    sent.append(action)
+                    logger.info("%s görevliye görev: %s", action.room_id, action.payload["message"])
+            db.commit()
+
         for action in actions:
+            if action.device == "task":
+                continue
             key = (action.room_id, action.device, json.dumps(action.payload, sort_keys=True))
             last = self._last_sent.get(key)
             if last is not None and now - last < self._resend_after:
-                continue
+                # Cihaz komuttan sonra yeni durum bildirdiyse (örn. ışık elle yeniden
+                # açıldı) beklemeden yeniden gönderilir; bildirmediyse yanıt beklenir.
+                reported = reported_at.get((action.room_id, action.device))
+                if reported is None or reported <= last:
+                    continue
             if self._publish(action):
                 self._last_sent[key] = now
                 sent.append(action)

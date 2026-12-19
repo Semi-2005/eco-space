@@ -16,11 +16,11 @@ from sqlalchemy.orm import Session
 
 from app.db import SessionLocal, init_db
 from app.models import Device, Room, Setting
+from app.settings_catalog import SETTINGS_CATALOG
 
-# Karar motorunda sabit eşik yok; bunlar yalnızca ilk değerler.
+# Karar motorunda sabit eşik yok; bunlar yalnızca ilk değerler (app/settings_catalog.py).
 DEFAULT_SETTINGS: dict[str, tuple[Any, str]] = {
-    "light_off_after_min": (10, "Sınıf bu kadar dakika kesintisiz boş kalırsa ışık kapatılır"),
-    "occupancy_stale_sec": (30, "Bu kadar saniyedir sayı gelmiyorsa kişi sayısı 'bilinmiyor' sayılır"),
+    key: (spec.default, spec.description) for key, spec in SETTINGS_CATALOG.items()
 }
 
 # docs/contracts.md "Demo sınıfları". Güçler yer tutucudur, yönetici panelinden değiştirilecek.

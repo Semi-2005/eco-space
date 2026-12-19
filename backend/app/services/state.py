@@ -11,7 +11,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import OccupancyReading, Room, Setting
+from app.models import OccupancyReading, Room, Setting, Task
 
 
 def load_settings(db: Session) -> dict[str, Any]:
@@ -66,3 +66,26 @@ def device_states(room: Room) -> dict[str, dict[str, Any] | None]:
         for device in room.devices:
             states[device.kind] = device.state
     return states
+
+
+def device_on_since(room: Room) -> dict[str, datetime | None]:
+    """Cihazların en son açıldığı an; IoT'siz sınıfta ya da bilinmiyorsa None."""
+    since: dict[str, datetime | None] = {"light": None, "ac": None}
+    if room.has_iot:
+        for device in room.devices:
+            since[device.kind] = device.on_since
+    return since
+
+
+@dataclass(frozen=True)
+class TaskStatus:
+    has_open: bool
+    last_created_at: datetime | None
+
+
+def task_status(db: Session, room_id: str) -> TaskStatus:
+    has_open = db.scalars(select(Task.id).where(Task.room_id == room_id, Task.status == "open").limit(1)).first()
+    last = db.scalars(
+        select(Task.created_at).where(Task.room_id == room_id).order_by(Task.created_at.desc()).limit(1)
+    ).first()
+    return TaskStatus(has_open=has_open is not None, last_created_at=last)

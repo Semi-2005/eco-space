@@ -63,21 +63,42 @@ Tablolar uygulama açılırken oluşturulur (yoksa). Broker kapalıysa backend y
 |---|---|
 | `POST /api/occupancy` | Vision'dan kişi sayısı alır. `204`; sınıf kayıtlı değilse `404` |
 | `GET /api/rooms` | Sınıflar, anlık sayı ve cihazların bildirdiği son durum. Sayı `occupancy_stale_sec` saniyeden eskiyse `null` |
+| `POST /api/rooms/{id}/light` | Işığı elle açar/kapatır (`{"on": true}`). `202`; IoT yoksa `409`, MQTT bağlı değilse `503` |
+| `GET /api/settings` | Bütün eşikler: değer, varsayılan, açıklama |
+| `PATCH /api/settings` | Ayarları birlikte değiştirir, örn. `{"light_off_after_min": 0.5}`. Biri geçersizse hiçbiri kaydedilmez: `422`, `detail.errors` anahtar → Türkçe hata |
+| `GET /api/schedule` | Ders programı; `room_id`, `from`, `to` ile süzülür (aralıkla kesişen dersler) |
+| `POST /api/schedule` | Ders ya da sınav ekler. `201`; sınıf yoksa `404`, bitiş başlangıçtan önceyse `422` |
+| `GET/PATCH/DELETE /api/schedule/{id}` | Tek ders. `PATCH` yalnızca gönderilen alanları değiştirir; iptal için `{"cancelled": true}` |
+| `GET /api/tasks` | Görevliye verilen görevler, en yenisi önce; `status=open\|done`, `room_id` ile süzülür |
+| `POST /api/tasks/{id}/done` | Görevi "yapıldı" yapar (Telegram'daki butonun karşılığı); tekrar çağrılırsa değişmez |
 
-Biçimler: `docs/contracts.md` (2 ve 4).
+Biçimler: `docs/contracts.md` (2 ve 4) ve `/openapi.json`. Yönetici girişi (K3-06) gelene kadar ayar ve program uçları korumasızdır.
 
 ## Karar döngüsü
 
-Backend `DECISION_INTERVAL_SEC` (varsayılan 5) saniyede bir her sınıfın durumunu toplar ve `app/engine/decision.py` içindeki `decide` ile eylemleri bulur. Eylemler MQTT `set` konusuna gönderilir. Aynı komut, cihaz yanıt vermezse en erken 30 saniye sonra yeniden gönderilir.
+Backend `DECISION_INTERVAL_SEC` (varsayılan 5) saniyede bir her sınıfın durumunu toplar ve `app/engine/decision.py` içindeki `decide` ile eylemleri bulur. Ayarlar her turda veritabanından okunur: panelden değişen eşik yeniden başlatmadan bir sonraki turda kullanılır. Komutlar MQTT `set` konusuna gönderilir. Cihaz yanıt vermezse aynı komut en erken 30 saniye sonra yeniden gönderilir; cihaz arada yeni durum bildirdiyse (örn. ışık elle açıldı) beklemeden gönderilir.
 
-Şu anki kural: sınıf `light_off_after_min` dakika kesintisiz boşsa ve ışık açıksa ışık kapatılır. Sayı bilinmiyorsa (kare gelmiyor) hiçbir şey kapatılmaz. IoT'siz sınıflara cihaz komutu gitmez.
+Kurallar:
 
-Ayarlar (`settings` tablosu, yönetici panelinden değiştirilecek):
+1. Sayı bilinmiyorsa (kare gelmiyor) hiçbir şey kapatılmaz, görev verilmez.
+2. Boş sınıfta ışık `light_off_after_min`, klima `ac_off_after_min` dakika sonra kapanır. Süre, sınıfın boşaldığı ya da cihazın açıldığı andan (hangisi sonraysa) sayılır; boş sınıfta elle açılan ışık hemen geri kapanmaz.
+3. Klima açıksa kademesi ve hedef sıcaklığı doluluk yüzdesine (`kişi / kapasite`) göre `ac_tiers` listesinden ayarlanır (`app/engine/tiers.py`). Boşken kapanmayı beklerken en alt kademeye iner.
+4. Işık ve klima kendiliğinden açılmaz. Işığı sınıfa giren kişi açar; klimayı ön soğutma (K2-12) açacak.
+5. IoT'si olmayan sınıf `task_after_min` dakika boşsa görevliye görev açılır. Açık görev varken ya da aynı boş kalma döneminde görev zaten verildiyse yenisi açılmaz. Telegram botu (K1-07) açık görevleri `app/services/tasks.py` ile okur ve kapatır.
+
+Ayarlar (`settings` tablosu; tanımlar, varsayılanlar ve doğrulama `app/settings_catalog.py` içinde):
 
 | Anahtar | Varsayılan | Anlamı |
 |---|---|---|
-| `light_off_after_min` | 10 | Işık için bekleme süresi, dakika (demoda örn. `0.5`) |
+| `light_off_after_min` | 10 | Işık için bekleme süresi, dakika (demoda örn. `0.1` = 6 sn) |
+| `ac_off_after_min` | 15 | Klima için bekleme süresi, dakika |
+| `task_after_min` | 15 | IoT'siz sınıf için görev verilmeden önceki bekleme, dakika |
 | `occupancy_stale_sec` | 30 | Bu süredir sayı gelmiyorsa kişi sayısı "bilinmiyor" |
+| `ac_tiers` | %0 → 1 / 25 °C, %34 → 2 / 24 °C, %67 → 3 / 23 °C | `[{"min_pct", "tier", "target_c"}]`; ilk eleman %0'dan başlar, yüzdeler artan sırada, sıcaklık 10–35 °C |
+
+Yeni bir eşik eklemek için `SETTINGS_CATALOG` içine bir satır eklemek yeter; uygulama açılırken eksik ayarları veritabanına ekler.
+
+Modele sonradan eklenen boş bırakılabilir sütunlar (örn. `devices.on_since`) açılışta var olan veritabanına kendiliğinden eklenir; `data/ecospace.db` dosyasını silmek gerekmez.
 
 ## Testler
 

@@ -48,6 +48,9 @@ class Device(Base):
     power_w: Mapped[float] = mapped_column(default=0.0)
     state: Mapped[dict[str, Any] | None] = mapped_column(JSON, default=None)
     state_ts: Mapped[datetime | None] = mapped_column(UTCDateTime, default=None)
+    # Cihazın en son kapalıdan açığa geçtiği an. Boş sınıfta elle açılan ışığın
+    # bekleme süresi buradan sayılır, böylece hemen geri kapanmaz.
+    on_since: Mapped[datetime | None] = mapped_column(UTCDateTime, default=None)
 
     room: Mapped[Room] = relationship(back_populates="devices")
 

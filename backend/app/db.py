@@ -4,7 +4,7 @@ from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 
-from sqlalchemy import DateTime, create_engine, event, text
+from sqlalchemy import DateTime, create_engine, event, inspect, text
 from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.types import TypeDecorator
@@ -70,10 +70,32 @@ def _sqlite_pragmas(dbapi_connection, connection_record) -> None:
 
 
 def init_db() -> None:
-    """Tabloları oluşturur (yoksa)."""
+    """Tabloları oluşturur (yoksa) ve sonradan eklenen sütunları var olan tablolara ekler."""
     from app import models  # noqa: F401  modellerin Base'e kaydolması için
 
     Base.metadata.create_all(engine)
+    _add_missing_columns()
+
+
+def _add_missing_columns() -> None:
+    """`create_all` var olan tabloya sütun eklemez. Hackathon boyunca göç aracı
+    kullanmadığımız için, modele sonradan eklenen boş bırakılabilir sütunlar
+    burada eklenir; böylece eski `data/ecospace.db` silinmeden çalışır."""
+    inspector = inspect(engine)
+    with engine.begin() as connection:
+        for table in Base.metadata.sorted_tables:
+            if not inspector.has_table(table.name):
+                continue
+            existing = {column["name"] for column in inspector.get_columns(table.name)}
+            for column in table.columns:
+                if column.name in existing:
+                    continue
+                if not column.nullable:
+                    raise RuntimeError(
+                        f"{table.name}.{column.name} boş bırakılamaz, otomatik eklenemez; veritabanını yeniden oluşturun"
+                    )
+                column_type = column.type.compile(dialect=engine.dialect)
+                connection.execute(text(f'ALTER TABLE "{table.name}" ADD COLUMN "{column.name}" {column_type}'))
 
 
 def check_db() -> bool:

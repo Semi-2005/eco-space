@@ -12,7 +12,7 @@ Projenin görev dağılımı ve ilerlemesi burada tutulur; tek doğru kaynak bu 
 | Kişi | Alan | Klasörler | Git kullanıcı adı |
 |---|---|---|---|
 | Kişi 1 | Görüntü işleme, Telegram botu | `vision/`, `backend/app/services/telegram_bot.py` | YigithanErken16 |
-| Kişi 2 | Backend ve IoT | `backend/`, `simulator/`, `docker-compose.yml` | _(doldurun)_ |
+| Kişi 2 | Backend ve IoT | `backend/`, `simulator/`, `docker-compose.yml` | Semi |
 | Kişi 3 | Arayüz ve sunum | `frontend/`, `site/`, `README.md`, `docs/` | Emir Ozer |
 
 ## Kapılar
@@ -86,11 +86,11 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 
 **Kişi 2**
 
-- [ ] K2-06 · `decision.py`: ışık ve klima için ayrı bekleme süreleri, saf fonksiyon olarak
-- [ ] K2-07 · `tiers.py`: doluluk yüzdesinden klima kademesi ve hedef sıcaklık
-- [ ] K2-08 · Ayarlar ve ders programı API'si; tüm eşikler veritabanında
-- [ ] K2-09 · IoT olmayan sınıflar için `tasks` API'si
-- [ ] K2-10 · Karar motoru için birim testleri
+- [x] K2-06 · `decision.py`: ışık ve klima için ayrı bekleme süreleri, saf fonksiyon olarak — bitti 2026-12-19 07:11
+- [x] K2-07 · `tiers.py`: doluluk yüzdesinden klima kademesi ve hedef sıcaklık — bitti 2026-12-19 07:11
+- [x] K2-08 · Ayarlar ve ders programı API'si; tüm eşikler veritabanında — bitti 2026-12-19 07:11
+- [x] K2-09 · IoT olmayan sınıflar için `tasks` API'si — bitti 2026-12-19 07:11
+- [x] K2-10 · Karar motoru için birim testleri — bitti 2026-12-19 07:11
 
 **Kişi 3**
 
@@ -175,6 +175,11 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 2
 
+- 2026-12-19 07:11 · K2-10 · Karar motoru için 59 birim testi (`test_decision.py`, `test_tiers.py`): ayrı bekleme süreleri, elle açılan ışık, kademe sınırları, bilinmeyen sayı, görev kuralı, saflık. Backend'de toplam 122 test geçiyor
+- 2026-12-19 07:11 · K2-09 · IoT'siz sınıf `task_after_min` dakika boşsa karar döngüsü görev açıyor; açık görev varken ya da aynı boş kalma döneminde yenisi açılmıyor. `GET /api/tasks`, `POST /api/tasks/{id}/done`; Telegram botu (K1-07) için `app/services/tasks.py` (`open_tasks`, `complete_task`). Uçtan uca: C302 boşalınca tek görev açıldı, "yapıldı" sonrası yenisi açılmadı
+- 2026-12-19 07:11 · K2-08 · `GET/PATCH /api/settings` (biri geçersizse hiçbiri kaydedilmez, hatalar Türkçe) ve `/api/schedule` (ekle, listele, `PATCH` ile iptal, sil; saatler UTC'ye çevrilir). Bütün eşikler `app/settings_catalog.py` tanımlarıyla veritabanında; panelden değişen eşik bir sonraki turda karara yansıyor (test var, kapı 20'nin ilk yarısı)
+- 2026-12-19 07:11 · K2-07 · `tiers.py`: doluluk yüzdesi → `ac_tiers` listesinden kademe ve hedef sıcaklık. Klima açıksa ayarlanıyor, kendiliğinden açılmıyor. Uçtan uca: B205'te 24/30 kişi → kademe 3, 23 °C
+- 2026-12-19 07:11 · K2-06 · Işık `light_off_after_min`, klima `ac_off_after_min` ile ayrı kapanıyor. Kişi 1'in kapı 8 notu düzeltildi: bekleme, sınıfın boşaldığı ya da cihazın açıldığı andan (hangisi sonraysa) sayılıyor (`devices.on_since`, eski veritabanına açılışta ekleniyor). Uçtan uca: boş B204'te elle açılan ışık 7 sn sonra kapandı (bekleme 6 sn); önceden 30 sn'lik tekrar engeli yüzünden açık kalıyordu, o da düzeltildi
 - 2026-12-19 05:02 · K2-05 · `seed.py`: dört demo sınıfı ve cihazları, varsayılan ayarlar (açılışta eksikler eklenir). `decision.py`: boş kalan sınıfın ışığı `light_off_after_min` sonra kapanır; sayı bilinmiyorsa kapatma yok. Karar döngüsü 5 sn'de bir çalışıyor. Uçtan uca denendi (Mosquitto + backend + sim): B204 boşalınca tek komutla ışık kapandı, `GET /api/rooms` bunu gösterdi
 - 2026-12-19 05:02 · K2-04 · `simulator/sim.py`: B204, B205, A101 için ışık ve klima; `set` komutunu doğrulayıp uyguluyor, `state` retained yayınlıyor. 13 test geçiyor
 - 2026-12-19 05:02 · K2-03 · `POST /api/occupancy` (204/404/422) ve `GET /api/rooms` sözleşmedeki biçimde; cihaz durumları MQTT `state` konusundan okunuyor, broker kapalıyken backend çalışmaya devam ediyor. Backend'de 39 test geçiyor
