@@ -6,6 +6,11 @@ __pycache__/
 *.pyc
 .venv/
 
+# Vision: model ağırlıkları ve Ultralytics ayarları
+vision/models/
+vision/.ultralytics/
+*.pt
+
 # IDE
 .idea/
 .DS_Store
