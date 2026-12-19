@@ -184,7 +184,7 @@ Elle kapatılan cihazlar ve IoT'siz sınıflar hesaba katılmaz. Birim fiyat (3 
 ## Ölçeklenebilirlik
 
 - **Sınıf başına yük çok küçük:** backend'e görüntü değil, 2 saniyede bir yaklaşık 60 baytlık bir sayı mesajı gider. 100 sınıf, saniyede 50 küçük istek demektir.
-- **Darboğaz kişi sayımıdır, o da ayrı servistir.** RTX 4060'ta bir kare yaklaşık 47 ms sürüyor. Buna göre tek kart, 2 saniyede bir kareyle yaklaşık 40 sınıfı; 10 saniyede bir kareyle yaklaşık 200 sınıfı sayabilir. Bu bir hesaptır, yük testi yapılmadı.
+- **Darboğaz kişi sayımıdır, o da ayrı servistir.** Kamera sayfasının gönderdiği boyuttaki bir kare RTX 4060'ta yaklaşık 12 ms, ekran kartı olmadan i7-13700HX işlemcide 24 ms sürüyor. Buna göre tek dizüstü, 2 saniyede bir kareyle ekran kartıyla yaklaşık 170, yalnızca işlemciyle yaklaşık 80 sınıfı sayabilir. Bu bir hesaptır, yük testi yapılmadı.
 - **Sonraki adım cihaz üstü sayım:** sayımı kameranın yanındaki küçük bir bilgisayar yaparsa merkezdeki ekran kartı gerekmez. Arayüz değişmez, backend yine yalnızca sayı alır.
 - **MQTT** çok sayıda cihaz için tasarlanmış hafif bir protokoldür; yeni sınıf, yeni bir konu adı demektir.
 - **Veritabanı:** SQLAlchemy kullanıldığı için SQLite'tan PostgreSQL'e geçilebilir; SQLite'a özgü tek bir sorgunun uyarlanması gerekir.

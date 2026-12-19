@@ -60,6 +60,17 @@ Tekrarlamak için fotoğrafları gerçek kişi sayısını adında taşıyan kla
 .venv\Scripts\python -m eval.evaluate
 ```
 
+## Hız
+
+Kamera sayfasının gönderdiği boyutta (1280 piksel, yaklaşık 140 KB) 54 kare, JPEG çözme ve sayma birlikte, ağ süresi hariç (2026-12-19):
+
+| | Kare başına (ortanca) | 2 saniyede bir kareyle |
+|---|---|---|
+| RTX 4060 Laptop | 11,5 ms | yaklaşık 170 sınıf |
+| i7-13700HX, ekran kartı yok | 23,9 ms | yaklaşık 80 sınıf |
+
+Sınıf sayıları hesaptır, yük testi yapılmadı. Model 2,6 milyon parametre, ekran kartında yaklaşık 90 MB yer kaplıyor. Doğruluk iki durumda da aynı (53/54).
+
 ## Yumuşatma
 
 Yanıttaki `raw` yalnızca o karedeki sayıdır. `count`, sınıfın son 5 karesinin ortancasıdır; backend'e de bu gider. Tek bir hatalı kare sayıyı değiştirmez, gerçek değişim yaklaşık 3 karede (6 saniye) yansır. 15 saniyeden eski kareler hesaba katılmaz.

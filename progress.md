@@ -123,7 +123,7 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 **Kişi 1**
 
 - [ ] K1-11 · Demo akışını telefondan, tünel üzerinden baştan sona dene
-- [ ] K1-12 · Sunumun görüntü işleme ve gizlilik bölümü
+- [x] K1-12 · Sunumun görüntü işleme ve gizlilik bölümü — bitti 2026-12-19 10:02
 
 **Kişi 2**
 
@@ -160,6 +160,7 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 1
 
+- 2026-12-19 10:02 · K1-12 · `docs/sunum-goruntu-isleme.md`: üç slaytın metni, konuşma notları, jüri soruları ve sayıların kaynağı (K3-12 slaytları için hazır). Slayt görseli `data/sunum/sayim-ornegi.jpg` yüzler kapalı, commit'lenmiyor, elden verilecek. Hız yeniden ölçüldü: kare başına 12 ms (ekran kartı), 24 ms (işlemci); README'deki eski 47 ms güncellendi
 - 2026-12-19 09:04 · Kapı 34 · Denendi ve geçti: yarın 10:00'daki A101 dersi için Open-Meteo tahminiyle (12,7 °C) klima açılışı 09:45 hesaplandı. C302 telefonla boş görününce 30 sn sonra görevliye görev gitti, "Yapıldı" ile 6 sn'de kapandı. Süreler varsayılana döndü
 - 2026-12-19 08:53 · K1-08 · Bota `/bos` (ya da "boş sınıf var mı") yazan herkes boş sınıfları görüyor, süre butonla seçiliyor; kural K3-07 ile aynı (`backend/app/services/empty_rooms.py`). Yöneticiye (`TELEGRAM_ADMIN_CHAT_ID`) kamera susunca, geri gelince ve görev gecikince uyarı; süreler Kurallar sayfasından (`alert_camera_min`, `alert_task_min`). Backend'de 211 test geçiyor, sorgu ve üç uyarı gerçek telefonda denendi
 - 2026-12-19 08:09 · K1-10 · Çalışan vision servisine 150 kare (367 MB) gönderildi; süreç toplam 9 KB yazdı, proje ve geçici klasörlerde bize ait yeni dosya yok. Veritabanında yalnızca sınıf, sayı ve zaman var, git'te görüntü yok. Not: tünel açıkken kareler Cloudflare üzerinden geçiyor (saklanmıyor ama cihaz dışına çıkıyor), sunumda doğru anlatılmalı
