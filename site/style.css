@@ -178,6 +178,7 @@ figcaption{border-top:1px solid var(--line-dark);padding-top:1rem;color:var(--cr
 .road li::before{content:"";position:absolute;left:0;top:-9px;width:15px;height:15px;border-radius:50%;background:var(--paper);border:3px solid #8e9b91}
 .road .now::before{background:var(--green);border-color:var(--green)}
 .road p{margin-top:.6rem;line-height:1.5}.road .when{margin-top:auto;padding-top:1rem}.road .now .when{color:var(--green);font-weight:600}
+.code-link{margin-top:clamp(2.5rem,5vw,4rem)}
 
 /* Kaynaklar */
 .sources{padding-bottom:3.5rem}
