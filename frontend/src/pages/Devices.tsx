@@ -12,7 +12,7 @@ const POLL_MS = 2000
 const load = (signal: AbortSignal) => Promise.all([getDevices(signal), getRooms(signal), getHealth(signal)])
 
 function stateText({ kind, state }: Device) {
-  if (!state) return t('Bilgi yok', 'No data')
+  if (!state) return t('Bağlanmadı', 'Not connected')
   if (!state.on) return t('Kapalı', 'Off')
   if (kind !== 'ac' || typeof state.target_c !== 'number') return t('Açık', 'On')
   return t(`${formatNumber(state.target_c)} °C, kademe ${String(state.tier)}`, `${formatNumber(state.target_c)} °C, level ${String(state.tier)}`)

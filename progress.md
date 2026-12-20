@@ -135,6 +135,7 @@ Kimi beklediğini yaz; çözülünce satırı sil.
 - [x] K1-23 · Yeni arayüzle uçtan uca deneme ve bulunan hatanın düzeltilmesi (yeni) — bitti 2026-12-19 17:36
 - [x] K1-24 · Sahnedeki demoyu 1,5 dakikaya indir, kalan özelliklerin slayt ve sitedeki yerini belirle (yeni) — bitti 2026-12-19 18:06
 - [x] K1-25 · Demoyu çift tıklayarak açan başlatıcı (yeni) — bitti 2026-12-19 19:19
+- [x] K1-26 · Cihazı olmayan yeni sınıfta "bilgisi yok" yerine "henüz bağlanmadı" yazısı (yeni) — bitti 2026-12-20 13:10
 - [x] K1-12 · Sunumun görüntü işleme ve gizlilik bölümü — bitti 2026-12-19 10:02
 
 **Kişi 2**
@@ -172,6 +173,7 @@ Her kişi yalnızca kendi bölümüne, en yeni en üstte olacak şekilde yazar: 
 
 ### Kişi 1
 
+- 2026-12-20 13:10 · K1-26 · Panelden eklenen sınıfın durum bildiren cihazı yoksa kartta "Işık henüz bağlanmadı" ve "Klima henüz bağlanmadı", Cihazlar sayfasında "Bağlanmadı" yazıyor (İngilizcesi de). Yalnızca metin değişti; B206 ile panelde bakıldı
 - 2026-12-19 19:40 · K1-25 · Bilgisayar yeniden başlatıldıktan sonra başlatıcı çalıştı, `b` ile demo başa alındı. Windows disk belleği devrede, boş pay 18,7 GB (önce 2,4–6,7). Son açılışın kaydında telefondan kare yok
 - 2026-12-19 19:19 · K1-25 · `demo-baslat.cmd` (`demo_baslat.py`): Docker'ı, bütün servisleri ve tüneli açar, demoyu başa alır, çökeni yeniden başlatır, pencere kapanınca hepsini kapatır; `b` başa al, `y` telefonsuz yedek. Denendi: Docker kapalıyken açılış, sayım ve backend'i öldürme, telefonsuz yedek (ışık 17, klima 32, görev 36 sn), pencereyi kapatma. Panel 50 sn'de hazır; Cloudflare adresi 1–3 dakikada açılıyor, QR o zaman gösteriliyor. Bilgisayar yeniden başlatıldıktan sonra ve gerçek telefonla denenmedi
 - 2026-12-19 18:42 · K1-24 · Yeni sürelerle gerçek telefon, tünel ve Telegram'la ikinci deneme: B204 sıfıra indikten sonra ışık 16, klima 30, görev Telegram'da 37 sn; "Yapıldı" 3 sn sonra. Sayım başından görevin kapanmasına 52 sn, kare hatası yok

@@ -16,7 +16,7 @@ const AC_MODES = {
 function AcLine({ room }: { room: Room }) {
   const { ac } = room
   if (!room.has_iot) return <p className="ac-line">{t('IoT yok', 'No IoT')}</p>
-  if (!ac) return <p className="ac-line">{t('Klima bilgisi yok', 'No AC data')}</p>
+  if (!ac) return <p className="ac-line">{t('Klima henüz bağlanmadı', 'AC not connected yet')}</p>
   if (!ac.on) return <p className="ac-line">{t('Klima kapalı', 'AC off')}</p>
 
   const mode = room.ac_mode && AC_MODES[room.ac_mode]
@@ -62,7 +62,7 @@ export default function RoomCard({ room, linked = true }: { room: Room; linked?:
               <LightSwitch room={room} on={light.on} />
             </dl>
           ) : (
-            <p className="muted-text">{t('Işık bilgisi yok', 'No light data')}</p>
+            <p className="muted-text">{t('Işık henüz bağlanmadı', 'Light not connected yet')}</p>
           )
         ) : (
           <p className="muted-text">{t('Işığı ve klimayı görevli kapatır.', 'Staff turn off the light and the AC.')}</p>
