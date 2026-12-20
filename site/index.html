@@ -25,8 +25,8 @@
   </a>
   <button class="menu pill" type="button" aria-expanded="false" aria-controls="nav">Menü</button>
   <nav id="nav" aria-label="Sayfa bölümleri">
-    <a class="pill" href="#sinif">Dene</a>
     <a class="pill" href="#nasil">Nasıl çalışıyor</a>
+    <a class="pill" href="#sinif">Dene</a>
     <a class="pill" href="#panel">Panel</a>
     <a class="pill" href="#hesap">Hesapla</a>
     <a class="pill" href="#fark">Farkımız</a>
@@ -68,32 +68,6 @@
   </div>
 </section>
 
-<section id="sinif" class="room" data-theme="lamp" aria-labelledby="sinif-baslik">
-  <div class="room-panel">
-    <div class="wrap room-grid">
-      <div class="room-text">
-        <h2 id="sinif-baslik">Ders bitti, ışık açık kaldı</h2>
-        <p>B204’te 26 kişi var. Sınıfı boşaltın, gerisini EcoSpace yapsın.</p>
-        <button class="action" id="empty" type="button">Sınıfı boşalt</button>
-        <dl class="readout">
-          <div><dt>Saat</dt><dd id="clock">15:20</dd></div>
-          <div><dt>Kişi</dt><dd id="count">26</dd></div>
-          <div><dt>Işık</dt><dd id="light">Açık</dd></div>
-          <div><dt>Klima</dt><dd id="ac">Açık</dd></div>
-        </dl>
-        <p class="outcome" id="outcome" role="status"></p>
-      </div>
-      <svg id="plan" viewBox="0 0 640 460" role="img" aria-label="B204 sınıfının üstten görünüşü: sıralar, oturan kişiler ve kapı">
-        <rect class="floor" x="6" y="6" width="628" height="448" rx="10"/>
-        <rect class="board" x="190" y="20" width="260" height="9" rx="4"/>
-        <g id="desks"></g>
-        <rect class="door" x="560" y="448" width="54" height="12"/>
-        <g id="people"></g>
-      </svg>
-    </div>
-  </div>
-</section>
-
 <section id="nasil" class="how" data-theme="light">
   <div class="wrap">
     <h2>Say, karar ver, kapat</h2>
@@ -123,6 +97,32 @@
         </dl>
       </li>
     </ol>
+  </div>
+</section>
+
+<section id="sinif" class="room" data-theme="lamp" aria-labelledby="sinif-baslik">
+  <div class="room-panel">
+    <div class="wrap room-grid">
+      <div class="room-text">
+        <h2 id="sinif-baslik">Ders bitti, ışık açık kaldı</h2>
+        <p>B204’te 26 kişi var. Sınıfı boşaltın, gerisini EcoSpace yapsın.</p>
+        <button class="action" id="empty" type="button">Sınıfı boşalt</button>
+        <dl class="readout">
+          <div><dt>Saat</dt><dd id="clock">15:20</dd></div>
+          <div><dt>Kişi</dt><dd id="count">26</dd></div>
+          <div><dt>Işık</dt><dd id="light">Açık</dd></div>
+          <div><dt>Klima</dt><dd id="ac">Açık</dd></div>
+        </dl>
+        <p class="outcome" id="outcome" role="status"></p>
+      </div>
+      <svg id="plan" viewBox="0 0 640 460" role="img" aria-label="B204 sınıfının üstten görünüşü: sıralar, oturan kişiler ve kapı">
+        <rect class="floor" x="6" y="6" width="628" height="448" rx="10"/>
+        <rect class="board" x="190" y="20" width="260" height="9" rx="4"/>
+        <g id="desks"></g>
+        <rect class="door" x="560" y="448" width="54" height="12"/>
+        <g id="people"></g>
+      </svg>
+    </div>
   </div>
 </section>
 
@@ -160,8 +160,8 @@
     <form id="calc">
       <h2>Sizin binanızda ne eder?</h2>
       <p>Dersi 15:20’de biten bir sınıf, bina 18:00’de kapanana kadar açık kalıyor.</p>
-      <label for="rooms">Sınıf sayısı <output id="rooms-out" for="rooms">50</output></label>
-      <input id="rooms" type="range" min="1" max="300" value="50">
+      <label for="rooms">Sınıf sayısı <output id="rooms-out" for="rooms">300</output></label>
+      <input id="rooms" type="range" min="200" max="1000" value="300">
       <fieldset>
         <legend>Bu, haftada kaç gün yaşanıyor?</legend>
         <div class="days">
@@ -175,11 +175,11 @@
     </form>
     <div class="result" aria-live="polite">
       <p class="result-lead">Bir haftada önlenen</p>
-      <p class="result-main"><span id="r-kwh">704</span> kWh</p>
+      <p class="result-main"><span id="r-kwh">4.225</span> kWh</p>
       <dl>
-        <div><dt>Elektrik bedeli</dt><dd><span id="r-tl">4.176</span> TL</dd></div>
-        <div><dt>Karbon salımı</dt><dd><span id="r-co2">334</span> kg CO₂</dd></div>
-        <div><dt>30 ders haftasında</dt><dd><span id="r-year">125.271</span> TL</dd></div>
+        <div><dt>Elektrik bedeli</dt><dd><span id="r-tl">25.054</span> TL</dd></div>
+        <div><dt>Karbon salımı</dt><dd><span id="r-co2">2.003</span> kg CO₂</dd></div>
+        <div><dt>30 ders haftasında</dt><dd><span id="r-year">751.628</span> TL</dd></div>
       </dl>
       <p class="fine">Bu bir hesaptır, ölçüm değildir. Sınıf başına 400 W ışık, 2.500 W klima, 5,93 TL/kWh (vergisiz) ve 0,474 kg CO₂/kWh alındı. Klima sürekli tam güç çekmediği için sonuç üst sınıra yakındır.</p>
     </div>
