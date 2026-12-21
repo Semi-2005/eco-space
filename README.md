@@ -1,4 +1,7 @@
 # EcoSpace
+![CampusHack 2026 Birincilik](https://img.shields.io/badge/CampusHack_2026-Birincilik-gold)
+
+> 🏆 **CampusHack 2026 birincisi.** EcoSpace, MCBÜ Veri Topluluğu'nun 18–20 Aralık 2026'da düzenlediği 48 saatlik CampusHack hackathonunda Outliers takımı (Yiğithan Erken, Emir Özer ve Semi Kazar) tarafından geliştirildi ve birincilik ödülü aldı.
 
 **Boş sınıfa enerji harcatmayan sistem.**
 
