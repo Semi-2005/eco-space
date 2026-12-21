@@ -233,10 +233,3 @@ Testler geçici bir veritabanı kullanır; ekran kartı, broker ve internet gere
 - Eski sayımlar silinmiyor; sürekli kullanımda bir saklama süresi gerekir.
 - Planlananlar: cihaz üstü sayım, açık pencere ve unutulan cihaz tespiti.
 
-## Ekip
-
-| Kişi | Alan |
-|---|---|
-| YigithanErken16 | Görüntü işleme, Telegram botu |
-| Semi-2005 | Backend, karar motoru, IoT |
-| Emir Ozer | Arayüz, sunum |
